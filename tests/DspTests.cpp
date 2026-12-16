@@ -1,0 +1,268 @@
+// Enkle tester av DSP-kjeden. Kjøres med `ctest` eller direkte som DspTests.
+
+#include "dsp/Engine.h"
+
+#include <cmath>
+#include <cstdio>
+#include <numbers>
+#include <vector>
+
+namespace
+{
+
+int failures = 0;
+
+void check (bool ok, const char* what, double value = 0.0)
+{
+    std::printf ("%s  %s (%.3f)\n", ok ? "OK  " : "FEIL", what, value);
+    if (! ok)
+        ++failures;
+}
+
+constexpr double fs = 48000.0;
+constexpr int blockSize = 512;
+
+// Kjører en sinus gjennom motoren og returnerer utgangen (venstre kanal),
+// etter at innsvingning er kastet.
+std::vector<float> render (const mpe::Settings& s, double freq, double amplitude, int seconds = 1)
+{
+    mpe::Engine engine;
+    engine.setSettings (s);
+    engine.prepare (fs, blockSize, 2);
+
+    const int total = (int) fs * seconds;
+    const int settle = (int) fs / 4;
+    std::vector<float> out;
+    out.reserve ((size_t) (total - settle));
+
+    juce::AudioBuffer<float> buffer (2, blockSize);
+    for (int pos = 0; pos < total; pos += blockSize)
+    {
+        for (int c = 0; c < 2; ++c)
+            for (int i = 0; i < blockSize; ++i)
+                buffer.setSample (c, i, (float) (amplitude * std::sin (2.0 * std::numbers::pi * freq * (pos + i) / fs)));
+
+        juce::dsp::AudioBlock<float> block (buffer);
+        engine.process (block);
+
+        for (int i = 0; i < blockSize; ++i)
+            if (pos + i >= settle && pos + i < total)
+                out.push_back (buffer.getSample (0, i));
+    }
+    return out;
+}
+
+double rmsDb (const std::vector<float>& x)
+{
+    double sum = 0.0;
+    for (auto v : x) sum += (double) v * v;
+    return 10.0 * std::log10 (sum / (double) x.size() + 1e-30);
+}
+
+// Amplitude ved én frekvens (Goertzel, normalisert).
+double toneAmplitude (const std::vector<float>& x, double freq)
+{
+    const double w = 2.0 * std::numbers::pi * freq / fs;
+    double re = 0.0, im = 0.0;
+    for (size_t n = 0; n < x.size(); ++n)
+    {
+        re += x[n] * std::cos (w * (double) n);
+        im -= x[n] * std::sin (w * (double) n);
+    }
+    return 2.0 * std::sqrt (re * re + im * im) / (double) x.size();
+}
+
+bool allFinite (const std::vector<float>& x)
+{
+    for (auto v : x)
+        if (! std::isfinite (v))
+            return false;
+    return true;
+}
+
+mpe::Settings neutral()
+{
+    mpe::Settings s;
+    s.sourceMic = 0;
+    s.targetMic = 0;
+    s.micDrive = 0.0;
+    s.preamp = 0;
+    s.outputDb = 0.0;
+    return s;
+}
+
+void testNeutralIsTransparent()
+{
+    const auto out = render (neutral(), 1000.0, 0.25);
+    const double inDb = 20.0 * std::log10 (0.25 / std::sqrt (2.0));
+    const double diff = rmsDb (out) - inDb;
+    check (std::abs (diff) < 0.05, "Nøytral kjede endrer ikke nivået ved 1 kHz (dB)", diff);
+}
+
+void testInverseCancelsSource()
+{
+    // Kilde-EQ etterfulgt av sin egen invers skal bli flat der inversen
+    // ikke er begrenset. AT2020-typen har bare små ledd.
+    const auto& src = mpe::sourceMics()[3];
+    double worst = 0.0;
+    for (double f : { 50.0, 200.0, 1000.0, 4500.0, 9000.0, 15000.0 })
+    {
+        double db = 0.0;
+        for (const auto& b : src.response)
+        {
+            db += mpe::BiquadCoeffs::make (b, fs).magnitudeDb (f, fs);
+            db += mpe::BiquadCoeffs::make (b.inverted (6.0), fs).magnitudeDb (f, fs);
+        }
+        worst = std::max (worst, std::abs (db));
+    }
+    check (worst < 0.01, "Kilde + invers er flat (maks avvik dB)", worst);
+}
+
+void testInverseBoostIsLimited()
+{
+    double maxGain = -100.0;
+    for (const auto& mic : mpe::sourceMics())
+        for (const auto& b : mic.response)
+            maxGain = std::max (maxGain, b.inverted (6.0).gainDb);
+    check (maxGain <= 6.0, "Invers løfter aldri mer enn 6 dB per ledd", maxGain);
+}
+
+void testProximity()
+{
+    const double at5 = mpe::proximity::boostDb (5.0, 0.5);
+    const double at30 = mpe::proximity::boostDb (30.0, 0.5);
+    const double at100 = mpe::proximity::boostDb (100.0, 0.5);
+    const double omni = mpe::proximity::boostDb (5.0, 0.0);
+    check (at5 > 12.0 && at5 < 17.0, "Nyre på 5 cm gir 12-17 dB løft ved 100 Hz", at5);
+    check (at30 < at5 && at30 > at100, "Løftet avtar med avstand", at30);
+    check (at100 < 0.5, "Under 0,5 dB løft på 1 m", at100);
+    check (std::abs (omni) < 1e-9, "Kulemikrofon har ingen nærhetseffekt", omni);
+}
+
+void testSourceToTargetMovesProximity()
+{
+    // Kilde på 5 cm, mål på 30 cm: bassen skal ned, fordi målet står lenger unna.
+    auto s = neutral();
+    s.sourceMic = 1;
+    s.sourceDistanceCm = 5.0;
+    s.targetMic = 3;
+    s.targetDistanceCm = 30.0;
+    const double low = mpe::Engine::linearResponseDb (s, 100.0, fs);
+    check (low < -4.0, "SM58 på 5 cm til LD-87 på 30 cm senker bassen (dB ved 100 Hz)", low);
+}
+
+void testPreampHarmonics()
+{
+    auto classA = neutral();
+    classA.preamp = 1;
+    classA.preampGainDb = 24.0;
+    auto opAmp = classA;
+    opAmp.preamp = 2;
+    auto gentle = classA;
+    gentle.preampGainDb = 6.0;
+
+    const double amp = 0.25;
+    const auto a = render (classA, 1000.0, amp);
+    const auto o = render (opAmp, 1000.0, amp);
+    const auto g = render (gentle, 1000.0, amp);
+
+    auto ratioDb = [] (const std::vector<float>& x, double h)
+    {
+        return 20.0 * std::log10 (toneAmplitude (x, 1000.0 * h) / toneAmplitude (x, 1000.0));
+    };
+
+    const double a2 = ratioDb (a, 2), a3 = ratioDb (a, 3);
+    const double o2 = ratioDb (o, 2), o3 = ratioDb (o, 3);
+    const double g2 = ratioDb (g, 2);
+
+    std::printf ("      klasse A: H2 %.1f dB, H3 %.1f dB | op-amp: H2 %.1f dB, H3 %.1f dB | lav gain H2 %.1f dB\n",
+                 a2, a3, o2, o3, g2);
+
+    check (a2 > g2 + 6.0, "Mer gain gir mer 2. harmonisk (dB forskjell)", a2 - g2);
+    check (a2 > a3, "Klasse A domineres av 2. harmonisk", a2 - a3);
+    check (o3 > o2, "Op-amp domineres av 3. harmonisk", o3 - o2);
+}
+
+void testMicDriveZeroIsClean()
+{
+    auto s = neutral();
+    s.targetMic = 1;
+    s.micDrive = 0.0;
+    const auto out = render (s, 1000.0, 0.5);
+    const double h2 = 20.0 * std::log10 (toneAmplitude (out, 2000.0) / toneAmplitude (out, 1000.0));
+    check (h2 < -90.0, "Mikrofon-drive 0 gir ingen forvrengning (H2 dB)", h2);
+}
+
+void testExtremeSettingsStayFinite()
+{
+    bool ok = true;
+    for (int src = 0; src < (int) mpe::sourceMics().size(); ++src)
+        for (int tgt = 0; tgt < (int) mpe::targetMics().size(); ++tgt)
+            for (int pre = 0; pre < (int) mpe::preamps().size(); ++pre)
+            {
+                mpe::Settings s;
+                s.sourceMic = src;
+                s.sourceDistanceCm = 2.0;
+                s.targetMic = tgt;
+                s.targetDistanceCm = 2.0;
+                s.micDrive = 1.0;
+                s.preamp = pre;
+                s.preampGainDb = 30.0;
+                s.outputDb = 12.0;
+                ok = ok && allFinite (render (s, 60.0, 2.0, 1));
+            }
+    check (ok, "Alle kombinasjoner med ekstreme innstillinger gir endelige verdier");
+}
+
+void testLatencyIsConstant()
+{
+    mpe::Engine a, b;
+    auto sa = neutral();
+    auto sb = neutral();
+    sb.targetMic = 2;
+    sb.preamp = 1;
+    a.setSettings (sa);
+    b.setSettings (sb);
+    a.prepare (fs, blockSize, 2);
+    b.prepare (fs, blockSize, 2);
+    check (std::abs (a.getLatencySamples() - b.getLatencySamples()) < 1e-6f, "Latensen er lik for alle innstillinger (samples)", a.getLatencySamples());
+}
+
+void printResponses()
+{
+    std::printf ("\nLineær respons (dB), kilde SM58-type på 5 cm, mål på 20 cm:\n");
+    std::printf ("%-46s", "Mål");
+    const double freqs[] = { 50, 100, 300, 1000, 3000, 6000, 10000, 15000 };
+    for (double f : freqs) std::printf ("%8.0f", f);
+    std::printf ("\n");
+    for (int t = 0; t < (int) mpe::targetMics().size(); ++t)
+    {
+        auto s = neutral();
+        s.sourceMic = 1;
+        s.sourceDistanceCm = 5.0;
+        s.targetMic = t;
+        s.targetDistanceCm = 20.0;
+        std::printf ("%-46.46s", mpe::targetMics()[(size_t) t].name.data());
+        for (double f : freqs) std::printf ("%8.1f", mpe::Engine::linearResponseDb (s, f, fs));
+        std::printf ("\n");
+    }
+}
+
+} // namespace
+
+int main()
+{
+    testNeutralIsTransparent();
+    testInverseCancelsSource();
+    testInverseBoostIsLimited();
+    testProximity();
+    testSourceToTargetMovesProximity();
+    testPreampHarmonics();
+    testMicDriveZeroIsClean();
+    testExtremeSettingsStayFinite();
+    testLatencyIsConstant();
+    printResponses();
+
+    std::printf ("\n%s: %d feil\n", failures == 0 ? "BESTÅTT" : "FEILET", failures);
+    return failures == 0 ? 0 : 1;
+}

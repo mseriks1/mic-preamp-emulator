@@ -1,0 +1,135 @@
+#include "PluginProcessor.h"
+
+namespace ids
+{
+    static const juce::ParameterID sourceMic      { "sourceMic", 1 };
+    static const juce::ParameterID sourceDistance { "sourceDistance", 1 };
+    static const juce::ParameterID targetMic      { "targetMic", 1 };
+    static const juce::ParameterID targetDistance { "targetDistance", 1 };
+    static const juce::ParameterID micDrive       { "micDrive", 1 };
+    static const juce::ParameterID preamp         { "preamp", 1 };
+    static const juce::ParameterID preampGain     { "preampGain", 1 };
+    static const juce::ParameterID output         { "output", 1 };
+}
+
+namespace
+{
+    template <typename Profiles>
+    juce::StringArray namesOf (const Profiles& list)
+    {
+        juce::StringArray names;
+        for (const auto& p : list)
+            names.add (juce::String::fromUTF8 (p.name.data(), (int) p.name.size()));
+        return names;
+    }
+
+    juce::String utf8 (const char* text)
+    {
+        return juce::String (juce::CharPointer_UTF8 (text));
+    }
+
+    juce::NormalisableRange<float> distanceRange()
+    {
+        juce::NormalisableRange<float> r { 2.0f, 100.0f, 0.5f };
+        r.setSkewForCentre (15.0f);
+        return r;
+    }
+}
+
+MicPreampEmulatorProcessor::MicPreampEmulatorProcessor()
+    : AudioProcessor (BusesProperties()
+                          .withInput  ("Input",  juce::AudioChannelSet::stereo(), true)
+                          .withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
+      state (*this, nullptr, "STATE", createLayout())
+{
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout MicPreampEmulatorProcessor::createLayout()
+{
+    using namespace juce;
+    const auto cm = AudioParameterFloatAttributes().withLabel ("cm");
+    const auto db = AudioParameterFloatAttributes().withLabel ("dB");
+
+    return {
+        std::make_unique<AudioParameterChoice> (ids::sourceMic, utf8 ("Kildemikrofon"), namesOf (mpe::sourceMics()), 0),
+        std::make_unique<AudioParameterFloat>  (ids::sourceDistance, utf8 ("Kildeavstand"), distanceRange(), 10.0f, cm),
+        std::make_unique<AudioParameterChoice> (ids::targetMic, utf8 ("Målmikrofon"), namesOf (mpe::targetMics()), 1),
+        std::make_unique<AudioParameterFloat>  (ids::targetDistance, utf8 ("Målavstand"), distanceRange(), 20.0f, cm),
+        std::make_unique<AudioParameterFloat>  (ids::micDrive, utf8 ("Mikrofon-drive"), NormalisableRange<float> { 0.0f, 1.0f }, 0.3f),
+        std::make_unique<AudioParameterChoice> (ids::preamp, utf8 ("Preamp"), namesOf (mpe::preamps()), 1),
+        std::make_unique<AudioParameterFloat>  (ids::preampGain, utf8 ("Preamp-gain"), NormalisableRange<float> { 0.0f, 30.0f, 0.1f }, 10.0f, db),
+        std::make_unique<AudioParameterFloat>  (ids::output, utf8 ("Utgang"), NormalisableRange<float> { -24.0f, 12.0f, 0.1f }, 0.0f, db),
+    };
+}
+
+mpe::Settings MicPreampEmulatorProcessor::readSettings() const
+{
+    auto get = [this] (const juce::ParameterID& id)
+    {
+        return (double) state.getRawParameterValue (id.getParamID())->load();
+    };
+
+    mpe::Settings s;
+    s.sourceMic        = (int) get (ids::sourceMic);
+    s.sourceDistanceCm = get (ids::sourceDistance);
+    s.targetMic        = (int) get (ids::targetMic);
+    s.targetDistanceCm = get (ids::targetDistance);
+    s.micDrive         = get (ids::micDrive);
+    s.preamp           = (int) get (ids::preamp);
+    s.preampGainDb     = get (ids::preampGain);
+    s.outputDb         = get (ids::output);
+    return s;
+}
+
+void MicPreampEmulatorProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
+{
+    const int channels = juce::jmax (getTotalNumInputChannels(), getTotalNumOutputChannels());
+    engine.setSettings (readSettings());
+    engine.prepare (sampleRate, samplesPerBlock, channels);
+    setLatencySamples (juce::roundToInt (engine.getLatencySamples()));
+}
+
+bool MicPreampEmulatorProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+{
+    const auto out = layouts.getMainOutputChannelSet();
+    if (out != juce::AudioChannelSet::mono() && out != juce::AudioChannelSet::stereo())
+        return false;
+    return out == layouts.getMainInputChannelSet();
+}
+
+void MicPreampEmulatorProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    juce::ScopedNoDenormals noDenormals;
+
+    for (auto i = getTotalNumInputChannels(); i < getTotalNumOutputChannels(); ++i)
+        buffer.clear (i, 0, buffer.getNumSamples());
+
+    engine.setSettings (readSettings());
+
+    juce::dsp::AudioBlock<float> block (buffer);
+    engine.process (block);
+}
+
+juce::AudioProcessorEditor* MicPreampEmulatorProcessor::createEditor()
+{
+    // Prototype: standard parameterpanel. Eget grensesnitt kommer senere.
+    return new juce::GenericAudioProcessorEditor (*this);
+}
+
+void MicPreampEmulatorProcessor::getStateInformation (juce::MemoryBlock& destData)
+{
+    if (auto xml = state.copyState().createXml())
+        copyXmlToBinary (*xml, destData);
+}
+
+void MicPreampEmulatorProcessor::setStateInformation (const void* data, int sizeInBytes)
+{
+    if (auto xml = getXmlFromBinary (data, sizeInBytes))
+        if (xml->hasTagName (state.state.getType()))
+            state.replaceState (juce::ValueTree::fromXml (*xml));
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new MicPreampEmulatorProcessor();
+}
