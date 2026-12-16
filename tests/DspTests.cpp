@@ -228,6 +228,22 @@ void testLatencyIsConstant()
     check (std::abs (a.getLatencySamples() - b.getLatencySamples()) < 1e-6f, "Latensen er lik for alle innstillinger (samples)", a.getLatencySamples());
 }
 
+void testProfilesLoaded()
+{
+    check (mpe::sourceMics().size() == 4, "4 source profiles (incl. None)", (double) mpe::sourceMics().size());
+    check (mpe::targetMics().size() == 5, "5 target profiles (incl. None)", (double) mpe::targetMics().size());
+
+    mpe::MicProfile p;
+    std::string kind, error;
+    const bool ok = mpe::parseMicProfile (R"({"format":1,"kind":"target","name":"Test","gradientFactor":0.5,
+        "hasTube":true,"bands":[{"type":"peak","freq":5000,"gain":3,"q":1}]})", p, kind, error);
+    check (ok && kind == "target" && p.response.size() == 1 && p.hasTube, "Valid JSON profile parses");
+
+    check (! mpe::parseMicProfile (R"({"format":1,"kind":"target","name":"X","bands":[{"type":"wobble"}]})", p, kind, error),
+           "Unknown band type is rejected");
+    check (! mpe::parseMicProfile ("not json", p, kind, error), "Invalid JSON is rejected");
+}
+
 void printResponses()
 {
     std::printf ("\nLineær respons (dB), kilde SM58-type på 5 cm, mål på 20 cm:\n");
@@ -242,7 +258,7 @@ void printResponses()
         s.sourceDistanceCm = 5.0;
         s.targetMic = t;
         s.targetDistanceCm = 20.0;
-        std::printf ("%-46.46s", mpe::targetMics()[(size_t) t].name.data());
+        std::printf ("%-46.46s", mpe::targetMics()[(size_t) t].name.c_str());
         for (double f : freqs) std::printf ("%8.1f", mpe::Engine::linearResponseDb (s, f, fs));
         std::printf ("\n");
     }
@@ -252,6 +268,7 @@ void printResponses()
 
 int main()
 {
+    testProfilesLoaded();
     testNeutralIsTransparent();
     testInverseCancelsSource();
     testInverseBoostIsLimited();

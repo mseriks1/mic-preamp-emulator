@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-12 (inspired by AKG C12)",
+  "description": "Tube condenser, airy top, lean midrange",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": true,
+  "ampAsymmetry": 0.12,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 180,
+      "gain": 1,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 2800,
+      "gain": -1.5,
+      "q": 1
+    },
+    {
+      "type": "peak",
+      "freq": 9500,
+      "gain": 4,
+      "q": 0.9
+    },
+    {
+      "type": "highshelf",
+      "freq": 15000,
+      "gain": 1.5,
+      "q": 0.7
+    }
+  ]
+}

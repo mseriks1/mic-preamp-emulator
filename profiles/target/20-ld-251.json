@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-251 (inspired by Telefunken ELA M 251)",
+  "description": "Tube condenser, warm low end, open upper mids",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": true,
+  "ampAsymmetry": 0.18,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 120,
+      "gain": 1.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 450,
+      "gain": -0.8,
+      "q": 1
+    },
+    {
+      "type": "peak",
+      "freq": 6000,
+      "gain": 3,
+      "q": 0.9
+    },
+    {
+      "type": "highshelf",
+      "freq": 12000,
+      "gain": 2,
+      "q": 0.7
+    }
+  ]
+}

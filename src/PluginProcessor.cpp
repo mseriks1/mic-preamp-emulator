@@ -23,11 +23,6 @@ namespace
         return names;
     }
 
-    juce::String utf8 (const char* text)
-    {
-        return juce::String (juce::CharPointer_UTF8 (text));
-    }
-
     juce::NormalisableRange<float> distanceRange()
     {
         juce::NormalisableRange<float> r { 2.0f, 100.0f, 0.5f };
@@ -51,14 +46,14 @@ juce::AudioProcessorValueTreeState::ParameterLayout MicPreampEmulatorProcessor::
     const auto db = AudioParameterFloatAttributes().withLabel ("dB");
 
     return {
-        std::make_unique<AudioParameterChoice> (ids::sourceMic, utf8 ("Kildemikrofon"), namesOf (mpe::sourceMics()), 0),
-        std::make_unique<AudioParameterFloat>  (ids::sourceDistance, utf8 ("Kildeavstand"), distanceRange(), 10.0f, cm),
-        std::make_unique<AudioParameterChoice> (ids::targetMic, utf8 ("Målmikrofon"), namesOf (mpe::targetMics()), 1),
-        std::make_unique<AudioParameterFloat>  (ids::targetDistance, utf8 ("Målavstand"), distanceRange(), 20.0f, cm),
-        std::make_unique<AudioParameterFloat>  (ids::micDrive, utf8 ("Mikrofon-drive"), NormalisableRange<float> { 0.0f, 1.0f }, 0.3f),
-        std::make_unique<AudioParameterChoice> (ids::preamp, utf8 ("Preamp"), namesOf (mpe::preamps()), 1),
-        std::make_unique<AudioParameterFloat>  (ids::preampGain, utf8 ("Preamp-gain"), NormalisableRange<float> { 0.0f, 30.0f, 0.1f }, 10.0f, db),
-        std::make_unique<AudioParameterFloat>  (ids::output, utf8 ("Utgang"), NormalisableRange<float> { -24.0f, 12.0f, 0.1f }, 0.0f, db),
+        std::make_unique<AudioParameterChoice> (ids::sourceMic, "Source mic", namesOf (mpe::sourceMics()), 0),
+        std::make_unique<AudioParameterFloat>  (ids::sourceDistance, "Source distance", distanceRange(), 10.0f, cm),
+        std::make_unique<AudioParameterChoice> (ids::targetMic, "Target mic", namesOf (mpe::targetMics()), 1),
+        std::make_unique<AudioParameterFloat>  (ids::targetDistance, "Target distance", distanceRange(), 20.0f, cm),
+        std::make_unique<AudioParameterFloat>  (ids::micDrive, "Mic drive", NormalisableRange<float> { 0.0f, 1.0f }, 0.3f),
+        std::make_unique<AudioParameterChoice> (ids::preamp, "Preamp", namesOf (mpe::preamps()), 1),
+        std::make_unique<AudioParameterFloat>  (ids::preampGain, "Preamp gain", NormalisableRange<float> { 0.0f, 30.0f, 0.1f }, 10.0f, db),
+        std::make_unique<AudioParameterFloat>  (ids::output, "Output", NormalisableRange<float> { -24.0f, 12.0f, 0.1f }, 0.0f, db),
     };
 }
 

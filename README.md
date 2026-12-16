@@ -19,14 +19,16 @@ inn -> kildemikrofon ut (begrenset invers EQ)
 
 | Parameter | Hva den gjør |
 | --- | --- |
-| Kildemikrofon | Mikrofonen opptaket ble gjort med. «Ingen» hopper over de-emuleringen |
-| Kildeavstand | Omtrentlig avstand fra kilden ved opptak, brukes til å fjerne nærhetseffekt |
-| Målmikrofon | Mikrofonen opptaket skal låte som |
-| Målavstand | Avstanden målmikrofonen skal «stå» på |
-| Mikrofon-drive | Metning i målmikrofonens forsterkertrinn. 0 = helt rent |
-| Preamp | Av, klasse A trafo (1073-type) eller op-amp og trafo (312-type) |
-| Preamp-gain | Hvor hardt preampen drives. Nivået kompenseres, så bare karakteren endres |
-| Utgang | Utgangsnivå i dB |
+| Source mic | Mikrofonen opptaket ble gjort med. «None» hopper over de-emuleringen |
+| Source distance | Omtrentlig avstand fra kilden ved opptak, brukes til å fjerne nærhetseffekt |
+| Target mic | Mikrofonen opptaket skal låte som |
+| Target distance | Avstanden målmikrofonen skal «stå» på |
+| Mic drive | Metning i målmikrofonens forsterkertrinn. 0 = helt rent |
+| Preamp | Off, Class A transformer (1073 type) eller Op-amp + transformer (312 type) |
+| Preamp gain | Hvor hardt preampen drives. Nivået kompenseres, så bare karakteren endres |
+| Output | Utgangsnivå i dB |
+
+All tekst i pluginen er på engelsk.
 
 ## Modeller i prototypen
 
@@ -36,8 +38,10 @@ Kildemikrofoner: dynamisk vokal (SM58-type), dynamisk instrument (SM57-type), bi
 Målmikrofoner: LD-12 (inspirert av AKG C12), LD-251 (inspirert av Telefunken ELA M 251),
 LD-87 (inspirert av Neumann U 87), LD-800 (inspirert av Sony C-800G).
 
-Kurvene ligger i `src/dsp/Profiles.h`. De er laget fra allment kjente trekk ved mikrofontypene og
-skal erstattes av egne målinger i fase 2. Merkenavn brukes bare beskrivende. Produktnavn og
+Mikrofonprofilene ligger som JSON-filer i `profiles/source/` og `profiles/target/`, og bygges inn
+i pluginen. Rekkefølgen i menyen følger filnavnet. De nåværende kurvene er laget fra allment kjente
+trekk ved mikrofontypene (`"measured": false`) og skal erstattes av egne målinger i fase 2.
+Preamp-modellene ligger i `src/dsp/Profiles.h`. Merkenavn brukes bare beskrivende. Produktnavn og
 varemerker tilhører sine eiere, og prosjektet har ingen tilknytning til dem.
 
 ## Bygge
@@ -63,6 +67,7 @@ som nedlastbare filer under kjøringen.
 
 `tests/DspTests.cpp` sjekker blant annet at:
 
+- profilene lastes fra JSON, og at ugyldige filer avvises
 - nøytral kjede ikke endrer lyden
 - kilde-EQ og invers opphever hverandre, og at inversen aldri løfter mer enn 6 dB
 - nærhetseffekten gir 12–17 dB løft ved 100 Hz på 5 cm, og avtar med avstand
@@ -70,9 +75,38 @@ som nedlastbare filer under kjøringen.
 - ingen kombinasjon av ekstreme innstillinger gir NaN eller uendelige verdier
 - latensen er lik uansett innstillinger
 
+## Måle en mikrofon
+
+`tools/measure` er et Python-verktøy som lager profiler fra målinger. Det trenger en høyttaler,
+en kalibrert referansemikrofon (f.eks. Earthworks M23 eller Beyerdynamic MM1) og helst et dødt rom.
+
+```bash
+cd tools/measure
+pip install -r requirements.txt
+
+# 1. Lag sweep (spill av sweep.wav gjennom høyttaleren)
+python -m mpe_measure sweep --out sweep.wav
+
+# 2. Ta opp sweepen med testmikrofonen, så med referansemikrofonen i nøyaktig samme posisjon.
+#    Bruk ca. 1 m avstand (profilene beskriver mikrofonen uten nærhetseffekt).
+
+# 3. Regn ut responsen (høyttaleren trekkes fra via referansemikrofonen)
+python -m mpe_measure analyze --test test.wav --reference ref.wav --calibration ref_cal.txt --out curve.csv
+
+# 4. Tilpass EQ-ledd og skriv profil
+python -m mpe_measure fit --curve curve.csv --kind target --name "LD-12 (inspired by AKG C12)" \
+    --tube --asymmetry 0.12 --out ../../profiles/target/10-ld-12.json -v
+```
+
+`--gate-ms` styrer hvor mye av rommet som fjernes. 5 ms gir pålitelig kurve fra ca. 200 Hz og opp.
+Bassen under det bør måles nærfelt eller i et større rom. Profilnavn skal være på engelsk.
+
+Verktøyet har egne tester (`python -m pytest tools/measure/tests`) som blant annet sjekker at en
+kjent mikrofonkurve gjenfinnes innen 1 dB gjennom en simulert høyttaler og romrefleksjon.
+
 ## Kjente begrensninger
 
-- Profilene er ikke målt.
+- Profilene er ikke målt ennå.
 - Polarmønster og off-axis-farge er ikke modellert ennå.
 - Bytte av mikrofon midt i avspilling kan gi et lite klikk.
 - Grensesnittet er JUCEs standard parameterpanel.
@@ -80,5 +114,5 @@ som nedlastbare filer under kjøringen.
 ## Neste steg
 
 1. Lyttetest med egne opptak (fase 1-porten).
-2. Python-skript for sweep-måling og eksport av profiler.
+2. Måle mikrofonene du har selv med `tools/measure`.
 3. Leie studio og måle ekte mål- og kildemikrofoner (fase 2).

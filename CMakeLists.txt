@@ -19,9 +19,17 @@ endif()
 
 option(MPE_BUILD_TESTS "Bygg DSP-testene" ON)
 
+# Mikrofonprofilene (JSON) bygges inn i binærfilen.
+file(GLOB MPE_PROFILE_FILES CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/profiles/source/*.json
+    ${CMAKE_CURRENT_SOURCE_DIR}/profiles/target/*.json)
+juce_add_binary_data(mpe_profiles SOURCES ${MPE_PROFILE_FILES})
+
 # DSP-kjernen er felles for plugin og tester.
 add_library(mpe_dsp INTERFACE)
 target_include_directories(mpe_dsp INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_sources(mpe_dsp INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/Profiles.cpp)
+target_link_libraries(mpe_dsp INTERFACE mpe_profiles)
 
 juce_add_plugin(MicPreampEmulator
     COMPANY_NAME "Fredrikstad Studio"

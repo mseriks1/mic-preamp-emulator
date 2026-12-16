@@ -7,6 +7,17 @@ on:
   workflow_dispatch:
 
 jobs:
+  measure-tools:
+    runs-on: ubuntu-24.04
+    name: Measurement tools (Python)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/measure/requirements.txt
+      - run: python -m pytest -q tools/measure/tests
+
   build:
     strategy:
       fail-fast: false
