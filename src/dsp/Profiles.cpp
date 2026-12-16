@@ -105,6 +105,13 @@ bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kin
     }
 
     out.description    = root.getProperty ("description", "").toString().toStdString();
+    out.inspiredBy     = root.getProperty ("inspiredBy", "").toString().toStdString();
+    out.basis          = root.getProperty ("basis", "estimate").toString().toStdString();
+    if (out.basis != "estimate" && out.basis != "published" && out.basis != "measured")
+    {
+        error = "basis must be 'estimate', 'published' or 'measured'";
+        return false;
+    }
     out.measured       = (bool) root.getProperty ("measured", false);
     out.gradientFactor = std::clamp ((double) root.getProperty ("gradientFactor", 0.5), 0.0, 1.0);
     out.hasTube        = (bool) root.getProperty ("hasTube", false);
@@ -130,6 +137,14 @@ bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kin
     }
 
     return true;
+}
+
+int findMic (const std::vector<MicProfile>& list, const std::string& name)
+{
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i].name == name)
+            return (int) i;
+    return -1;
 }
 
 const std::vector<MicProfile>& sourceMics()

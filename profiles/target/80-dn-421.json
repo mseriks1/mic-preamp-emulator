@@ -1,0 +1,38 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "DN-421",
+  "inspiredBy": "Sennheiser MD 421",
+  "description": "Dynamic: punchy presence, tight low end",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.0,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 200,
+      "gain": -2,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4000,
+      "gain": 3,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 8000,
+      "gain": 2,
+      "q": 2.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 13000,
+      "gain": -6,
+      "q": 0.7
+    }
+  ]
+}

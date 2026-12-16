@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "USB-NT",
+  "inspiredBy": "Rode NT-USB",
+  "description": "USB condenser: mild presence and air",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "peak",
+      "freq": 4500,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 10000,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 15000,
+      "gain": -2,
+      "q": 0.7
+    }
+  ]
+}

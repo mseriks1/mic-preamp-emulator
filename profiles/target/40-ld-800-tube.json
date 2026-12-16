@@ -1,8 +1,10 @@
 {
   "format": 1,
   "kind": "target",
-  "name": "LD-800 (inspired by Sony C-800G)",
-  "description": "Tube condenser, very bright and forward",
+  "name": "LD-800 Tube",
+  "inspiredBy": "Sony C-800G",
+  "description": "Tube condenser: very bright and forward, modern pop vocal",
+  "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,

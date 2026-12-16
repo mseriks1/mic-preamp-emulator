@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LAV Lavalier",
+  "inspiredBy": "Typical omni lavalier (electret)",
+  "description": "Omni lavalier: slightly thin, lifted presence and air",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.0,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 150,
+      "gain": -2,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 6000,
+      "gain": 3,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 12000,
+      "gain": 2,
+      "q": 0.7
+    }
+  ]
+}

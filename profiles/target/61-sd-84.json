@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "SD-84",
+  "inspiredBy": "Neumann KM 84",
+  "description": "Small-diaphragm FET condenser: natural, slight top lift",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.05,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": 0.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 9000,
+      "gain": 1,
+      "q": 1.0
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-103",
+  "inspiredBy": "Neumann TLM 103",
+  "description": "Transformerless condenser: clean, strong air lift around 10 kHz",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.02,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": -0.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 1,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 10000,
+      "gain": 4,
+      "q": 1.2
+    }
+  ]
+}

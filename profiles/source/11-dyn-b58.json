@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "DYN-B58 Supercardioid",
+  "inspiredBy": "Shure Beta 58A",
+  "description": "Dynamic supercardioid vocal mic: brighter presence than DYN-58",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.63,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 150,
+      "gain": -3,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4500,
+      "gain": 4,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 8000,
+      "gain": 2,
+      "q": 2.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 12000,
+      "gain": -7,
+      "q": 0.7
+    }
+  ]
+}

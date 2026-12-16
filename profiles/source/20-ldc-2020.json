@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LDC-2020",
+  "inspiredBy": "Audio-Technica AT2020",
+  "description": "Budget cardioid condenser: bright upper mids and top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 90,
+      "gain": -1,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4500,
+      "gain": 2,
+      "q": 1.5
+    },
+    {
+      "type": "peak",
+      "freq": 9000,
+      "gain": 3,
+      "q": 1.2
+    },
+    {
+      "type": "highshelf",
+      "freq": 14000,
+      "gain": 1,
+      "q": 0.7
+    }
+  ]
+}

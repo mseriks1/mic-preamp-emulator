@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "RB-121 Ribbon",
+  "inspiredBy": "Royer R-121",
+  "description": "Ribbon, figure-8: smooth, dark top, natural low end",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 1.0,
+  "hasTube": false,
+  "ampAsymmetry": 0.02,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": 1,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 8000,
+      "gain": -6,
+      "q": 0.6
+    }
+  ]
+}

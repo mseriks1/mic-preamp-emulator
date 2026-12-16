@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-49 Tube",
+  "inspiredBy": "Neumann M 49",
+  "description": "Tube condenser: full and rich with a soft, open top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": true,
+  "ampAsymmetry": 0.14,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 150,
+      "gain": 1.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 1.5,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 13000,
+      "gain": -1.5,
+      "q": 0.7
+    }
+  ]
+}

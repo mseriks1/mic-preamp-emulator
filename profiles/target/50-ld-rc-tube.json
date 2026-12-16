@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-RC Tube",
+  "inspiredBy": "Manley Reference Cardioid",
+  "description": "Tube condenser: full low end, lifted presence and top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": true,
+  "ampAsymmetry": 0.16,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": 1.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 2.5,
+      "q": 0.8
+    },
+    {
+      "type": "highshelf",
+      "freq": 12000,
+      "gain": 2,
+      "q": 0.7
+    }
+  ]
+}

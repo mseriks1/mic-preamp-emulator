@@ -8,14 +8,16 @@ from pathlib import Path
 
 def make_profile(kind: str, name: str, bands: list[dict], description: str = "",
                  gradient_factor: float = 0.5, has_tube: bool = False, amp_asymmetry: float = 0.0,
-                 measured: bool = True, notes: dict | None = None) -> dict:
+                 measured: bool = True, notes: dict | None = None, inspired_by: str = "") -> dict:
     if kind not in ("source", "target"):
         raise ValueError("kind must be 'source' or 'target'")
     profile = {
         "format": 1,
         "kind": kind,
         "name": name,
+        "inspiredBy": inspired_by,
         "description": description,
+        "basis": "measured" if measured else "estimate",
         "measured": measured,
         "gradientFactor": gradient_factor,
         "bands": bands,

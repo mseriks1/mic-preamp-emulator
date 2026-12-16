@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "SD-451",
+  "inspiredBy": "AKG C451 B",
+  "description": "Small-diaphragm condenser: crisp and bright, lean lows",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.03,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 150,
+      "gain": -1.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 8000,
+      "gain": 3,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 14000,
+      "gain": 2,
+      "q": 0.7
+    }
+  ]
+}

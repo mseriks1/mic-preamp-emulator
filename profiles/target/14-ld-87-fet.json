@@ -1,8 +1,10 @@
 {
   "format": 1,
   "kind": "target",
-  "name": "LD-87 (inspired by Neumann U 87)",
-  "description": "FET condenser, balanced with mild presence",
+  "name": "LD-87 FET",
+  "inspiredBy": "Neumann U 87 Ai",
+  "description": "FET condenser: balanced with mild presence and air",
+  "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": false,
@@ -18,7 +20,7 @@
       "type": "peak",
       "freq": 4000,
       "gain": 1,
-      "q": 1
+      "q": 1.0
     },
     {
       "type": "peak",

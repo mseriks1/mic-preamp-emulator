@@ -30,19 +30,71 @@ inn -> kildemikrofon ut (begrenset invers EQ)
 
 All tekst i pluginen er på engelsk.
 
-## Modeller i prototypen
+## Mikrofonbibliotek
 
-Kildemikrofoner: dynamisk vokal (SM58-type), dynamisk instrument (SM57-type), billig kondensator
-(AT2020/NT1-type).
+Pluginen bruker kodenavn. Originalene nevnes bare her og i profilfilene (`inspiredBy`), for å
+beskrive hvilken karakter profilen sikter mot. Produktnavn og varemerker tilhører sine eiere, og
+prosjektet har ingen tilknytning til dem.
 
-Målmikrofoner: LD-12 (inspirert av AKG C12), LD-251 (inspirert av Telefunken ELA M 251),
-LD-87 (inspirert av Neumann U 87), LD-800 (inspirert av Sony C-800G).
+**Alle kurvene er foreløpig anslag** (`"basis": "estimate"`). De er satt opp fra allment kjente
+trekk ved mikrofonene, ikke digitalisert fra produsentenes kurver og ikke målt. Når en profil
+erstattes, settes `basis` til `"published"` (digitalisert fra produsentens frekvenskurve) eller
+`"measured"` (egne målinger med `tools/measure`).
 
-Mikrofonprofilene ligger som JSON-filer i `profiles/source/` og `profiles/target/`, og bygges inn
-i pluginen. Rekkefølgen i menyen følger filnavnet. De nåværende kurvene er laget fra allment kjente
-trekk ved mikrofontypene (`"measured": false`) og skal erstattes av egne målinger i fase 2.
-Preamp-modellene ligger i `src/dsp/Profiles.h`. Merkenavn brukes bare beskrivende. Produktnavn og
-varemerker tilhører sine eiere, og prosjektet har ingen tilknytning til dem.
+### Kildemikrofoner (inn), 20 stk.
+
+| Name in plugin | Character | Inspired by |
+| --- | --- | --- |
+| DYN-58 Vocal | Dynamic cardioid vocal mic: presence lift around 5 kHz, top-end roll-off | Shure SM58 |
+| DYN-B58 Supercardioid | Dynamic supercardioid vocal mic: brighter presence than DYN-58 | Shure Beta 58A |
+| DYN-835 Vocal | Dynamic cardioid vocal mic: smooth presence lift, top-end roll-off | Sennheiser e835 |
+| DYN-57 Instrument | Dynamic cardioid instrument mic: midrange forward, early top-end roll-off | Shure SM57 |
+| DYN-7 Broadcast | Dynamic cardioid broadcast mic: flat and smooth, gentle top-end roll-off | Shure SM7B |
+| DYN-POD Podcast | Dynamic cardioid podcast mic: slightly full low mids, soft top | Rode PodMic |
+| DYN-Q2 USB Dynamic | Budget dynamic USB/XLR mic: thin low end, presence lift, dull top | Samson Q2U |
+| LDC-2020 | Budget cardioid condenser: bright upper mids and top | Audio-Technica AT2020 |
+| LDC-2035 | Budget large-diaphragm condenser: presence and air lift | Audio-Technica AT2035 |
+| LDC-NT1A | Budget large-diaphragm condenser: strong air lift around 12 kHz | Rode NT1-A |
+| LDC-C1 | Budget large-diaphragm condenser: scooped mids, sharp upper treble peak | Behringer C-1 |
+| LDC-990 | Budget large-diaphragm condenser: thin low end, bright 7 kHz peak | MXL 990 |
+| LDC-X1 | Budget large-diaphragm condenser: presence and air lift | sE Electronics X1 A |
+| USB-YETI | USB condenser: boxy low mids, presence lift, rolled-off top | Blue Yeti (cardioid mode) |
+| USB-2020 | USB condenser: presence lift, top roll-off | Audio-Technica AT2020USB+ |
+| USB-NT | USB condenser: mild presence and air | Rode NT-USB |
+| PHONE Built-in | Omni MEMS phone mic: little bass, forward upper mids, dull top | Typical smartphone microphone |
+| LAPTOP Built-in | Omni laptop mic: very thin, nasal, dull top | Typical laptop microphone |
+| HEADSET Boom | Electret boom mic: thin low end, presence lift, limited top | Typical gaming headset boom mic |
+| LAV Lavalier | Omni lavalier: slightly thin, lifted presence and air | Typical omni lavalier (electret) |
+
+### Målmikrofoner (ut), 21 stk.
+
+| Name in plugin | Character | Inspired by |
+| --- | --- | --- |
+| LD-47 Tube | Tube condenser: thick low mids, smooth and slightly dark top | Neumann U 47 |
+| LD-47 FET | FET condenser: solid low end, forward presence, tight top | Neumann U 47 fet |
+| LD-49 Tube | Tube condenser: full and rich with a soft, open top | Neumann M 49 |
+| LD-67 Tube | Tube condenser: tamed lows, open presence, sweet air | Neumann U 67 |
+| LD-87 FET | FET condenser: balanced with mild presence and air | Neumann U 87 Ai |
+| LD-103 | Transformerless condenser: clean, strong air lift around 10 kHz | Neumann TLM 103 |
+| LD-12 Tube | Tube condenser: airy top, lean midrange | AKG C12 |
+| LD-414 XL2 | FET condenser: bright presence and air, vocal-forward | AKG C414 XLII |
+| LD-414 XLS | FET condenser: neutral with gentle air | AKG C414 XLS |
+| LD-251 Tube | Tube condenser: warm low end, open upper mids | Telefunken ELA M 251 |
+| LD-800 Tube | Tube condenser: very bright and forward, modern pop vocal | Sony C-800G |
+| LD-RC Tube | Tube condenser: full low end, lifted presence and top | Manley Reference Cardioid |
+| SD-451 | Small-diaphragm condenser: crisp and bright, lean lows | AKG C451 B |
+| SD-84 | Small-diaphragm FET condenser: natural, slight top lift | Neumann KM 84 |
+| SD-184 | Small-diaphragm condenser: clean with a bright treble lift | Neumann KM 184 |
+| RB-121 Ribbon | Ribbon, figure-8: smooth, dark top, natural low end | Royer R-121 |
+| RB-44 Ribbon | Vintage ribbon, figure-8: big low end, very dark top | RCA 44-BX |
+| RB-4038 Ribbon | Ribbon, figure-8: smooth mids, rolled-off top | Coles 4038 |
+| DN-421 | Dynamic: punchy presence, tight low end | Sennheiser MD 421 |
+| DN-20 | Dynamic broadcast mic: very low proximity effect, smooth top | Electro-Voice RE20 |
+| DN-7 | Dynamic broadcast and vocal mic: flat, smooth and full | Shure SM7B |
+
+Profilene ligger som JSON-filer i `profiles/source/` og `profiles/target/`, og bygges inn i
+pluginen. Rekkefølgen i menyen følger filnavnet. `gradientFactor` styrer nærhetseffekten
+(0 = kule, 0,5 = nyre, 1 = åtte). Preamp-modellene ligger i `src/dsp/Profiles.h`.
 
 ## Bygge
 
@@ -94,12 +146,12 @@ python -m mpe_measure sweep --out sweep.wav
 python -m mpe_measure analyze --test test.wav --reference ref.wav --calibration ref_cal.txt --out curve.csv
 
 # 4. Tilpass EQ-ledd og skriv profil
-python -m mpe_measure fit --curve curve.csv --kind target --name "LD-12 (inspired by AKG C12)" \
-    --tube --asymmetry 0.12 --out ../../profiles/target/10-ld-12.json -v
+python -m mpe_measure fit --curve curve.csv --kind target --name "LD-12 Tube" \
+    --inspired-by "AKG C12" --tube --asymmetry 0.12 --out ../../profiles/target/10-ld-12.json -v
 ```
 
 `--gate-ms` styrer hvor mye av rommet som fjernes. 5 ms gir pålitelig kurve fra ca. 200 Hz og opp.
-Bassen under det bør måles nærfelt eller i et større rom. Profilnavn skal være på engelsk.
+Bassen under det bør måles nærfelt eller i et større rom. Profilnavn skal være kodenavn på engelsk.
 
 Verktøyet har egne tester (`python -m pytest tools/measure/tests`) som blant annet sjekker at en
 kjent mikrofonkurve gjenfinnes innen 1 dB gjennom en simulert høyttaler og romrefleksjon.

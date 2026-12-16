@@ -103,7 +103,7 @@ void testInverseCancelsSource()
 {
     // Kilde-EQ etterfulgt av sin egen invers skal bli flat der inversen
     // ikke er begrenset. AT2020-typen har bare små ledd.
-    const auto& src = mpe::sourceMics()[3];
+    const auto& src = mpe::sourceMics()[(size_t) mpe::findMic (mpe::sourceMics(), "LDC-2020")];
     double worst = 0.0;
     for (double f : { 50.0, 200.0, 1000.0, 4500.0, 9000.0, 15000.0 })
     {
@@ -143,12 +143,12 @@ void testSourceToTargetMovesProximity()
 {
     // Kilde på 5 cm, mål på 30 cm: bassen skal ned, fordi målet står lenger unna.
     auto s = neutral();
-    s.sourceMic = 1;
+    s.sourceMic = mpe::findMic (mpe::sourceMics(), "DYN-58 Vocal");
     s.sourceDistanceCm = 5.0;
-    s.targetMic = 3;
+    s.targetMic = mpe::findMic (mpe::targetMics(), "LD-87 FET");
     s.targetDistanceCm = 30.0;
     const double low = mpe::Engine::linearResponseDb (s, 100.0, fs);
-    check (low < -4.0, "SM58 på 5 cm til LD-87 på 30 cm senker bassen (dB ved 100 Hz)", low);
+    check (low < -4.0, "DYN-58 på 5 cm til LD-87 på 30 cm senker bassen (dB ved 100 Hz)", low);
 }
 
 void testPreampHarmonics()
@@ -186,7 +186,7 @@ void testPreampHarmonics()
 void testMicDriveZeroIsClean()
 {
     auto s = neutral();
-    s.targetMic = 1;
+    s.targetMic = mpe::findMic (mpe::targetMics(), "LD-12 Tube");
     s.micDrive = 0.0;
     const auto out = render (s, 1000.0, 0.5);
     const double h2 = 20.0 * std::log10 (toneAmplitude (out, 2000.0) / toneAmplitude (out, 1000.0));
@@ -219,7 +219,7 @@ void testLatencyIsConstant()
     mpe::Engine a, b;
     auto sa = neutral();
     auto sb = neutral();
-    sb.targetMic = 2;
+    sb.targetMic = mpe::findMic (mpe::targetMics(), "LD-251 Tube");
     sb.preamp = 1;
     a.setSettings (sa);
     b.setSettings (sb);
@@ -230,8 +230,18 @@ void testLatencyIsConstant()
 
 void testProfilesLoaded()
 {
-    check (mpe::sourceMics().size() == 4, "4 source profiles (incl. None)", (double) mpe::sourceMics().size());
-    check (mpe::targetMics().size() == 5, "5 target profiles (incl. None)", (double) mpe::targetMics().size());
+    check (mpe::sourceMics().size() == 21, "21 source profiles (incl. None)", (double) mpe::sourceMics().size());
+    check (mpe::targetMics().size() == 22, "22 target profiles (incl. None)", (double) mpe::targetMics().size());
+
+    bool allNamed = true, unique = true;
+    for (const auto* list : { &mpe::sourceMics(), &mpe::targetMics() })
+        for (size_t i = 1; i < list->size(); ++i)
+        {
+            allNamed = allNamed && ! (*list)[i].inspiredBy.empty();
+            unique = unique && mpe::findMic (*list, (*list)[i].name) == (int) i;
+        }
+    check (allNamed, "Every profile says what it is inspired by");
+    check (unique, "Profile names are unique");
 
     mpe::MicProfile p;
     std::string kind, error;
@@ -246,19 +256,19 @@ void testProfilesLoaded()
 
 void printResponses()
 {
-    std::printf ("\nLineær respons (dB), kilde SM58-type på 5 cm, mål på 20 cm:\n");
-    std::printf ("%-46s", "Mål");
+    std::printf ("\nLineær respons (dB), kilde DYN-58 på 5 cm, mål på 20 cm:\n");
+    std::printf ("%-24s", "Mål");
     const double freqs[] = { 50, 100, 300, 1000, 3000, 6000, 10000, 15000 };
     for (double f : freqs) std::printf ("%8.0f", f);
     std::printf ("\n");
     for (int t = 0; t < (int) mpe::targetMics().size(); ++t)
     {
         auto s = neutral();
-        s.sourceMic = 1;
+        s.sourceMic = mpe::findMic (mpe::sourceMics(), "DYN-58 Vocal");
         s.sourceDistanceCm = 5.0;
         s.targetMic = t;
         s.targetDistanceCm = 20.0;
-        std::printf ("%-46.46s", mpe::targetMics()[(size_t) t].name.c_str());
+        std::printf ("%-24.24s", mpe::targetMics()[(size_t) t].name.c_str());
         for (double f : freqs) std::printf ("%8.1f", mpe::Engine::linearResponseDb (s, f, fs));
         std::printf ("\n");
     }

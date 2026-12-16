@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "DYN-7 Broadcast",
+  "inspiredBy": "Shure SM7B",
+  "description": "Dynamic cardioid broadcast mic: flat and smooth, gentle top-end roll-off",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": -1,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4000,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 9000,
+      "gain": -6,
+      "q": 0.7
+    }
+  ]
+}

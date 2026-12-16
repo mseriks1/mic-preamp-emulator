@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "DYN-POD Podcast",
+  "inspiredBy": "Rode PodMic",
+  "description": "Dynamic cardioid podcast mic: slightly full low mids, soft top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "peak",
+      "freq": 250,
+      "gain": 1,
+      "q": 0.8
+    },
+    {
+      "type": "peak",
+      "freq": 4500,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 9000,
+      "gain": -7,
+      "q": 0.7
+    }
+  ]
+}

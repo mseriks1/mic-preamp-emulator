@@ -1,0 +1,24 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LDC-X1",
+  "inspiredBy": "sE Electronics X1 A",
+  "description": "Budget large-diaphragm condenser: presence and air lift",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 11000,
+      "gain": 3,
+      "q": 1.5
+    }
+  ]
+}

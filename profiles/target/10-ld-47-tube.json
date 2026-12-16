@@ -1,0 +1,44 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-47 Tube",
+  "inspiredBy": "Neumann U 47",
+  "description": "Tube condenser: thick low mids, smooth and slightly dark top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": true,
+  "ampAsymmetry": 0.15,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 120,
+      "gain": 1.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 300,
+      "gain": 1,
+      "q": 0.8
+    },
+    {
+      "type": "peak",
+      "freq": 3000,
+      "gain": -1,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 7000,
+      "gain": 2,
+      "q": 0.8
+    },
+    {
+      "type": "highshelf",
+      "freq": 12000,
+      "gain": -2,
+      "q": 0.7
+    }
+  ]
+}

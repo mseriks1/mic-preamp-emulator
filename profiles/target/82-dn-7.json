@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "DN-7",
+  "inspiredBy": "Shure SM7B",
+  "description": "Dynamic broadcast and vocal mic: flat, smooth and full",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.0,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": -1,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4000,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 9000,
+      "gain": -6,
+      "q": 0.7
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LDC-C1",
+  "inspiredBy": "Behringer C-1",
+  "description": "Budget large-diaphragm condenser: scooped mids, sharp upper treble peak",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 120,
+      "gain": -2,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 2500,
+      "gain": -1,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 8000,
+      "gain": 4,
+      "q": 1.3
+    },
+    {
+      "type": "highshelf",
+      "freq": 14000,
+      "gain": -2,
+      "q": 0.7
+    }
+  ]
+}

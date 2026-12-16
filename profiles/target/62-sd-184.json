@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "SD-184",
+  "inspiredBy": "Neumann KM 184",
+  "description": "Small-diaphragm condenser: clean with a bright treble lift",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.02,
+  "bands": [
+    {
+      "type": "peak",
+      "freq": 9000,
+      "gain": 2.5,
+      "q": 1.0
+    }
+  ]
+}

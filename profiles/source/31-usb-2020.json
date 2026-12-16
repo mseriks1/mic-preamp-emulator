@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "USB-2020",
+  "inspiredBy": "Audio-Technica AT2020USB+",
+  "description": "USB condenser: presence lift, top roll-off",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 120,
+      "gain": -1.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 2.5,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 13000,
+      "gain": -3,
+      "q": 0.7
+    }
+  ]
+}

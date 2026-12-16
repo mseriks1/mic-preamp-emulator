@@ -1,0 +1,26 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-414 XLS",
+  "inspiredBy": "AKG C414 XLS",
+  "description": "FET condenser: neutral with gentle air",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.03,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 80,
+      "gain": -0.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 10000,
+      "gain": 2,
+      "q": 1.2
+    }
+  ]
+}

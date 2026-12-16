@@ -1,8 +1,10 @@
 {
   "format": 1,
   "kind": "source",
-  "name": "Dynamic instrument (SM57 type)",
-  "description": "Dynamic cardioid, more midrange, earlier top-end roll-off",
+  "name": "DYN-57 Instrument",
+  "inspiredBy": "Shure SM57",
+  "description": "Dynamic cardioid instrument mic: midrange forward, early top-end roll-off",
+  "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
   "bands": [

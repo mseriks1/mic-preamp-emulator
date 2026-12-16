@@ -1,0 +1,36 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "USB-YETI",
+  "inspiredBy": "Blue Yeti (cardioid mode)",
+  "description": "USB condenser: boxy low mids, presence lift, rolled-off top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 150,
+      "gain": -3,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 800,
+      "gain": 1.5,
+      "q": 0.8
+    },
+    {
+      "type": "peak",
+      "freq": 6000,
+      "gain": 3,
+      "q": 1.2
+    },
+    {
+      "type": "highshelf",
+      "freq": 12000,
+      "gain": -5,
+      "q": 0.7
+    }
+  ]
+}

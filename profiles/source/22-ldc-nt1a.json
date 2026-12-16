@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LDC-NT1A",
+  "inspiredBy": "Rode NT1-A",
+  "description": "Budget large-diaphragm condenser: strong air lift around 12 kHz",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 80,
+      "gain": -0.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4000,
+      "gain": 1.5,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 12000,
+      "gain": 4,
+      "q": 1.2
+    }
+  ]
+}

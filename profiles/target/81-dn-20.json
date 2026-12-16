@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "DN-20",
+  "inspiredBy": "Electro-Voice RE20",
+  "description": "Dynamic broadcast mic: very low proximity effect, smooth top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.15,
+  "hasTube": false,
+  "ampAsymmetry": 0.0,
+  "bands": [
+    {
+      "type": "peak",
+      "freq": 250,
+      "gain": 0.5,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 4000,
+      "gain": 1.5,
+      "q": 0.8
+    },
+    {
+      "type": "highshelf",
+      "freq": 10000,
+      "gain": -4,
+      "q": 0.7
+    }
+  ]
+}

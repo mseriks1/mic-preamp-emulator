@@ -10,13 +10,17 @@ namespace mpe
 {
 
 // Mikrofonprofiler ligger som JSON-filer i profiles/ og bygges inn i pluginen.
-// Kurvene er foreløpig PLASSHOLDERE, ikke målinger. Erstatt dem med filer
+// Alle kurvene er foreløpig ANSLAG ("basis": "estimate"), ikke målinger. Erstatt dem med filer
 // laget av tools/measure (se README). Merkenavn brukes bare beskrivende.
 
 struct MicProfile
 {
-    std::string name;               // vises i pluginen (engelsk)
+    std::string name;               // kodenavn, vises i pluginen (engelsk)
     std::string description;
+    std::string inspiredBy;         // originalen, brukes bare beskrivende
+    // Hva kurven bygger på: "estimate" (anslag), "published" (digitalisert fra
+    // produsentens kurve) eller "measured" (egne målinger).
+    std::string basis = "estimate";
     // Andel trykkgradient i polarmønsteret: 0 = kule, 0.5 = nyre, 1 = åtte.
     // Styrer hvor sterk nærhetseffekten er.
     double gradientFactor = 0.5;
@@ -33,6 +37,9 @@ struct MicProfile
 // sortert etter filnavn.
 const std::vector<MicProfile>& sourceMics();
 const std::vector<MicProfile>& targetMics();
+
+// Indeks for en profil med gitt navn, eller -1.
+int findMic (const std::vector<MicProfile>& list, const std::string& name);
 
 // Leser én profil fra JSON-tekst. Returnerer false og fyller 'error' ved feil.
 bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kind, std::string& error);

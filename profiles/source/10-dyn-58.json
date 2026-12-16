@@ -1,8 +1,10 @@
 {
   "format": 1,
   "kind": "source",
-  "name": "Dynamic vocal (SM58 type)",
-  "description": "Dynamic cardioid with presence lift and early top-end roll-off",
+  "name": "DYN-58 Vocal",
+  "inspiredBy": "Shure SM58",
+  "description": "Dynamic cardioid vocal mic: presence lift around 5 kHz, top-end roll-off",
+  "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
   "bands": [

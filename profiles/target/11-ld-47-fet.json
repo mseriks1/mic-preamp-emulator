@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-47 FET",
+  "inspiredBy": "Neumann U 47 fet",
+  "description": "FET condenser: solid low end, forward presence, tight top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "hasTube": false,
+  "ampAsymmetry": 0.05,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": 1,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 4500,
+      "gain": 2,
+      "q": 0.8
+    },
+    {
+      "type": "highshelf",
+      "freq": 13000,
+      "gain": -2,
+      "q": 0.7
+    }
+  ]
+}

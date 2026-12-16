@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LDC-2035",
+  "inspiredBy": "Audio-Technica AT2035",
+  "description": "Budget large-diaphragm condenser: presence and air lift",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": -1,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 2,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 10000,
+      "gain": 2,
+      "q": 1.5
+    }
+  ]
+}

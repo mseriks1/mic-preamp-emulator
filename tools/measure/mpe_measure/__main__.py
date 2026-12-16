@@ -59,7 +59,7 @@ def cmd_fit(a) -> int:
     db = np.array([float(r["db"]) for r in rows])
     bands, rms = fit.fit_bands(freqs, db, n_peaks=a.peaks, f_lo=a.f_lo, f_hi=a.f_hi)
     prof = profile.make_profile(a.kind, a.name, bands, a.description, a.gradient, a.tube, a.asymmetry,
-                                notes={"curve": a.curve, "fitRmsDb": round(rms, 3)})
+                                notes={"curve": a.curve, "fitRmsDb": round(rms, 3)}, inspired_by=a.inspired_by)
     profile.write_profile(prof, a.out)
     print(f"Wrote {a.out}: {len(bands)} bands, fit error {rms:.2f} dB RMS")
     if a.verbose:
@@ -98,6 +98,7 @@ def main(argv=None) -> int:
     f.add_argument("--kind", choices=["source", "target"], required=True)
     f.add_argument("--name", required=True)
     f.add_argument("--description", default="")
+    f.add_argument("--inspired-by", default="", help="original mic, only used descriptively")
     f.add_argument("--gradient", type=float, default=0.5, help="0 omni, 0.5 cardioid, 1 figure-8")
     f.add_argument("--tube", action="store_true")
     f.add_argument("--asymmetry", type=float, default=0.0)

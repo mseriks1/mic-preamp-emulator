@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LAPTOP Built-in",
+  "inspiredBy": "Typical laptop microphone",
+  "description": "Omni laptop mic: very thin, nasal, dull top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.0,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 300,
+      "gain": -12,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 2500,
+      "gain": 5,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 8000,
+      "gain": -10,
+      "q": 0.7
+    }
+  ]
+}

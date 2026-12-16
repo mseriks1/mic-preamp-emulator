@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "DYN-Q2 USB Dynamic",
+  "inspiredBy": "Samson Q2U",
+  "description": "Budget dynamic USB/XLR mic: thin low end, presence lift, dull top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 100,
+      "gain": -4,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 3500,
+      "gain": 3,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 10000,
+      "gain": -8,
+      "q": 0.7
+    }
+  ]
+}

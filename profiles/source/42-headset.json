@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "HEADSET Boom",
+  "inspiredBy": "Typical gaming headset boom mic",
+  "description": "Electret boom mic: thin low end, presence lift, limited top",
+  "basis": "estimate",
+  "measured": false,
+  "gradientFactor": 0.3,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 200,
+      "gain": -6,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 3000,
+      "gain": 4,
+      "q": 1.0
+    },
+    {
+      "type": "highshelf",
+      "freq": 10000,
+      "gain": -6,
+      "q": 0.7
+    }
+  ]
+}
