@@ -12,7 +12,7 @@
   "preFilter": [
     {
       "type": "highpass",
-      "freq": 8,
+      "freq": 10,
       "gain": 0,
       "q": 0.707
     }
