@@ -24,7 +24,7 @@ inn -> kildemikrofon ut (begrenset invers EQ)
 | Target mic | Mikrofonen opptaket skal låte som |
 | Target distance | Avstanden målmikrofonen skal «stå» på |
 | Mic drive | Metning i målmikrofonens forsterkertrinn. 0 = helt rent |
-| Preamp | Off, Class A transformer (1073 type) eller Op-amp + transformer (312 type) |
+| Preamp | Off eller en av 9 preamp-modeller (se under) |
 | Preamp gain | Hvor hardt preampen drives. Nivået kompenseres, så bare karakteren endres |
 | Output | Utgangsnivå i dB |
 
@@ -41,7 +41,12 @@ trekk ved mikrofonene, ikke digitalisert fra produsentenes kurver og ikke målt.
 erstattes, settes `basis` til `"published"` (digitalisert fra produsentens frekvenskurve) eller
 `"measured"` (egne målinger med `tools/measure`).
 
-### Kildemikrofoner (inn), 20 stk.
+### Kildemikrofoner (inn)
+
+Kildelisten har først 20 vanlige og rimelige mikrofoner, og deretter alle de 21 high-end-
+mikrofonene. Da kan man også gå fra én god mikrofon til en annen, for eksempel fra LD-87 FET
+eller LD-103 til LD-47 Tube. Begge profiler er anslag, så resultatet blir like godt som det
+svakeste anslaget.
 
 | Name in plugin | Character | Inspired by |
 | --- | --- | --- |
@@ -92,9 +97,27 @@ erstattes, settes `basis` til `"published"` (digitalisert fra produsentens frekv
 | DN-20 | Dynamic broadcast mic: very low proximity effect, smooth top | Electro-Voice RE20 |
 | DN-7 | Dynamic broadcast and vocal mic: flat, smooth and full | Shure SM7B |
 
-Profilene ligger som JSON-filer i `profiles/source/` og `profiles/target/`, og bygges inn i
+### Preamper, 9 stk.
+
+| Name in plugin | Character | Inspired by |
+| --- | --- | --- |
+| PRE-73 Class A | Discrete class A with input and output transformers: thick low end, rich 2nd harmonic | Neve 1073 |
+| PRE-312 Op-amp | Discrete op-amp with transformer: fast, punchy midrange, odd harmonics | API 312 |
+| PRE-TG Class A | EMI-style discrete class A: dark, thick and saturated, early top roll-off | Chandler Limited TG2 |
+| PRE-ISA Transformer | Transformer-coupled class A: clean and open, extended top, gentle colour | Focusrite ISA One / ISA 428 |
+| PRE-GR Clean | Transformerless, ultra-clean: no colour until pushed very hard | Grace Design m101 / m801 |
+| PRE-737 Tube | Tube and class A discrete: hi-fi, airy top, smooth even harmonics | Avalon VT-737sp |
+| PRE-4K Console | Console op-amp channel: tight, slightly bright, gritty when pushed | SSL 4000 E/G channel |
+| PRE-610 Tube | Vintage tube console channel: warm low mids, soft top, rich 2nd harmonic | Universal Audio 610 |
+| PRE-V76 Tube | Vintage broadcast tube amp: big low end, dark top, heavy saturation | Telefunken V76 |
+
+Preampene har fire metningstyper: `classA` (asymmetrisk, mest 2. harmonisk), `tube` (mykere og
+mer asymmetrisk), `opAmp` (hardere kne, mer 3. harmonisk) og `clean` (nesten lineær). `headroomDb`
+sier hvor mye gain som skal til før trinnet metter tydelig.
+
+Profilene ligger som JSON-filer i `profiles/source/`, `profiles/target/` og `profiles/preamp/`, og bygges inn i
 pluginen. Rekkefølgen i menyen følger filnavnet. `gradientFactor` styrer nærhetseffekten
-(0 = kule, 0,5 = nyre, 1 = åtte). Preamp-modellene ligger i `src/dsp/Profiles.h`.
+(0 = kule, 0,5 = nyre, 1 = åtte).
 
 ## Bygge
 
@@ -124,6 +147,8 @@ som nedlastbare filer under kjøringen.
 - kilde-EQ og invers opphever hverandre, og at inversen aldri løfter mer enn 6 dB
 - nærhetseffekten gir 12–17 dB løft ved 100 Hz på 5 cm, og avtar med avstand
 - klasse A-preampen domineres av 2. harmonisk og op-amp-preampen av 3. harmonisk
+- alle 9 preamper holder nivået innen 3 dB, og rørtypene gir langt mer 2. harmonisk enn den rene
+- samme high-end-mikrofon inn og ut er transparent
 - ingen kombinasjon av ekstreme innstillinger gir NaN eller uendelige verdier
 - latensen er lik uansett innstillinger
 

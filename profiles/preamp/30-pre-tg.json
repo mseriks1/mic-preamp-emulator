@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "kind": "preamp",
+  "name": "PRE-TG Class A",
+  "inspiredBy": "Chandler Limited TG2",
+  "description": "EMI-style discrete class A: dark, thick and saturated, early top roll-off",
+  "basis": "estimate",
+  "shape": "classA",
+  "asymmetry": 0.25,
+  "lfEmphasisDb": 8.0,
+  "headroomDb": 16,
+  "preFilter": [
+    {
+      "type": "highpass",
+      "freq": 25,
+      "gain": 0,
+      "q": 0.707
+    },
+    {
+      "type": "lowshelf",
+      "freq": 90,
+      "gain": 1.5,
+      "q": 0.8
+    }
+  ],
+  "postFilter": [
+    {
+      "type": "peak",
+      "freq": 800,
+      "gain": 0.5,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 11000,
+      "gain": -2.5,
+      "q": 0.7
+    }
+  ]
+}

@@ -154,10 +154,10 @@ void testSourceToTargetMovesProximity()
 void testPreampHarmonics()
 {
     auto classA = neutral();
-    classA.preamp = 1;
+    classA.preamp = mpe::findPreamp ("PRE-73 Class A");
     classA.preampGainDb = 24.0;
     auto opAmp = classA;
-    opAmp.preamp = 2;
+    opAmp.preamp = mpe::findPreamp ("PRE-312 Op-amp");
     auto gentle = classA;
     gentle.preampGainDb = 6.0;
 
@@ -220,7 +220,7 @@ void testLatencyIsConstant()
     auto sa = neutral();
     auto sb = neutral();
     sb.targetMic = mpe::findMic (mpe::targetMics(), "LD-251 Tube");
-    sb.preamp = 1;
+    sb.preamp = mpe::findPreamp ("PRE-610 Tube");
     a.setSettings (sa);
     b.setSettings (sb);
     a.prepare (fs, blockSize, 2);
@@ -230,7 +230,8 @@ void testLatencyIsConstant()
 
 void testProfilesLoaded()
 {
-    check (mpe::sourceMics().size() == 21, "21 source profiles (incl. None)", (double) mpe::sourceMics().size());
+    check (mpe::sourceMics().size() == 42, "42 source profiles (None + 20 sources + 21 high-end)", (double) mpe::sourceMics().size());
+    check (mpe::preamps().size() == 10, "10 preamps (incl. Off)", (double) mpe::preamps().size());
     check (mpe::targetMics().size() == 22, "22 target profiles (incl. None)", (double) mpe::targetMics().size());
 
     bool allNamed = true, unique = true;
@@ -240,6 +241,11 @@ void testProfilesLoaded()
             allNamed = allNamed && ! (*list)[i].inspiredBy.empty();
             unique = unique && mpe::findMic (*list, (*list)[i].name) == (int) i;
         }
+    for (size_t i = 1; i < mpe::preamps().size(); ++i)
+    {
+        allNamed = allNamed && ! mpe::preamps()[i].inspiredBy.empty();
+        unique = unique && mpe::findPreamp (mpe::preamps()[i].name) == (int) i;
+    }
     check (allNamed, "Every profile says what it is inspired by");
     check (unique, "Profile names are unique");
 
@@ -252,6 +258,57 @@ void testProfilesLoaded()
     check (! mpe::parseMicProfile (R"({"format":1,"kind":"target","name":"X","bands":[{"type":"wobble"}]})", p, kind, error),
            "Unknown band type is rejected");
     check (! mpe::parseMicProfile ("not json", p, kind, error), "Invalid JSON is rejected");
+}
+
+void testHighEndToHighEnd()
+{
+    // Same mic as source and target at the same distance: the linear chain
+    // should cancel out (inverse limit raised so nothing is clamped).
+    double worst = 0.0;
+    for (size_t t = 1; t < mpe::targetMics().size(); ++t)
+    {
+        auto s = neutral();
+        s.targetMic = (int) t;
+        s.sourceMic = mpe::findMic (mpe::sourceMics(), mpe::targetMics()[t].name);
+        s.sourceDistanceCm = s.targetDistanceCm = 15.0;
+        s.maxInverseBoostDb = 24.0;
+        for (double f : { 50.0, 200.0, 1000.0, 5000.0, 12000.0 })
+            worst = std::max (worst, std::abs (mpe::Engine::linearResponseDb (s, f, fs)));
+    }
+    check (worst < 0.05, "Same high-end mic in and out is transparent (max dB)", worst);
+
+    // From LD-87 FET to LD-47 Tube changes the sound.
+    auto s = neutral();
+    s.sourceMic = mpe::findMic (mpe::sourceMics(), "LD-87 FET");
+    s.targetMic = mpe::findMic (mpe::targetMics(), "LD-47 Tube");
+    const double at10k = mpe::Engine::linearResponseDb (s, 10000.0, fs);
+    check (s.sourceMic > 0 && std::abs (at10k) > 1.0, "LD-87 FET to LD-47 Tube changes the top end (dB at 10 kHz)", at10k);
+}
+
+void testAllPreamps()
+{
+    std::printf ("      %-22s %8s %8s %8s\n", "preamp @ 18 dB gain", "level", "H2", "H3");
+    bool finite = true, levelOk = true;
+    double cleanH2 = 0.0, tubeH2 = 0.0;
+    for (size_t p = 1; p < mpe::preamps().size(); ++p)
+    {
+        auto s = neutral();
+        s.preamp = (int) p;
+        s.preampGainDb = 18.0;
+        const auto out = render (s, 1000.0, 0.125);
+        finite = finite && allFinite (out);
+        const double h1 = toneAmplitude (out, 1000.0);
+        const double level = 20.0 * std::log10 (h1 / 0.125);
+        const double h2 = 20.0 * std::log10 (toneAmplitude (out, 2000.0) / h1);
+        const double h3 = 20.0 * std::log10 (toneAmplitude (out, 3000.0) / h1);
+        levelOk = levelOk && std::abs (level) < 3.0;
+        if (mpe::preamps()[p].name == "PRE-GR Clean") cleanH2 = h2;
+        if (mpe::preamps()[p].name == "PRE-610 Tube") tubeH2 = h2;
+        std::printf ("      %-22s %8.1f %8.1f %8.1f\n", mpe::preamps()[p].name.c_str(), level, h2, h3);
+    }
+    check (finite, "All preamps give finite output");
+    check (levelOk, "All preamps keep level within 3 dB at 1 kHz");
+    check (tubeH2 > cleanH2 + 20.0, "PRE-610 Tube has far more 2nd harmonic than PRE-GR Clean (dB)", tubeH2 - cleanH2);
 }
 
 void printResponses()
@@ -288,6 +345,8 @@ int main()
     testMicDriveZeroIsClean();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
+    testHighEndToHighEnd();
+    testAllPreamps();
     printResponses();
 
     std::printf ("\n%s: %d feil\n", failures == 0 ? "BESTÅTT" : "FEILET", failures);

@@ -34,7 +34,9 @@ struct MicProfile
 };
 
 // Indeks 0 er alltid "None". Resten lastes fra de innebygde JSON-filene,
-// sortert etter filnavn.
+// sortert etter filnavn. Kildelisten inneholder først vanlige kildemikrofoner,
+// deretter alle målmikrofonene, slik at man også kan gå fra én high-end-
+// mikrofon til en annen.
 const std::vector<MicProfile>& sourceMics();
 const std::vector<MicProfile>& targetMics();
 
@@ -48,41 +50,27 @@ using T = EqBand::Type;
 
 struct PreampProfile
 {
-    enum class Shape { Off, ClassA, OpAmp };
+    // classA: asymmetrisk tanh (2. harmonisk), tube: mykere og mer asymmetrisk,
+    // opAmp: hardere kne (3. harmonisk), clean: nesten lineær til langt ut.
+    enum class Shape { Off, ClassA, Tube, OpAmp, Clean };
 
-    std::string_view name;
-    std::string_view description;
+    std::string name;                // kodenavn, vises i pluginen (engelsk)
+    std::string description;
+    std::string inspiredBy;          // originalen, brukes bare beskrivende
+    std::string basis = "estimate";
     Shape shape = Shape::Off;
     std::vector<EqBand> preFilter;   // før metning (inngangstrafo)
     std::vector<EqBand> postFilter;  // etter metning (utgangstrafo, båndbredde)
     double asymmetry = 0.0;          // 2. harmonisk
     double lfEmphasisDb = 0.0;       // ekstra metning i bassen (trafokjerne)
+    double headroomDb = 18.0;        // gain der trinnet begynner å mette tydelig
+    std::string fileName;
 };
 
-inline const std::vector<PreampProfile>& preamps()
-{
-    static const std::vector<PreampProfile> list {
-        { "Off", "No preamp", PreampProfile::Shape::Off, {}, {} },
+// Indeks 0 er alltid "Off". Resten lastes fra profiles/preamp/*.json.
+const std::vector<PreampProfile>& preamps();
+int findPreamp (const std::string& name);
 
-        { "Class A transformer (1073 type)",
-          "Discrete class A with input and output transformers",
-          PreampProfile::Shape::ClassA,
-          { { T::HighPass,   18.0,  0.0, 0.707 },
-            { T::LowShelf,   70.0,  1.2, 0.8 } },
-          { { T::Peak,     1600.0,  0.4, 0.6 },
-            { T::HighShelf, 15000.0, -1.5, 0.7 } },
-          0.20, 6.0 },
-
-        { "Op-amp + transformer (312 type)",
-          "Discrete op-amp with transformer, faster with more midrange",
-          PreampProfile::Shape::OpAmp,
-          { { T::HighPass,   20.0,  0.0, 0.707 },
-            { T::Peak,      110.0,  0.8, 0.8 } },
-          { { T::Peak,     2500.0,  0.8, 0.7 },
-            { T::HighShelf, 18000.0, -0.8, 0.7 } },
-          0.04, 3.0 },
-    };
-    return list;
-}
+bool parsePreampProfile (const std::string& json, PreampProfile& out, std::string& error);
 
 } // namespace mpe

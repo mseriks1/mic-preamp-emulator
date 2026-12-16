@@ -94,7 +94,6 @@ class Engine
 {
 public:
     static constexpr double dcBlockHz = 8.0;
-    static constexpr double headroomDb = 18.0;
 
     void prepare (double newSampleRate, int maxBlockSize, int numChannels)
     {
@@ -152,6 +151,7 @@ public:
         const auto& pre = preamps()[clampIndex (s.preamp, preamps().size())];
         preShape = pre.shape;
         preAsym = (float) pre.asymmetry;
+        preHeadroomDb = (float) pre.headroomDb;
 
         auto preBands = pre.preFilter;
         auto postBands = pre.postFilter;
@@ -269,10 +269,10 @@ private:
         if (preShape != PreampProfile::Shape::Off)
         {
             // Inngangsgain driver metningen. Signalet antas å ligge rundt
-            // -18 dBFS, så 18 dB gain tilsvarer ca. full utstyring av trinnet.
+            // -18 dBFS. Når gain når preampens headroom, er trinnet fullt utstyrt.
             // Vi deler på samme faktor etterpå, så nivået holdes omtrent likt
             // og bare karakteren endres.
-            const float g = juce::Decibels::decibelsToGain ((float) current.preampGainDb - (float) headroomDb);
+            const float g = juce::Decibels::decibelsToGain ((float) current.preampGainDb - preHeadroomDb);
             const float invG = 1.0f / g;
 
             for (size_t c = 0; c < up.getNumChannels(); ++c)
@@ -281,9 +281,15 @@ private:
                 for (size_t s = 0; s < up.getNumSamples(); ++s)
                 {
                     const float x = d[s] * g;
-                    const float y = preShape == PreampProfile::Shape::ClassA
-                                      ? saturation::asymTanh (x, 1.0f, preAsym)
-                                      : saturation::asymSoftClip (x, 2.5f, preAsym);
+                    float y = x;
+                    switch (preShape)
+                    {
+                        case PreampProfile::Shape::ClassA: y = saturation::asymTanh (x, 1.0f, preAsym); break;
+                        case PreampProfile::Shape::Tube:   y = saturation::asymTanh (x, 0.8f, preAsym); break;
+                        case PreampProfile::Shape::OpAmp:  y = saturation::asymSoftClip (x, 2.5f, preAsym); break;
+                        case PreampProfile::Shape::Clean:  y = saturation::asymSoftClip (x, 6.0f, preAsym); break;
+                        case PreampProfile::Shape::Off:    break;
+                    }
                     d[s] = y * invG;
                 }
             }
@@ -305,6 +311,7 @@ private:
     float micAsym = 0.0f;
     PreampProfile::Shape preShape = PreampProfile::Shape::Off;
     float preAsym = 0.0f;
+    float preHeadroomDb = 18.0f;
 
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> outputGain { 1.0f };
 };

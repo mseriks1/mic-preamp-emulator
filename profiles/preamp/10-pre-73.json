@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "kind": "preamp",
+  "name": "PRE-73 Class A",
+  "inspiredBy": "Neve 1073",
+  "description": "Discrete class A with input and output transformers: thick low end, rich 2nd harmonic",
+  "basis": "estimate",
+  "shape": "classA",
+  "asymmetry": 0.2,
+  "lfEmphasisDb": 6.0,
+  "headroomDb": 18,
+  "preFilter": [
+    {
+      "type": "highpass",
+      "freq": 18,
+      "gain": 0,
+      "q": 0.707
+    },
+    {
+      "type": "lowshelf",
+      "freq": 70,
+      "gain": 1.2,
+      "q": 0.8
+    }
+  ],
+  "postFilter": [
+    {
+      "type": "peak",
+      "freq": 1600,
+      "gain": 0.4,
+      "q": 0.6
+    },
+    {
+      "type": "highshelf",
+      "freq": 15000,
+      "gain": -1.5,
+      "q": 0.7
+    }
+  ]
+}

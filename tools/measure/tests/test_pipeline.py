@@ -96,6 +96,9 @@ def test_repo_profiles_are_valid(path):
     assert p["name"].isascii(), "UI text should be plain English"
     assert p["basis"] in ("estimate", "published", "measured")
     assert p["inspiredBy"]
-    for b in p["bands"]:
+    bands = p.get("bands", []) + p.get("preFilter", []) + p.get("postFilter", [])
+    if p["kind"] == "preamp":
+        assert p["shape"] in ("classA", "tube", "opAmp", "clean")
+    for b in bands:
         assert b["type"] in rbj.BAND_TYPES
         assert 10 <= b["freq"] <= 30000

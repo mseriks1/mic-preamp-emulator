@@ -21,6 +21,92 @@ namespace
         return false;
     }
 
+    bool parseBands (const juce::var& bands, std::vector<EqBand>& out, std::string& error)
+    {
+        out.clear();
+        if (bands.isVoid())
+            return true;
+
+        auto* arr = bands.getArray();
+        if (arr == nullptr)
+        {
+            error = "bands must be an array";
+            return false;
+        }
+
+        for (const auto& b : *arr)
+        {
+            EqBand band;
+            if (! parseBandType (b.getProperty ("type", "").toString(), band.type))
+            {
+                error = "unknown band type";
+                return false;
+            }
+            band.freqHz = std::clamp ((double) b.getProperty ("freq", 1000.0), 10.0, 30000.0);
+            band.gainDb = std::clamp ((double) b.getProperty ("gain", 0.0), -24.0, 24.0);
+            band.q      = std::clamp ((double) b.getProperty ("q", 0.707), 0.1, 20.0);
+            out.push_back (band);
+        }
+        return true;
+    }
+
+    bool parseRoot (const std::string& json, juce::var& root, std::string& error)
+    {
+        const auto parsed = juce::JSON::parse (juce::String::fromUTF8 (json.data(), (int) json.size()), root);
+        if (parsed.failed())
+        {
+            error = parsed.getErrorMessage().toStdString();
+            return false;
+        }
+        if (root.getDynamicObject() == nullptr)
+        {
+            error = "root is not an object";
+            return false;
+        }
+        if ((int) root.getProperty ("format", 0) != 1)
+        {
+            error = "unsupported format version";
+            return false;
+        }
+        return true;
+    }
+
+    bool parseBasis (const juce::var& root, std::string& basis, std::string& error)
+    {
+        basis = root.getProperty ("basis", "estimate").toString().toStdString();
+        if (basis != "estimate" && basis != "published" && basis != "measured")
+        {
+            error = "basis must be 'estimate', 'published' or 'measured'";
+            return false;
+        }
+        return true;
+    }
+
+    template <typename Fn>
+    void forEachEmbeddedJson (Fn&& fn)
+    {
+        for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
+        {
+            const juce::String fileName (BinaryData::originalFilenames[i]);
+            if (! fileName.endsWithIgnoreCase (".json"))
+                continue;
+
+            int size = 0;
+            const char* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size);
+            if (data != nullptr)
+                fn (fileName.toStdString(), std::string (data, static_cast<size_t> (size)));
+        }
+    }
+
+    std::string kindOf (const std::string& json)
+    {
+        juce::var root;
+        std::string error;
+        if (! parseRoot (json, root, error))
+            return {};
+        return root.getProperty ("kind", "").toString().toStdString();
+    }
+
     MicProfile noneProfile (const char* name, const char* description)
     {
         MicProfile p;
@@ -30,39 +116,27 @@ namespace
         return p;
     }
 
-    std::vector<MicProfile> loadEmbedded (const std::string& wantedKind, MicProfile none)
+    std::vector<MicProfile> loadMics (const std::string& wantedKind)
     {
         std::vector<MicProfile> result;
-
-        for (int i = 0; i < BinaryData::namedResourceListSize; ++i)
+        forEachEmbeddedJson ([&] (const std::string& fileName, const std::string& text)
         {
-            const juce::String fileName (BinaryData::originalFilenames[i]);
-            if (! fileName.endsWithIgnoreCase (".json"))
-                continue;
-
-            int size = 0;
-            const char* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size);
-            if (data == nullptr)
-                continue;
+            if (kindOf (text) != wantedKind)
+                return;
 
             MicProfile p;
             std::string kind, error;
-            if (! parseMicProfile (std::string (data, static_cast<size_t> (size)), p, kind, error))
+            if (! parseMicProfile (text, p, kind, error))
             {
                 DBG ("Skipping profile " << fileName << ": " << error);
-                continue;
+                return;
             }
-            if (kind != wantedKind)
-                continue;
-
-            p.fileName = fileName.toStdString();
+            p.fileName = fileName;
             result.push_back (std::move (p));
-        }
+        });
 
         std::sort (result.begin(), result.end(),
-                   [] (const MicProfile& a, const MicProfile& b) { return a.fileName < b.fileName; });
-
-        result.insert (result.begin(), std::move (none));
+                   [] (const MicProfile& x, const MicProfile& y) { return x.fileName < y.fileName; });
         return result;
     }
 }
@@ -70,25 +144,8 @@ namespace
 bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kind, std::string& error)
 {
     juce::var root;
-    const auto parsed = juce::JSON::parse (juce::String::fromUTF8 (json.data(), (int) json.size()), root);
-    if (parsed.failed())
-    {
-        error = parsed.getErrorMessage().toStdString();
+    if (! parseRoot (json, root, error))
         return false;
-    }
-
-    auto* obj = root.getDynamicObject();
-    if (obj == nullptr)
-    {
-        error = "root is not an object";
-        return false;
-    }
-
-    if ((int) root.getProperty ("format", 0) != 1)
-    {
-        error = "unsupported format version";
-        return false;
-    }
 
     kind = root.getProperty ("kind", "").toString().toStdString();
     if (kind != "source" && kind != "target")
@@ -106,37 +163,54 @@ bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kin
 
     out.description    = root.getProperty ("description", "").toString().toStdString();
     out.inspiredBy     = root.getProperty ("inspiredBy", "").toString().toStdString();
-    out.basis          = root.getProperty ("basis", "estimate").toString().toStdString();
-    if (out.basis != "estimate" && out.basis != "published" && out.basis != "measured")
-    {
-        error = "basis must be 'estimate', 'published' or 'measured'";
-        return false;
-    }
     out.measured       = (bool) root.getProperty ("measured", false);
     out.gradientFactor = std::clamp ((double) root.getProperty ("gradientFactor", 0.5), 0.0, 1.0);
     out.hasTube        = (bool) root.getProperty ("hasTube", false);
     out.ampAsymmetry   = std::clamp ((double) root.getProperty ("ampAsymmetry", 0.0), -0.5, 0.5);
-    out.response.clear();
 
-    const auto bands = root.getProperty ("bands", juce::var());
-    if (auto* arr = bands.getArray())
+    return parseBasis (root, out.basis, error)
+        && parseBands (root.getProperty ("bands", juce::var()), out.response, error);
+}
+
+bool parsePreampProfile (const std::string& json, PreampProfile& out, std::string& error)
+{
+    juce::var root;
+    if (! parseRoot (json, root, error))
+        return false;
+
+    if (root.getProperty ("kind", "").toString() != "preamp")
     {
-        for (const auto& b : *arr)
-        {
-            EqBand band;
-            if (! parseBandType (b.getProperty ("type", "").toString(), band.type))
-            {
-                error = "unknown band type";
-                return false;
-            }
-            band.freqHz = std::clamp ((double) b.getProperty ("freq", 1000.0), 10.0, 30000.0);
-            band.gainDb = std::clamp ((double) b.getProperty ("gain", 0.0), -24.0, 24.0);
-            band.q      = std::clamp ((double) b.getProperty ("q", 0.707), 0.1, 20.0);
-            out.response.push_back (band);
-        }
+        error = "kind must be 'preamp'";
+        return false;
     }
 
-    return true;
+    out.name = root.getProperty ("name", "").toString().toStdString();
+    if (out.name.empty())
+    {
+        error = "missing name";
+        return false;
+    }
+
+    const auto shape = root.getProperty ("shape", "").toString();
+    if      (shape == "classA") out.shape = PreampProfile::Shape::ClassA;
+    else if (shape == "tube")   out.shape = PreampProfile::Shape::Tube;
+    else if (shape == "opAmp")  out.shape = PreampProfile::Shape::OpAmp;
+    else if (shape == "clean")  out.shape = PreampProfile::Shape::Clean;
+    else
+    {
+        error = "shape must be classA, tube, opAmp or clean";
+        return false;
+    }
+
+    out.description  = root.getProperty ("description", "").toString().toStdString();
+    out.inspiredBy   = root.getProperty ("inspiredBy", "").toString().toStdString();
+    out.asymmetry    = std::clamp ((double) root.getProperty ("asymmetry", 0.0), -0.5, 0.5);
+    out.lfEmphasisDb = std::clamp ((double) root.getProperty ("lfEmphasisDb", 0.0), 0.0, 12.0);
+    out.headroomDb   = std::clamp ((double) root.getProperty ("headroomDb", 18.0), 6.0, 40.0);
+
+    return parseBasis (root, out.basis, error)
+        && parseBands (root.getProperty ("preFilter", juce::var()), out.preFilter, error)
+        && parseBands (root.getProperty ("postFilter", juce::var()), out.postFilter, error);
 }
 
 int findMic (const std::vector<MicProfile>& list, const std::string& name)
@@ -149,16 +223,71 @@ int findMic (const std::vector<MicProfile>& list, const std::string& name)
 
 const std::vector<MicProfile>& sourceMics()
 {
-    static const std::vector<MicProfile> mics = loadEmbedded (
-        "source", noneProfile ("None (neutral source)", "Use the recording as it is"));
+    static const std::vector<MicProfile> mics = []
+    {
+        std::vector<MicProfile> list { noneProfile ("None (neutral source)", "Use the recording as it is") };
+        for (auto& p : loadMics ("source"))
+            list.push_back (std::move (p));
+        // High-end-mikrofonene kan også være kilde, f.eks. fra LD-87 FET til LD-47 Tube.
+        for (auto& p : loadMics ("target"))
+            list.push_back (std::move (p));
+        return list;
+    }();
     return mics;
 }
 
 const std::vector<MicProfile>& targetMics()
 {
-    static const std::vector<MicProfile> mics = loadEmbedded (
-        "target", noneProfile ("None", "No target microphone"));
+    static const std::vector<MicProfile> mics = []
+    {
+        std::vector<MicProfile> list { noneProfile ("None", "No target microphone") };
+        for (auto& p : loadMics ("target"))
+            list.push_back (std::move (p));
+        return list;
+    }();
     return mics;
+}
+
+const std::vector<PreampProfile>& preamps()
+{
+    static const std::vector<PreampProfile> list = []
+    {
+        std::vector<PreampProfile> result;
+        forEachEmbeddedJson ([&] (const std::string& fileName, const std::string& text)
+        {
+            if (kindOf (text) != "preamp")
+                return;
+
+            PreampProfile p;
+            std::string error;
+            if (! parsePreampProfile (text, p, error))
+            {
+                DBG ("Skipping preamp " << fileName << ": " << error);
+                return;
+            }
+            p.fileName = fileName;
+            result.push_back (std::move (p));
+        });
+
+        std::sort (result.begin(), result.end(),
+                   [] (const PreampProfile& x, const PreampProfile& y) { return x.fileName < y.fileName; });
+
+        PreampProfile off;
+        off.name = "Off";
+        off.description = "No preamp";
+        result.insert (result.begin(), std::move (off));
+        return result;
+    }();
+    return list;
+}
+
+int findPreamp (const std::string& name)
+{
+    const auto& list = preamps();
+    for (size_t i = 0; i < list.size(); ++i)
+        if (list[i].name == name)
+            return (int) i;
+    return -1;
 }
 
 } // namespace mpe

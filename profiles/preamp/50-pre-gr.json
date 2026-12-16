@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "kind": "preamp",
+  "name": "PRE-GR Clean",
+  "inspiredBy": "Grace Design m101 / m801",
+  "description": "Transformerless, ultra-clean: no colour until pushed very hard",
+  "basis": "estimate",
+  "shape": "clean",
+  "asymmetry": 0.0,
+  "lfEmphasisDb": 0.0,
+  "headroomDb": 30,
+  "preFilter": [
+    {
+      "type": "highpass",
+      "freq": 8,
+      "gain": 0,
+      "q": 0.707
+    }
+  ],
+  "postFilter": []
+}

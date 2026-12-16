@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "kind": "preamp",
+  "name": "PRE-312 Op-amp",
+  "inspiredBy": "API 312",
+  "description": "Discrete op-amp with transformer: fast, punchy midrange, odd harmonics",
+  "basis": "estimate",
+  "shape": "opAmp",
+  "asymmetry": 0.04,
+  "lfEmphasisDb": 3.0,
+  "headroomDb": 18,
+  "preFilter": [
+    {
+      "type": "highpass",
+      "freq": 20,
+      "gain": 0,
+      "q": 0.707
+    },
+    {
+      "type": "peak",
+      "freq": 110,
+      "gain": 0.8,
+      "q": 0.8
+    }
+  ],
+  "postFilter": [
+    {
+      "type": "peak",
+      "freq": 2500,
+      "gain": 0.8,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 18000,
+      "gain": -0.8,
+      "q": 0.7
+    }
+  ]
+}
