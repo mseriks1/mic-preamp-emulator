@@ -379,6 +379,21 @@ void testM49CircuitModel()
     check (d49 > d67 + 0.2, "LD-49 Tube: forsyningen synker mer enn i LD-67 Tube ved fullt nivå (dB)", d49 - d67);
 }
 
+void testEla251Shape()
+{
+    // Brosjyren viser en bred stigning fra 3 til 15 kHz med topper rundt 5 og 12 kHz.
+    const auto& m = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), "LD-251 Tube")];
+    auto at = [&m] (double f)
+    {
+        double db = 0.0;
+        for (const auto& b : m.response)
+            db += mpe::BiquadCoeffs::make (b, fs).magnitudeDb (f, fs);
+        return db;
+    };
+    check (at (5000.0) > at (3000.0) + 1.0 && at (5000.0) > at (7000.0), "LD-251 Tube: topp rundt 5 kHz", at (5000.0) - at (3000.0));
+    check (at (12000.0) > at (8000.0) + 1.5 && at (12000.0) > at (1000.0) + 4.0, "LD-251 Tube: topp rundt 12 kHz", at (12000.0) - at (1000.0));
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -553,6 +568,7 @@ int main()
     testU67CircuitModel();
     testU47CircuitModel();
     testM49CircuitModel();
+    testEla251Shape();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

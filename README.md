@@ -288,7 +288,21 @@ Test: ved fullt nivå synker forsterkningen ca. 0,3 dB mer enn i LD-67 Tube.
 Mot de ekte opptakene: kvinnevokal 2,45 dB RMS fra ekte M 49 (U 87 uendret: 3,30), mannsvokal
 2,96 dB (U 87 uendret: 3,15). Lytteeksempler ligger i `lytteeksempler-m49/`.
 
-**Neste mikrofoner**, i denne rekkefølgen: ELA M 251 (AC 701, T 14), C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
+**ELA M 251 (LD-251 Tube), ferdig som nummer fire.** Her finnes ingen ekte opptak å sammenligne
+med, så profilen bygger på dokumentasjon alene og er merket som anslag.
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Kapsel CK12 | Kantterminert, 6 µm Mylar. Kurven følger originalbrosjyren: bred stigning fra 3 til 15 kHz med topper rundt 5 og 12 kHz (ca. +3 og +5 dB her, dB-tallene er anslag), litt fylde i nedre mellomtone | [Sound On Sound](https://www.soundonsound.com/reviews/golden-age-premier-ela-m251e) om brosjyren |
+| 6072 / AC 701 k-triode | Katodeforspenning (selvforspent), som holder arbeidspunktet stabilt: lite «pust» etter topper. 0,5 % THD anslått til 125 dB SPL, som andre 120 V-trioder fra perioden | [Vintage King](https://vintageking.com/pages/telefunken-ela-m-250-251-microphone), [recordinghacks](https://recordinghacks.com/microphones/Telefunken-USA/Ela-M-251) |
+| Ingen dokumentert de-emphasis | Forvrengningen er lik over hele frekvensområdet | Kretsbeskrivelsene over |
+| Utgangstrafo Haufe T 14/1 | Ca. 14:1, bassmetning ved høye nivåer | recordinghacks |
+| Strømforsyning | Uregulert forsyning fra perioden er antatt: moderat sag (0,5 dB, 200 ms) | Anslag |
+
+Test: kurven har topp rundt 5 kHz og en større rundt 12 kHz. Lytteeksempler ligger i
+`lytteeksempler-ela251/`, med emulert U 47 til sammenligning.
+
+**Neste mikrofoner**, i denne rekkefølgen: C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
 
 ### Hva opptakene kunne vise, og ikke
 

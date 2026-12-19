@@ -3,49 +3,68 @@
   "kind": "target",
   "name": "LD-251 Tube",
   "inspiredBy": "Telefunken ELA M 251",
-  "description": "Tube condenser: warm low end, open upper mids",
+  "description": "Tube condenser: broad treble rise with peaks near 5 and 12 kHz over full, weighty mids",
   "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 150,
+      "gain": 1.0,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 300,
+      "gain": 0.8,
+      "q": 0.9
+    },
+    {
+      "type": "highshelf",
+      "freq": 3500,
+      "gain": 1.0,
+      "q": 0.6
+    },
+    {
+      "type": "peak",
+      "freq": 5000,
+      "gain": 2.0,
+      "q": 1.4
+    },
+    {
+      "type": "peak",
+      "freq": 12000,
+      "gain": 4.0,
+      "q": 2.0
+    }
+  ],
   "hasTube": true,
-  "ampAsymmetry": 0.18,
+  "ampAsymmetry": 0.15,
   "electronics": {
     "amp": "tube",
     "transformer": true,
-    "maxSplDb": 120,
+    "maxSplDb": 125,
     "selfNoiseDbA": 20,
-    "basis": "estimate"
+    "basis": "estimate",
+    "reference": "Original data not found; set like other 120 V single-triode designs of the period (M 49: 125 dB). The modern reissue (138 dB, 16 dB-A) uses different parts."
+  },
+  "model": {
+    "preEmphasis": [],
+    "gridThreshold": 0.5,
+    "gridLoadLfDb": 0.3,
+    "biasShift": 0.06,
+    "biasShiftMs": 80,
+    "psuSagDb": 0.5,
+    "psuMs": 200,
+    "basis": "estimate",
+    "notes": "AKG-built for Telefunken from 1959: CK12 edge-terminated capsule (6 micron Mylar), 6072 (E/export versions) or AC 701 k triode with cathode (self) bias, which keeps the operating point stable, Haufe T 14/1 output transformer (about 14:1). No feedback de-emphasis is documented, so distortion is the same across the band. The original brochure shows a broad rise from 3 to 15 kHz with peaks near 5 and 12 kHz; the dB values here are estimates.",
+    "reference": "Brochure response shape, 12 mV/Pa, tubes: https://www.soundonsound.com/reviews/golden-age-premier-ela-m251e ; history, T 14/1, 6072 vs AC 701: https://vintageking.com/pages/telefunken-ela-m-250-251-microphone ; 14:1 Haufe transformer, CK12 details: https://recordinghacks.com/microphones/Telefunken-USA/Ela-M-251"
   },
   "voicing": {
     "harmonicsDb": -38,
     "compressionDb": 2.5,
     "soften": 0.5,
     "basis": "estimate"
-  },
-  "bands": [
-    {
-      "type": "lowshelf",
-      "freq": 120,
-      "gain": 1.5,
-      "q": 0.7
-    },
-    {
-      "type": "peak",
-      "freq": 450,
-      "gain": -0.8,
-      "q": 1.0
-    },
-    {
-      "type": "peak",
-      "freq": 6000,
-      "gain": 3,
-      "q": 0.9
-    },
-    {
-      "type": "highshelf",
-      "freq": 12000,
-      "gain": 2,
-      "q": 0.7
-    }
-  ]
+  }
 }
