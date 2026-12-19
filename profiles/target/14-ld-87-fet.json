@@ -32,15 +32,27 @@
     },
     {
       "type": "highshelf",
-      "freq": 16292.2,
-      "gain": -10.0,
+      "freq": 18000.0,
+      "gain": -1.46,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 8118.7,
-      "gain": 1.65,
-      "q": 2.573
+      "freq": 17767.1,
+      "gain": -5.44,
+      "q": 8.0
+    },
+    {
+      "type": "peak",
+      "freq": 9182.0,
+      "gain": 3.02,
+      "q": 1.205
+    },
+    {
+      "type": "peak",
+      "freq": 15746.0,
+      "gain": -2.97,
+      "q": 3.547
     },
     {
       "type": "peak",
@@ -50,14 +62,14 @@
     },
     {
       "type": "peak",
-      "freq": 10706.0,
-      "gain": 2.24,
-      "q": 1.617
+      "freq": 5445.7,
+      "gain": -0.89,
+      "q": 1.322
     }
   ],
   "source": {
     "curve": "tools/measure/published/neumann-u87ai-cardioid.csv",
-    "fitRmsDb": 0.074,
+    "fitRmsDb": 0.044,
     "reference": "Neumann U 87 Ai product page, cardioid chart"
   }
 }

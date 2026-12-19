@@ -19,14 +19,19 @@ struct EqBand
     double freqHz = 1000.0;
     double gainDb = 0.0;
     double q = 0.707;
+    // Sann: leddet er den eksakte inversen (1/H) av leddet beskrevet over.
+    bool reciprocal = false;
 
-    // Ledd som kan inverteres (peak og shelf) får motsatt forsterkning.
-    // Løft begrenses til maxBoostDb, slik at inversen ikke forsterker støy
-    // i områder der kildemikrofonen er svak.
+    // Ledd som kan inverteres (peak og shelf). Er løftet innenfor maxBoostDb, blir inversen
+    // eksakt (1/H). Ellers får leddet motsatt forsterkning begrenset til maxBoostDb, slik at
+    // inversen ikke forsterker støy i områder der kildemikrofonen er svak.
     [[nodiscard]] EqBand inverted (double maxBoostDb) const
     {
         EqBand b = *this;
-        b.gainDb = std::min (-gainDb, maxBoostDb);
+        if (-gainDb <= maxBoostDb)
+            b.reciprocal = ! reciprocal;
+        else
+            b.gainDb = std::min (-gainDb, maxBoostDb);
         return b;
     }
 
@@ -41,18 +46,20 @@ struct BiquadCoeffs
 {
     double b0 = 1.0, b1 = 0.0, b2 = 0.0, a1 = 0.0, a2 = 0.0;
 
-    // Koeffisienter etter RBJ Audio EQ Cookbook.
+    // Koeffisienter: RBJ Audio EQ Cookbook-prototyper, amplitudetilpasset (se matched()).
     static BiquadCoeffs make (const EqBand& band, double sampleRate)
     {
-        const double f = std::clamp (band.freqHz, 1.0, 0.49 * sampleRate);
-        const double w0 = 2.0 * std::numbers::pi * f / sampleRate;
-        const double cosw = std::cos (w0);
-        const double sinw = std::sin (w0);
-        const double q = std::max (band.q, 0.05);
-        const double alpha = sinw / (2.0 * q);
-        const double A = std::pow (10.0, band.gainDb / 40.0);
+        if (band.reciprocal)
+        {
+            EqBand forward = band;
+            forward.reciprocal = false;
+            const auto c = make (forward, sampleRate);
+            // 1/H: teller og nevner bytter plass (telleren er minimumfase, så dette er stabilt).
+            return { 1.0 / c.b0, c.a1 / c.b0, c.a2 / c.b0, c.b1 / c.b0, c.b2 / c.b0 };
+        }
 
-        double b0 = 1, b1 = 0, b2 = 0, a0 = 1, a1 = 0, a2 = 0;
+        const double f = std::clamp (band.freqHz, 1.0, 0.49 * sampleRate);
+        const double q = std::max (band.q, 0.05);
 
         if (band.type == EqBand::Type::FirstOrderLowShelf)
         {
@@ -67,52 +74,69 @@ struct BiquadCoeffs
             return { (k + wz) / (k + wp), (wz - k) / (k + wp), 0.0, (wp - k) / (k + wp), 0.0 };
         }
 
-        switch (band.type)
+        return matched (band.type, f, band.gainDb, q, sampleRate);
+    }
+
+    // Respons for den analoge prototypen (RBJ cookbook) ved frekvens f.
+    static std::complex<double> analog (EqBand::Type type, double f0, double gainDb, double q, double f)
+    {
+        const std::complex<double> s (0.0, f / f0);
+        const double A = std::pow (10.0, gainDb / 40.0);
+        const double sa = std::sqrt (A);
+        switch (type)
         {
-            case EqBand::Type::Peak:
-                b0 = 1 + alpha * A;  b1 = -2 * cosw;  b2 = 1 - alpha * A;
-                a0 = 1 + alpha / A;  a1 = -2 * cosw;  a2 = 1 - alpha / A;
-                break;
-
-            case EqBand::Type::LowShelf:
-            {
-                const double s = 2 * std::sqrt (A) * alpha;
-                b0 = A * ((A + 1) - (A - 1) * cosw + s);
-                b1 = 2 * A * ((A - 1) - (A + 1) * cosw);
-                b2 = A * ((A + 1) - (A - 1) * cosw - s);
-                a0 = (A + 1) + (A - 1) * cosw + s;
-                a1 = -2 * ((A - 1) + (A + 1) * cosw);
-                a2 = (A + 1) + (A - 1) * cosw - s;
-                break;
-            }
-
-            case EqBand::Type::HighShelf:
-            {
-                const double s = 2 * std::sqrt (A) * alpha;
-                b0 = A * ((A + 1) + (A - 1) * cosw + s);
-                b1 = -2 * A * ((A - 1) + (A + 1) * cosw);
-                b2 = A * ((A + 1) + (A - 1) * cosw - s);
-                a0 = (A + 1) - (A - 1) * cosw + s;
-                a1 = 2 * ((A - 1) - (A + 1) * cosw);
-                a2 = (A + 1) - (A - 1) * cosw - s;
-                break;
-            }
-
-            case EqBand::Type::HighPass:
-                b0 = (1 + cosw) / 2;  b1 = -(1 + cosw);  b2 = (1 + cosw) / 2;
-                a0 = 1 + alpha;       a1 = -2 * cosw;    a2 = 1 - alpha;
-                break;
-
-            case EqBand::Type::LowPass:
-                b0 = (1 - cosw) / 2;  b1 = 1 - cosw;     b2 = (1 - cosw) / 2;
-                a0 = 1 + alpha;       a1 = -2 * cosw;    a2 = 1 - alpha;
-                break;
-
-            case EqBand::Type::FirstOrderLowShelf:
-                break; // håndtert over
+            case EqBand::Type::Peak:      return (s * s + s * (A / q) + 1.0) / (s * s + s / (A * q) + 1.0);
+            case EqBand::Type::LowShelf:  return A * (s * s + s * (sa / q) + A) / (A * s * s + s * (sa / q) + 1.0);
+            case EqBand::Type::HighShelf: return A * (A * s * s + s * (sa / q) + 1.0) / (s * s + s * (sa / q) + A);
+            case EqBand::Type::HighPass:  return s * s / (s * s + s / q + 1.0);
+            case EqBand::Type::LowPass:   return 1.0 / (s * s + s / q + 1.0);
+            case EqBand::Type::FirstOrderLowShelf: break;
         }
+        return 1.0;
+    }
 
-        return { b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0 };
+    // Biquad som følger den analoge kurven: polene avbildes eksakt (z = e^{sT}), og telleren
+    // løses slik at amplituden er lik den analoge ved DC, Nyquist og båndets frekvens
+    // (M. Vicanek, «Matched Second Order Digital Filters», 2016). Da blir diskanten nesten lik
+    // ved 44,1, 48 og 96 kHz, i motsetning til bilineær RBJ. Identisk med tools/measure/rbj.py.
+    static BiquadCoeffs matched (EqBand::Type type, double f0, double gainDb, double q, double fs)
+    {
+        const double A = std::pow (10.0, gainDb / 40.0);
+        double fp = f0, qp = q;
+        if (type == EqBand::Type::Peak)      qp = A * q;
+        if (type == EqBand::Type::LowShelf)  fp = f0 / std::sqrt (A);
+        if (type == EqBand::Type::HighShelf) fp = f0 * std::sqrt (A);
+
+        const double w = 2.0 * std::numbers::pi * fp / fs;
+        const double zeta = 1.0 / (2.0 * qp);
+        double a1;
+        if (zeta < 1.0)
+            a1 = -2.0 * std::exp (-zeta * w) * std::cos (w * std::sqrt (1.0 - zeta * zeta));
+        else
+        {
+            const double r = std::sqrt (zeta * zeta - 1.0);
+            a1 = -(std::exp (w * (-zeta + r)) + std::exp (w * (-zeta - r)));
+        }
+        const double a2 = std::exp (-2.0 * zeta * w);
+
+        auto mag2 = [&] (double f) { return std::norm (analog (type, f0, gainDb, q, f)); };
+
+        const double A0 = (1 + a1 + a2) * (1 + a1 + a2);
+        const double A1 = (1 - a1 + a2) * (1 - a1 + a2);
+        const double A2 = -4.0 * a2;
+        const double fm = std::min (f0, 0.4 * fs);
+        const double p1 = std::pow (std::sin (std::numbers::pi * fm / fs), 2.0);
+        const double p0 = 1.0 - p1;
+        const double p2 = 4.0 * p0 * p1;
+        const double B0 = mag2 (1.0e-9 * f0) * A0;
+        const double B1 = mag2 (fs / 2.0) * A1;
+        const double B2 = (mag2 (fm) * (A0 * p0 + A1 * p1 + A2 * p2) - B0 * p0 - B1 * p1) / p2;
+        const double s0 = std::sqrt (B0), s1 = std::sqrt (B1);
+        const double W = 0.5 * (s0 + s1);
+        const double b0 = 0.5 * (W + std::sqrt (std::max (W * W + B2, 0.0)));
+        const double b1 = 0.5 * (s0 - s1);
+        const double b2 = -B2 / (4.0 * b0);
+        return { b0, b1, b2, a1, a2 };
     }
 
     [[nodiscard]] double magnitudeDb (double freqHz, double sampleRate) const

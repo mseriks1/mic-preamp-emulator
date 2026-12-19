@@ -10,51 +10,51 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 324.2,
-      "gain": -1.56,
+      "freq": 251.3,
+      "gain": -6.49,
       "q": 0.7
     },
     {
       "type": "highshelf",
-      "freq": 2528.1,
-      "gain": 4.53,
+      "freq": 2586.9,
+      "gain": 4.61,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 18000.0,
-      "gain": -5.36,
-      "q": 0.817
+      "freq": 17847.7,
+      "gain": -4.29,
+      "q": 7.146
     },
     {
       "type": "peak",
-      "freq": 6709.9,
-      "gain": -3.66,
-      "q": 1.467
+      "freq": 6674.8,
+      "gain": -3.83,
+      "q": 1.724
     },
     {
       "type": "peak",
-      "freq": 74.7,
-      "gain": 6.96,
-      "q": 0.308
+      "freq": 193.8,
+      "gain": 1.8,
+      "q": 1.254
     },
     {
       "type": "peak",
-      "freq": 40.0,
-      "gain": -15.0,
-      "q": 0.3
+      "freq": 115.3,
+      "gain": 2.68,
+      "q": 0.885
     },
     {
       "type": "peak",
-      "freq": 40.0,
-      "gain": 7.87,
-      "q": 0.521
+      "freq": 15343.1,
+      "gain": -2.54,
+      "q": 3.014
     },
     {
       "type": "peak",
-      "freq": 9910.4,
-      "gain": 0.64,
-      "q": 2.552
+      "freq": 51.5,
+      "gain": 3.47,
+      "q": 0.618
     }
   ],
   "hasTube": true,
@@ -75,7 +75,7 @@
   },
   "source": {
     "curve": "tools/measure/published/neumann-m147.csv",
-    "fitRmsDb": 0.059,
+    "fitRmsDb": 0.076,
     "reference": "Neumann M 147 Tube product page"
   }
 }

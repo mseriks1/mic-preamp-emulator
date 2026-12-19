@@ -16,21 +16,33 @@
     },
     {
       "type": "highshelf",
-      "freq": 15074.3,
-      "gain": -11.32,
+      "freq": 16374.0,
+      "gain": -10.91,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 9206.8,
-      "gain": 1.81,
-      "q": 0.985
+      "freq": 18000.0,
+      "gain": -2.23,
+      "q": 4.384
+    },
+    {
+      "type": "peak",
+      "freq": 10419.7,
+      "gain": 7.75,
+      "q": 0.823
     },
     {
       "type": "peak",
       "freq": 73.2,
       "gain": -1.12,
-      "q": 0.485
+      "q": 0.487
+    },
+    {
+      "type": "peak",
+      "freq": 12811.1,
+      "gain": -5.43,
+      "q": 0.556
     }
   ],
   "hasTube": false,
@@ -51,7 +63,7 @@
   },
   "source": {
     "curve": "tools/measure/published/neumann-tlm67-cardioid.csv",
-    "fitRmsDb": 0.053,
+    "fitRmsDb": 0.057,
     "reference": "Neumann TLM 67 product page, cardioid chart"
   }
 }

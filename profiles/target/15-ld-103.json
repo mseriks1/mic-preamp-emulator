@@ -32,32 +32,38 @@
     },
     {
       "type": "highshelf",
-      "freq": 6108.6,
-      "gain": 4.18,
+      "freq": 6160.4,
+      "gain": 4.52,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 17845.0,
-      "gain": -4.3,
-      "q": 2.761
+      "freq": 17982.5,
+      "gain": -4.48,
+      "q": 8.0
     },
     {
       "type": "peak",
-      "freq": 6231.9,
-      "gain": 1.44,
-      "q": 1.94
+      "freq": 6229.3,
+      "gain": 3.7,
+      "q": 1.025
     },
     {
       "type": "peak",
       "freq": 73.3,
-      "gain": 0.44,
-      "q": 2.249
+      "gain": 0.43,
+      "q": 2.218
+    },
+    {
+      "type": "peak",
+      "freq": 6322.4,
+      "gain": -2.5,
+      "q": 0.657
     }
   ],
   "source": {
     "curve": "tools/measure/published/neumann-tlm103.csv",
-    "fitRmsDb": 0.09,
+    "fitRmsDb": 0.029,
     "reference": "Neumann TLM 103 product page"
   }
 }

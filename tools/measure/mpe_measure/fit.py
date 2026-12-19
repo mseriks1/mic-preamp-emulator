@@ -8,6 +8,9 @@ from scipy.optimize import least_squares
 from . import rbj
 
 FIT_FS = 48000.0
+# The plugin runs at whatever rate the session uses. Fitting against several rates at once makes
+# the optimiser prefer bands that sound the same at all of them (none hugging Nyquist).
+FIT_RATES = (44100.0, 48000.0, 96000.0)
 
 
 def _unpack(params: np.ndarray, layout: list[str]) -> list[dict]:
@@ -38,7 +41,8 @@ def _bounds(layout: list[str]):
 
 def _optimise(freqs, target, weights, layout, x0):
     def residual(p):
-        return (rbj.cascade_db(_unpack(p, layout), freqs, FIT_FS) - target) * weights
+        bands = _unpack(p, layout)
+        return np.concatenate([(rbj.cascade_db(bands, freqs, fs) - target) * weights for fs in FIT_RATES])
 
     lo, hi = _bounds(layout)
     x0 = np.clip(x0, lo + 1e-9, hi - 1e-9)

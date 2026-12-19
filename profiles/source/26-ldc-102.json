@@ -16,38 +16,44 @@
     },
     {
       "type": "highshelf",
-      "freq": 8652.4,
-      "gain": 6.93,
+      "freq": 8748.8,
+      "gain": 4.44,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 18000.0,
-      "gain": -11.42,
-      "q": 0.956
+      "freq": 17802.1,
+      "gain": -7.62,
+      "q": 8.0
     },
     {
       "type": "peak",
-      "freq": 5963.2,
-      "gain": -1.52,
-      "q": 4.938
+      "freq": 5950.5,
+      "gain": -1.64,
+      "q": 4.382
     },
     {
       "type": "peak",
-      "freq": 8933.9,
-      "gain": 1.05,
-      "q": 4.555
+      "freq": 16032.5,
+      "gain": -2.9,
+      "q": 4.928
+    },
+    {
+      "type": "peak",
+      "freq": 9151.1,
+      "gain": 1.41,
+      "q": 3.494
     },
     {
       "type": "peak",
       "freq": 79.4,
       "gain": 0.37,
-      "q": 2.275
+      "q": 2.282
     }
   ],
   "source": {
     "curve": "tools/measure/published/neumann-tlm102.csv",
-    "fitRmsDb": 0.055,
+    "fitRmsDb": 0.064,
     "reference": "Neumann TLM 102 product page"
   }
 }

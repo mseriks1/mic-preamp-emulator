@@ -26,56 +26,56 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 35.6,
-      "gain": -8.02,
+      "freq": 233.0,
+      "gain": -11.26,
       "q": 0.7
     },
     {
       "type": "highshelf",
-      "freq": 7831.1,
-      "gain": 9.69,
+      "freq": 3040.4,
+      "gain": -1.32,
       "q": 0.7
     },
     {
       "type": "peak",
       "freq": 18000.0,
-      "gain": -15.0,
-      "q": 0.462
+      "gain": -5.34,
+      "q": 5.162
     },
     {
       "type": "peak",
-      "freq": 109.0,
-      "gain": -15.0,
-      "q": 1.229
+      "freq": 104.9,
+      "gain": 10.07,
+      "q": 0.717
     },
     {
       "type": "peak",
-      "freq": 9310.7,
-      "gain": 3.36,
-      "q": 2.316
+      "freq": 54.4,
+      "gain": 6.02,
+      "q": 0.44
     },
     {
       "type": "peak",
-      "freq": 97.3,
-      "gain": 11.31,
-      "q": 1.076
+      "freq": 9394.3,
+      "gain": 6.14,
+      "q": 1.966
     },
     {
       "type": "peak",
-      "freq": 1528.6,
-      "gain": 1.17,
-      "q": 6.086
+      "freq": 114.4,
+      "gain": -8.44,
+      "q": 1.896
     },
     {
       "type": "peak",
-      "freq": 384.9,
-      "gain": 1.12,
-      "q": 2.817
+      "freq": 862.8,
+      "gain": -1.07,
+      "q": 2.693
     }
   ],
   "source": {
     "curve": "tools/measure/published/vk-u47-vintage.csv",
-    "fitRmsDb": 0.243,
+    "fitRmsDb": 0.236,
     "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
   }
 }

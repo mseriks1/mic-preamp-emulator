@@ -423,9 +423,10 @@ nivå (dBu-kalibrert), og 1–2 dager per mikrofon i et studio som har originale
 - Ingen profiler er målt med sweep ennå; preampene og kildemikrofonene er anslag.
 - Polarmønster og off-axis-farge er ikke modellert ennå (se «Mer enn frekvensrespons»).
 - Bytte av mikrofon midt i avspilling kan gi et lite klikk.
-- EQ-profilene er tilpasset ved 48 kHz. Ved 88,2/96 kHz avviker diskanten over ca. 6 kHz med
-  2–3 dB fordi digitale filtre oppfører seg ulikt nær Nyquist. Rettes ved å bruke filterdesign som
-  følger den analoge kurven uavhengig av samplerate.
+- EQ-filtrene følger den analoge kurven (amplitudetilpasset design), og profilene tilpasses mot
+  44,1, 48 og 96 kHz samtidig. Responsen er da innen 1 dB mellom 48 og 96 kHz opp til 16 kHz, og
+  innen 1,5 dB ved 44,1 kHz opp til 12 kHz (testet). Den eldre bilineære RBJ-varianten bommet med
+  2–3 dB i diskanten ved 96 kHz.
 - Grensesnittet er JUCEs standard parameterpanel.
 
 ## Neste steg

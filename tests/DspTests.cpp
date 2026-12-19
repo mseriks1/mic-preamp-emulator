@@ -119,12 +119,35 @@ void testInverseCancelsSource()
     check (worst < 0.01, "Kilde + invers er flat (maks avvik dB)", worst);
 }
 
+void testResponseIndependentOfSampleRate()
+{
+    // Profilene skal låte likt ved 44,1, 48 og 96 kHz (filtrene følger den analoge kurven).
+    double worst = 0.0;
+    for (size_t t = 1; t < mpe::targetMics().size(); ++t)
+    {
+        auto s = neutral();
+        s.targetMic = (int) t;
+        for (double f : { 100.0, 1000.0, 5000.0, 10000.0, 12000.0, 14000.0, 16000.0 })
+        {
+            const double ref = mpe::Engine::linearResponseDb (s, f, 96000.0);
+            worst = std::max (worst, std::abs (mpe::Engine::linearResponseDb (s, f, 48000.0) - ref));
+            // 44,1 kHz har mindre plass over 16 kHz; der kreves likhet opp til 12 kHz, med litt slakk.
+            if (f <= 12000.0)
+                worst = std::max (worst, std::abs (mpe::Engine::linearResponseDb (s, f, 44100.0) - ref) / 1.5);
+        }
+    }
+    check (worst < 1.0, "Responsen er nesten lik ved 48 og 96 kHz (til 16 kHz) og 44,1 kHz (til 12 kHz) (maks dB)", worst);
+}
+
 void testInverseBoostIsLimited()
 {
     double maxGain = -100.0;
     for (const auto& mic : mpe::sourceMics())
         for (const auto& b : mic.response)
-            maxGain = std::max (maxGain, b.inverted (6.0).gainDb);
+        {
+            const auto inv = b.inverted (6.0);
+            maxGain = std::max (maxGain, inv.reciprocal ? -inv.gainDb : inv.gainDb);
+        }
     check (maxGain <= 6.0, "Invers løfter aldri mer enn 6 dB per ledd", maxGain);
 }
 
@@ -462,6 +485,7 @@ int main()
     testNeutralIsTransparent();
     testInverseCancelsSource();
     testInverseBoostIsLimited();
+    testResponseIndependentOfSampleRate();
     testProximity();
     testSourceToTargetMovesProximity();
     testPreampHarmonics();
