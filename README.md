@@ -271,8 +271,24 @@ Mot de ekte opptakene (tonal balanse, U 87-opptaket gjennom LD-47 Tube): kvinnev
 fra ekte U 47 (U 87 uendret: 1,25), mannsvokal 2,89 dB (U 87 uendret: 3,70). Lytteeksempler ligger
 i `lytteeksempler-u47/`.
 
-**Neste mikrofoner**, i denne rekkefølgen: M 49 (AC 701, BV 11, fjernstyrt
-mønster), ELA M 251 (AC 701, T 14), C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
+**M 49 (LD-49 Tube), ferdig som nummer tre:**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Kapsel M 7, senere K 47/K 49 | Frekvensrespons avledet fra VK-opptakene (M 49 vintage mot U 87 Ai) | VK-opptak |
+| AC 701 k-triode | Indirekte oppvarmet subminiatyr-triode, 120 V anode, under 1 mA. 0,5 % THD ved 125 dB SPL | [Neumann M 49 V-datablad](https://www.bhphotovideo.com/lit_files/869697.pdf) |
+| Motkobling | Global motkobling med fast lavkutt (5 MΩ) og en shuntkondensator som kutter toppen. Kapselens diskant treffer røret før kuttet (+4 dB høyhylle ved 10 kHz inn, like mye ut) | [German Masterworks](https://articles.germanmasterworks.com/galleryofgreats/neumann-m49); mengden er anslag |
+| Arbeidspunkt | Høyere anodespenning enn U 47, så gitterstrøm kommer først ved halvt maks-nivå og er mildere | Anslag |
+| Strømforsyning NN 48 med fjernstyrt mønster | Polarisasjonen kommer fra forsyningen via en strømbegrenset 120 V-linje: kraftige partier trekker den ned, så forsterkning og headroom synker mer (0,8 dB, 200 ms) enn i U 67 | Databladet (strømbegrenset); mengden er anslag |
+| Utgangstrafo BV 11 | Humbucking-trafo med 4 dB mer utgang enn forgjengeren; bassmetning ved høye nivåer | German Masterworks |
+| Egenstøy | 20 dB-A (nyutgaven) | Databladet |
+
+Test: ved fullt nivå synker forsterkningen ca. 0,3 dB mer enn i LD-67 Tube.
+
+Mot de ekte opptakene: kvinnevokal 2,45 dB RMS fra ekte M 49 (U 87 uendret: 3,30), mannsvokal
+2,96 dB (U 87 uendret: 3,15). Lytteeksempler ligger i `lytteeksempler-m49/`.
+
+**Neste mikrofoner**, i denne rekkefølgen: ELA M 251 (AC 701, T 14), C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
 
 ### Hva opptakene kunne vise, og ikke
 

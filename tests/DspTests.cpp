@@ -357,6 +357,28 @@ void testU47CircuitModel()
     check (lfDrop > 0.4, "LD-47 Tube: gitterstrøm tar litt bass på kraftige partier (dB)", lfDrop);
 }
 
+void testM49CircuitModel()
+{
+    // Strømbegrenset mønster-/polarisasjonsforsyning: ved hvert sitt maks-nivå synker
+    // forsterkningen mer for LD-49 Tube enn for LD-67 Tube (regulert forsyning).
+    auto drop = [] (const char* mic)
+    {
+        auto gainAt = [mic] (double spl)
+        {
+            auto s = neutral();
+            s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+            s.sourceSplDb = spl;
+            s.character = 0.0;
+            const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, 1000.0, fs) / 20.0);
+            return 20.0 * std::log10 (toneAmplitude (render (s, 1000.0, atAmp, 2), 1000.0) / atAmp);
+        };
+        const auto& m = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), mic)];
+        return gainAt (90.0) - gainAt (m.maxSplDb);
+    };
+    const double d49 = drop ("LD-49 Tube"), d67 = drop ("LD-67 Tube");
+    check (d49 > d67 + 0.2, "LD-49 Tube: forsyningen synker mer enn i LD-67 Tube ved fullt nivå (dB)", d49 - d67);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -530,6 +552,7 @@ int main()
     testVoicingIsAudible();
     testU67CircuitModel();
     testU47CircuitModel();
+    testM49CircuitModel();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

@@ -8,14 +8,33 @@
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,
-  "ampAsymmetry": 0.14,
+  "ampAsymmetry": 0.15,
   "electronics": {
     "amp": "tube",
     "transformer": true,
     "maxSplDb": 125,
     "selfNoiseDbA": 20,
+    "basis": "published",
+    "reference": "M 49 V reissue (same circuit as the M 49 c): max SPL 125 dB for THD < 0.5 %, self-noise 20 dB-A cardioid, plate 120 V / <= 1 mA, BV 11 transformer, charge-limited 120 V supply (https://www.bhphotovideo.com/lit_files/869697.pdf). Vintage units vary."
+  },
+  "model": {
+    "preEmphasis": [
+      {
+        "type": "highshelf",
+        "freq": 10000,
+        "gain": 4.0,
+        "q": 0.6
+      }
+    ],
+    "gridThreshold": 0.5,
+    "gridLoadLfDb": 0.5,
+    "biasShift": 0.1,
+    "biasShiftMs": 100,
+    "psuSagDb": 0.8,
+    "psuMs": 200,
     "basis": "estimate",
-    "reference": "Based on M 49 V reissue data (https://www.neumann.com/en-us/products/microphones/m-49-v-set); vintage units vary"
+    "notes": "AC 701 k sub-miniature triode (0.45-0.73 mA), global negative feedback with a fixed low cut and a shunt capacitor that rolls off the top (so the capsule treble meets the tube before that cut), BV 11 humbucking output transformer, NN 48 supply with remote pattern control. The pattern supply feeds the capsule polarisation through a charge-limited 120 V line, so loud passages pull it down: gain and headroom sag more than in the U 67. Amounts are estimates.",
+    "reference": "Versions, feedback, shunt cap, BV 11: https://articles.germanmasterworks.com/galleryofgreats/neumann-m49 ; operating values and charge-limited supply: https://www.bhphotovideo.com/lit_files/869697.pdf"
   },
   "voicing": {
     "harmonicsDb": -38,
