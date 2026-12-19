@@ -67,6 +67,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-us/products/microphones/m-149-v-set"
   },
+  "voicing": {
+    "harmonicsDb": -46,
+    "compressionDb": 1.5,
+    "soften": 0.4,
+    "basis": "estimate"
+  },
   "source": {
     "curve": "tools/measure/published/vk-m149.csv",
     "fitRmsDb": 0.162,

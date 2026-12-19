@@ -43,6 +43,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-67/"
   },
+  "voicing": {
+    "harmonicsDb": -42,
+    "compressionDb": 2.0,
+    "soften": 0.4,
+    "basis": "estimate"
+  },
   "source": {
     "curve": "tools/measure/published/neumann-tlm67-cardioid.csv",
     "fitRmsDb": 0.053,

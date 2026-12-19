@@ -17,6 +17,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-us/products/microphones/km-184-series-180"
   },
+  "voicing": {
+    "harmonicsDb": -120,
+    "compressionDb": 0.0,
+    "soften": 0.0,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "peak",

@@ -4,6 +4,7 @@
 #include "Profiles.h"
 #include "Proximity.h"
 #include "Saturation.h"
+#include "Voicing.h"
 
 #include <juce_dsp/juce_dsp.h>
 
@@ -23,6 +24,9 @@ struct Settings
     // forsterker og trafo drives, kalibrert mot profilens maxSplDb (0,5 % THD).
     double sourceSplDb = 110.0;
     bool selfNoise = false;          // legg til målmikrofonens egenstøy
+    // Hvor sterkt målmikrofonens og preampens karakter legges på: 0 = bare kildens farge
+    // fjernet, 1 = profilen som den er, 2 = dobbelt så tydelig (EQ, harmoniske, dynamikk).
+    double character = 1.0;
     int preamp = 0;                  // indeks i preamps()
     double preampGainDb = 10.0;      // hvor hardt preampen drives
     double outputDb = 0.0;
@@ -105,6 +109,8 @@ public:
 
         linear.prepare (numChannels);
         micDcBlock.prepare (numChannels);
+        micVoicing.prepare (sampleRate, numChannels);
+        preVoicing.prepare (sampleRate, numChannels);
         trafoLowpass.assign (static_cast<size_t> (numChannels), {});
         trafoGain = (float) electronics::gainForThd ([] (float x) { return electronics::transformerShape (x); }, 0.01);
         noise.clear();
@@ -134,6 +140,8 @@ public:
         linear.reset();
         micDcBlock.reset();
         for (auto& f : trafoLowpass) f.reset();
+        micVoicing.reset();
+        preVoicing.reset();
         preFilter.reset();
         postFilter.reset();
         if (micOversampling) micOversampling->reset();
@@ -164,6 +172,16 @@ public:
         // ca. 120 Hz går gjennom kurven (regnet på 2x samplerate).
         const auto lp = BiquadCoeffs::make ({ EqBand::Type::LowPass, 120.0, 0.0, 0.707 }, sampleRate * 2.0);
         for (auto& f : trafoLowpass) f.setCoeffs (lp);
+        const double ch = std::clamp (s.character, 0.0, 2.0);
+        {
+            auto v = target.voicing;
+            v.compressionDb *= ch;
+            v.soften = std::min (1.0, v.soften * ch);
+            micVoicing.setParams (v);
+            // Tube-kurven gir THD omtrent proporsjonal med k, FET/trafo omtrent med k².
+            const double scale = target.amp == electronics::Amp::Tube ? ch : std::sqrt (ch);
+            voicingK = (float) (target.voicingGain * scale);
+        }
         noiseRms = s.selfNoise && target.amp != electronics::Amp::Passive && targetIndexValid (s)
             ? juce::Decibels::decibelsToGain ((float) (target.selfNoiseDbA - s.sourceSplDb), -400.0f)
             : 0.0f;
@@ -172,6 +190,13 @@ public:
         preShape = pre.shape;
         preAsym = (float) pre.asymmetry;
         preHeadroomDb = (float) pre.headroomDb;
+        {
+            auto v = pre.voicing;
+            const double ch = std::clamp (s.character, 0.0, 2.0);
+            v.compressionDb *= ch;
+            v.soften = std::min (1.0, v.soften * ch);
+            preVoicing.setParams (pre.shape == PreampProfile::Shape::Off ? VoicingParams {} : v);
+        }
 
         auto preBands = pre.preFilter;
         auto postBands = pre.postFilter;
@@ -194,7 +219,9 @@ public:
         linear.process (block);
         addSelfNoise (block);
         processMicAmp (block);
+        micVoicing.process (block);
         processPreamp (block);
+        preVoicing.process (block);
 
         for (size_t s = 0; s < block.getNumSamples(); ++s)
         {
@@ -230,9 +257,13 @@ public:
         if (target.gradientFactor > 0.0)
             bands.push_back (proximity::filter (s.targetDistanceCm, target.gradientFactor, +1.0));
 
-        // 3. Legg på målmikrofonens farge.
-        for (const auto& b : target.response)
+        // 3. Legg på målmikrofonens farge, skalert med «Character».
+        const double ch = std::clamp (s.character, 0.0, 2.0);
+        for (auto b : target.response)
+        {
+            b.gainDb *= ch;
             bands.push_back (b);
+        }
 
         return bands;
     }
@@ -274,7 +305,8 @@ private:
         auto up = micOversampling->processSamplesUp (block);
 
         const bool useAmp = micAmp != electronics::Amp::Passive;
-        if (useAmp || micTransformer)
+        const bool useVoicing = voicingK > 1.0e-6f;
+        if (useAmp || micTransformer || useVoicing)
         {
             // Signalet skaleres slik at 1.0 tilsvarer mikrofonens maxSplDb. Der gir
             // forsterkeren 0,5 % THD, som i produsentens data.
@@ -293,6 +325,12 @@ private:
                     float x = d[s];
                     if (useAmp)
                         x = electronics::ampShape (micAmp, k * x * scale, micAsym) * invK * invScale;
+                    if (useVoicing)
+                    {
+                        // Harmoniske ved normalt nivå: -18 dBFS gir profilens harmonicsDb.
+                        constexpr float nominal = 0.125f;
+                        x = electronics::voicingShape (micAmp, voicingK * x / nominal, micAsym) / voicingK * nominal;
+                    }
                     if (micTransformer)
                     {
                         // Bassen deles ut, går gjennom kjernekurven og legges tilbake.
@@ -307,7 +345,7 @@ private:
 
         micOversampling->processSamplesDown (block);
 
-        if (useAmp && std::abs (micAsym) > 0.0f)
+        if ((useAmp || useVoicing) && std::abs (micAsym) > 0.0f)
             micDcBlock.process (block);
     }
 
@@ -361,7 +399,8 @@ private:
     electronics::Amp micAmp = electronics::Amp::Passive;
     float micAsym = 0.0f, micAmpGain = 1.0f, micScale = 1.0f, trafoScale = 1.0f, noiseRms = 0.0f;
     bool micTransformer = false;
-    float trafoGain = 1.0f;
+    float trafoGain = 1.0f, voicingK = 0.0f;
+    Voicing micVoicing, preVoicing;
     std::vector<Biquad> trafoLowpass;
     std::vector<electronics::Noise> noise;
     PreampProfile::Shape preShape = PreampProfile::Shape::Off;

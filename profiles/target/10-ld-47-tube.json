@@ -17,6 +17,12 @@
     "basis": "estimate",
     "reference": "Vintage tube mic with output transformer; levels estimated from period data, units vary"
   },
+  "voicing": {
+    "harmonicsDb": -36,
+    "compressionDb": 3.0,
+    "soften": 0.7,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "lowshelf",

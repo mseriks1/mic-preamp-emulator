@@ -17,6 +17,12 @@
     "basis": "published",
     "reference": "Manufacturer spec as listed at https://www.worldwidestereo.com/products/akg-c414-xlii-matched-pair-multi-pattern-large-diaphragm-condenser-microphones"
   },
+  "voicing": {
+    "harmonicsDb": -120,
+    "compressionDb": 0.0,
+    "soften": 0.0,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "peak",

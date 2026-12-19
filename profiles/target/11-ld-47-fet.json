@@ -17,6 +17,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-us/products/microphones/u-47-fet-i"
   },
+  "voicing": {
+    "harmonicsDb": -48,
+    "compressionDb": 3.0,
+    "soften": 0.3,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "lowshelf",

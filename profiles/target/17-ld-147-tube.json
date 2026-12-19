@@ -67,6 +67,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-gb/products/microphones/m-147-tube/"
   },
+  "voicing": {
+    "harmonicsDb": -44,
+    "compressionDb": 1.5,
+    "soften": 0.4,
+    "basis": "estimate"
+  },
   "source": {
     "curve": "tools/measure/published/neumann-m147.csv",
     "fitRmsDb": 0.059,

@@ -17,6 +17,12 @@
     "basis": "estimate",
     "reference": "Based on M 49 V reissue data (https://www.neumann.com/en-us/products/microphones/m-49-v-set); vintage units vary"
   },
+  "voicing": {
+    "harmonicsDb": -38,
+    "compressionDb": 2.5,
+    "soften": 0.7,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "lowshelf",

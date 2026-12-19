@@ -17,5 +17,10 @@
       "q": 0.707
     }
   ],
-  "postFilter": []
+  "postFilter": [],
+  "voicing": {
+    "compressionDb": 0.0,
+    "soften": 0.0,
+    "basis": "estimate"
+  }
 }

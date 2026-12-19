@@ -27,6 +27,15 @@ inline float ampShape (Amp amp, float x, float asym) noexcept
     return x;
 }
 
+// Harmoniske ved normalt nivå («voicing»). Passive mikrofoner (bånd, dynamisk) får
+// sin farge fra trafoen, som gir mest 3. harmonisk.
+inline float voicingShape (Amp amp, float x, float asym) noexcept
+{
+    if (amp == Amp::Passive)
+        return std::tanh (x);
+    return ampShape (amp, x, asym);
+}
+
 // Trafokjernen metter symmetrisk (mest 3. harmonisk), og mest i bassen.
 inline float transformerShape (float x) noexcept
 {

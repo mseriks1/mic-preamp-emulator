@@ -16,6 +16,12 @@
     "basis": "estimate",
     "reference": "Passive ribbon; output transformer saturates at very high SPL"
   },
+  "voicing": {
+    "harmonicsDb": -50,
+    "compressionDb": 2.0,
+    "soften": 1.0,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "lowshelf",

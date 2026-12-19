@@ -24,5 +24,10 @@
       "gain": -3,
       "q": 0.7
     }
-  ]
+  ],
+  "voicing": {
+    "compressionDb": 2.5,
+    "soften": 0.5,
+    "basis": "estimate"
+  }
 }

@@ -67,6 +67,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-us/products/microphones/tlm-49-set"
   },
+  "voicing": {
+    "harmonicsDb": -44,
+    "compressionDb": 1.5,
+    "soften": 0.4,
+    "basis": "estimate"
+  },
   "source": {
     "curve": "tools/measure/published/vk-tlm49.csv",
     "fitRmsDb": 0.288,

@@ -189,6 +189,7 @@ void testLowLevelIsClean()
     auto s = neutral();
     s.targetMic = mpe::findMic (mpe::targetMics(), "LD-12 Tube");
     s.sourceSplDb = 80.0;
+    s.character = 0.0;
     const auto out = render (s, 1000.0, 0.5);
     const double h2 = 20.0 * std::log10 (toneAmplitude (out, 2000.0) / toneAmplitude (out, 1000.0));
     check (h2 < -90.0, "Lavt lydtrykk gir ingen hørbar forvrengning (H2 dB)", h2);
@@ -200,6 +201,7 @@ double micThd (const std::string& mic, double splDb, double freq)
     auto s = neutral();
     s.targetMic = mpe::findMic (mpe::targetMics(), mic);
     s.sourceSplDb = splDb;
+    s.character = 0.0; // bare den fysisk kalibrerte delen
     const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
     const auto out = render (s, freq, atAmp, 2);
     const double h1 = toneAmplitude (out, freq);
@@ -242,12 +244,42 @@ void testTransformerSaturatesBass()
         auto s = neutral();
         s.targetMic = mpe::findMic (mpe::targetMics(), "LD-67 Tube");
         s.sourceSplDb = 124.0;
+        s.character = 0.0;
         const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
         const auto out = render (s, freq, atAmp, 2);
         return 20.0 * std::log10 (toneAmplitude (out, 3.0 * freq) / toneAmplitude (out, freq));
     };
     const double low = h3 (48.0), mid = h3 (1000.0);
     check (low > mid + 6.0, "Utgangstrafoen gir mer 3. harmonisk ved 48 Hz enn ved 1 kHz (dB)", low - mid);
+}
+
+void testVoicingIsAudible()
+{
+    // Ved normalt nivå (-18 dBFS) skal rørmikrofonene ha hørbare harmoniske, og LD-103 ikke.
+    auto h2At = [] (const char* mic, double character)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        s.character = character;
+        const auto out = render (s, 500.0, 0.125);
+        return 20.0 * std::log10 (toneAmplitude (out, 1000.0) / toneAmplitude (out, 500.0));
+    };
+    const double vintage = h2At ("LD-67 Vintage Tube", 1.0);
+    const double tlm = h2At ("LD-103", 1.0);
+    check (vintage > -45.0, "LD-67 Vintage Tube har hørbar 2. harmonisk ved -18 dBFS (dB)", vintage);
+    check (vintage > tlm + 30.0, "... og langt mer enn LD-103 (dB forskjell)", vintage - tlm);
+    check (h2At ("LD-67 Vintage Tube", 2.0) > vintage + 4.0, "Character 200 % gir tydeligere harmoniske (dB)", h2At ("LD-67 Vintage Tube", 2.0) - vintage);
+
+    // Kompresjon: et kraftig signal dempes mer med LD-47 Tube enn med LD-103.
+    auto levelAt = [] (const char* mic)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        const double lin = mpe::Engine::linearResponseDb (s, 1000.0, fs);
+        return rmsDb (render (s, 1000.0, 0.5)) - lin;
+    };
+    const double squash = levelAt ("LD-103") - levelAt ("LD-47 Tube");
+    check (squash > 1.5, "LD-47 Tube komprimerer toppene hørbart (dB)", squash);
 }
 
 void testSelfNoise()
@@ -419,6 +451,7 @@ int main()
     testThdMatchesPublishedMaxSpl();
     testTransformerSaturatesBass();
     testSelfNoise();
+    testVoicingIsAudible();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

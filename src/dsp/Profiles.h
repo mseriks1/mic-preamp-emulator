@@ -2,6 +2,7 @@
 
 #include "Biquad.h"
 #include "MicElectronics.h"
+#include "Voicing.h"
 
 #include <string>
 #include <string_view>
@@ -41,6 +42,12 @@ struct MicProfile
     std::string electronicsReference;
     double ampGain = 1.0;           // beregnet: gir 0,5 % THD ved maxSplDb
 
+    // Karakter ved normalt nivå ("voicing" i JSON, anslag): harmoniske ved -18 dBFS,
+    // kompresjon og transientmykning. Skaleres av «Character» i pluginen.
+    double voicingHarmonicsDb = -120.0;
+    VoicingParams voicing;
+    double voicingGain = 0.0;       // beregnet: gir voicingHarmonicsDb THD ved -18 dBFS
+
     bool measured = false;
     std::string fileName;
 };
@@ -76,6 +83,7 @@ struct PreampProfile
     double asymmetry = 0.0;          // 2. harmonisk
     double lfEmphasisDb = 0.0;       // ekstra metning i bassen (trafokjerne)
     double headroomDb = 18.0;        // gain der trinnet begynner å mette tydelig
+    VoicingParams voicing;           // kompresjon og transientmykning (anslag)
     std::string fileName;
 };
 

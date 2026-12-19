@@ -127,6 +127,29 @@ namespace
         return true;
     }
 
+    void parseVoicing (const juce::var& v, VoicingParams& out, double* harmonicsDb)
+    {
+        if (v.getDynamicObject() == nullptr)
+            return;
+        out.compressionDb = std::clamp ((double) v.getProperty ("compressionDb", 0.0), 0.0, 8.0);
+        out.soften        = std::clamp ((double) v.getProperty ("soften", 0.0), 0.0, 1.0);
+        if (harmonicsDb != nullptr)
+            *harmonicsDb = std::clamp ((double) v.getProperty ("harmonicsDb", -120.0), -120.0, -20.0);
+    }
+
+    void computeVoicingGain (MicProfile& p)
+    {
+        if (p.voicingHarmonicsDb <= -100.0)
+        {
+            p.voicingGain = 0.0;
+            return;
+        }
+        const double target = std::pow (10.0, p.voicingHarmonicsDb / 20.0);
+        const auto amp = p.amp;
+        const auto asym = (float) p.ampAsymmetry;
+        p.voicingGain = electronics::gainForThd ([amp, asym] (float x) { return electronics::voicingShape (amp, x, asym); }, target);
+    }
+
     template <typename Fn>
     void forEachEmbeddedJson (Fn&& fn)
     {
@@ -218,7 +241,13 @@ bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kin
 
     return parseBasis (root, out.basis, error)
         && parseBands (root.getProperty ("bands", juce::var()), out.response, error)
-        && parseElectronics (root.getProperty ("electronics", juce::var()), out, error);
+        && parseElectronics (root.getProperty ("electronics", juce::var()), out, error)
+        && [&]
+           {
+               parseVoicing (root.getProperty ("voicing", juce::var()), out.voicing, &out.voicingHarmonicsDb);
+               computeVoicingGain (out);
+               return true;
+           }();
 }
 
 bool parsePreampProfile (const std::string& json, PreampProfile& out, std::string& error)
@@ -256,6 +285,7 @@ bool parsePreampProfile (const std::string& json, PreampProfile& out, std::strin
     out.asymmetry    = std::clamp ((double) root.getProperty ("asymmetry", 0.0), -0.5, 0.5);
     out.lfEmphasisDb = std::clamp ((double) root.getProperty ("lfEmphasisDb", 0.0), 0.0, 12.0);
     out.headroomDb   = std::clamp ((double) root.getProperty ("headroomDb", 18.0), 6.0, 40.0);
+    parseVoicing (root.getProperty ("voicing", juce::var()), out.voicing, nullptr);
 
     return parseBasis (root, out.basis, error)
         && parseBands (root.getProperty ("preFilter", juce::var()), out.preFilter, error)

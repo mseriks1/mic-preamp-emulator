@@ -17,6 +17,12 @@
     "basis": "published",
     "reference": "Computed from S/N 76 dB (re 94 dB SPL) and dynamic range 113 dB at https://pro.sony/en_CA/products/studio-microphones/c-800g"
   },
+  "voicing": {
+    "harmonicsDb": -48,
+    "compressionDb": 1.5,
+    "soften": 0.2,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "lowshelf",

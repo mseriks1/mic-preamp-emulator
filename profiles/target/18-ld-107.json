@@ -67,6 +67,12 @@
     "basis": "published",
     "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-107/"
   },
+  "voicing": {
+    "harmonicsDb": -120,
+    "compressionDb": 0.0,
+    "soften": 0.0,
+    "basis": "estimate"
+  },
   "source": {
     "curve": "tools/measure/published/neumann-tlm107-cardioid.csv",
     "fitRmsDb": 0.067,

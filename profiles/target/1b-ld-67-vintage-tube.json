@@ -67,6 +67,12 @@
     "basis": "estimate",
     "reference": "Based on U 67 reissue data (https://www.neumann.com/en-gb/products/microphones/u-67-set/); vintage units are typically a little noisier"
   },
+  "voicing": {
+    "harmonicsDb": -35,
+    "compressionDb": 3.0,
+    "soften": 0.7,
+    "basis": "estimate"
+  },
   "source": {
     "curve": "tools/measure/published/vk-u67-vintage.csv",
     "fitRmsDb": 0.215,
