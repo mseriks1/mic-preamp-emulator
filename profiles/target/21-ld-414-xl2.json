@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": false,
   "ampAsymmetry": 0.04,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 140,
+    "selfNoiseDbA": 6,
+    "basis": "published",
+    "reference": "Manufacturer spec as listed at https://www.worldwidestereo.com/products/akg-c414-xlii-matched-pair-multi-pattern-large-diaphragm-condenser-microphones"
+  },
   "bands": [
     {
       "type": "peak",

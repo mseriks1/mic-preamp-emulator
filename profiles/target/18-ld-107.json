@@ -59,6 +59,14 @@
   ],
   "hasTube": false,
   "ampAsymmetry": 0.02,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 141,
+    "selfNoiseDbA": 10,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-107/"
+  },
   "source": {
     "curve": "tools/measure/published/neumann-tlm107-cardioid.csv",
     "fitRmsDb": 0.067,

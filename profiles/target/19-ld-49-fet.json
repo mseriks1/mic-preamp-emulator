@@ -59,6 +59,14 @@
   ],
   "hasTube": false,
   "ampAsymmetry": 0.05,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 110,
+    "selfNoiseDbA": 12,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-us/products/microphones/tlm-49-set"
+  },
   "source": {
     "curve": "tools/measure/published/vk-tlm49.csv",
     "fitRmsDb": 0.288,

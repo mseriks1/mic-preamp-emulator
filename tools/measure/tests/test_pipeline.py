@@ -104,6 +104,22 @@ def test_repo_profiles_are_valid(path):
         assert 10 <= b["freq"] <= 30000
 
 
+TARGETS = sorted((REPO / "profiles" / "target").glob("*.json"))
+
+
+@pytest.mark.parametrize("path", TARGETS, ids=lambda p: p.name)
+def test_target_profiles_describe_their_electronics(path):
+    """High-end mics need more than EQ: amp type, transformer, max SPL and self-noise."""
+    e = json.loads(path.read_text(encoding="utf-8"))["electronics"]
+    assert e["amp"] in ("tube", "fet", "passive")
+    assert isinstance(e["transformer"], bool)
+    assert e["basis"] in ("estimate", "published", "measured")
+    if e["amp"] != "passive":
+        assert 95 <= e["maxSplDb"] <= 160 and -5 <= e["selfNoiseDbA"] <= 35
+    if e["basis"] == "published":
+        assert "http" in e.get("reference", ""), "published electronics data must link to its source"
+
+
 PROFILES = sorted((REPO / "profiles").glob("*/*.json"))
 PUBLISHED = [p for p in PROFILES if json.loads(p.read_text(encoding="utf-8")).get("basis") in ("published", "derived", "measured")]
 

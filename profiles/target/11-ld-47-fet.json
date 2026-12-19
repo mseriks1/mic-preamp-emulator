@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": false,
   "ampAsymmetry": 0.05,
+  "electronics": {
+    "amp": "fet",
+    "transformer": true,
+    "maxSplDb": 137,
+    "selfNoiseDbA": 18,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-us/products/microphones/u-47-fet-i"
+  },
   "bands": [
     {
       "type": "lowshelf",

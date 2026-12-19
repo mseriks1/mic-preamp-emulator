@@ -59,6 +59,14 @@
   ],
   "hasTube": true,
   "ampAsymmetry": 0.12,
+  "electronics": {
+    "amp": "tube",
+    "transformer": false,
+    "maxSplDb": 120,
+    "selfNoiseDbA": 13,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-us/products/microphones/m-149-v-set"
+  },
   "source": {
     "curve": "tools/measure/published/vk-m149.csv",
     "fitRmsDb": 0.162,

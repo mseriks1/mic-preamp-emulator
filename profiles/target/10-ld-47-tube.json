@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": true,
   "ampAsymmetry": 0.15,
+  "electronics": {
+    "amp": "tube",
+    "transformer": true,
+    "maxSplDb": 118,
+    "selfNoiseDbA": 22,
+    "basis": "estimate",
+    "reference": "Vintage tube mic with output transformer; levels estimated from period data, units vary"
+  },
   "bands": [
     {
       "type": "lowshelf",

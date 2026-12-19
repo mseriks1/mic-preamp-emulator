@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": false,
   "ampAsymmetry": 0.02,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 138,
+    "selfNoiseDbA": 13,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-us/products/microphones/km-184-series-180"
+  },
   "bands": [
     {
       "type": "peak",

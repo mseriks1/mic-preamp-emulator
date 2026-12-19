@@ -59,6 +59,14 @@
   ],
   "hasTube": true,
   "ampAsymmetry": 0.15,
+  "electronics": {
+    "amp": "tube",
+    "transformer": true,
+    "maxSplDb": 114,
+    "selfNoiseDbA": 19,
+    "basis": "estimate",
+    "reference": "Based on U 67 reissue data (https://www.neumann.com/en-gb/products/microphones/u-67-set/); vintage units are typically a little noisier"
+  },
   "source": {
     "curve": "tools/measure/published/vk-u67-vintage.csv",
     "fitRmsDb": 0.215,

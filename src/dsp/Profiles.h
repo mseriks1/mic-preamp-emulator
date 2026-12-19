@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Biquad.h"
+#include "MicElectronics.h"
 
 #include <string>
 #include <string_view>
@@ -10,8 +11,7 @@ namespace mpe
 {
 
 // Mikrofonprofiler ligger som JSON-filer i profiles/ og bygges inn i pluginen.
-// Alle kurvene er foreløpig ANSLAG ("basis": "estimate"), ikke målinger. Erstatt dem med filer
-// laget av tools/measure (se README). Merkenavn brukes bare beskrivende.
+// Hver profil oppgir hva kurven bygger på ("basis"), se README. Merkenavn brukes bare beskrivende.
 
 struct MicProfile
 {
@@ -30,6 +30,17 @@ struct MicProfile
     // Mikrofonens eget forsterkertrinn.
     bool hasTube = false;
     double ampAsymmetry = 0.0;      // >0 gir mer 2. harmonisk
+
+    // Elektronikk ("electronics" i JSON). Uten den brukes typiske verdier ut fra hasTube.
+    electronics::Amp amp = electronics::Amp::Fet;
+    bool transformer = false;       // utgangstrafo (bassmetning ved høye nivåer)
+    double maxSplDb = 135.0;        // lydtrykk for 0,5 % THD
+    double selfNoiseDbA = 12.0;     // ekvivalent egenstøy
+    double transformerSatDb = 141.0;// lydtrykk der trafoen gir ca. 1 % THD ved 50 Hz
+    std::string electronicsBasis = "estimate";
+    std::string electronicsReference;
+    double ampGain = 1.0;           // beregnet: gir 0,5 % THD ved maxSplDb
+
     bool measured = false;
     std::string fileName;
 };

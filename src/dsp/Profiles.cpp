@@ -82,6 +82,51 @@ namespace
         return true;
     }
 
+    bool parseElectronics (const juce::var& e, MicProfile& p, std::string& error)
+    {
+        using electronics::Amp;
+        // Typiske verdier når profilen ikke oppgir noe.
+        p.amp = p.hasTube ? Amp::Tube : Amp::Fet;
+        p.transformer = p.hasTube;
+        p.maxSplDb = p.hasTube ? 120.0 : 135.0;
+        p.selfNoiseDbA = p.hasTube ? 18.0 : 12.0;
+
+        if (e.getDynamicObject() != nullptr)
+        {
+            const auto amp = e.getProperty ("amp", p.hasTube ? "tube" : "fet").toString();
+            if      (amp == "tube")    p.amp = Amp::Tube;
+            else if (amp == "fet")     p.amp = Amp::Fet;
+            else if (amp == "passive") p.amp = Amp::Passive;
+            else
+            {
+                error = "electronics.amp must be 'tube', 'fet' or 'passive'";
+                return false;
+            }
+            p.transformer  = (bool) e.getProperty ("transformer", p.transformer);
+            p.maxSplDb     = std::clamp ((double) e.getProperty ("maxSplDb", p.maxSplDb), 90.0, 170.0);
+            p.selfNoiseDbA = std::clamp ((double) e.getProperty ("selfNoiseDbA", p.selfNoiseDbA), -10.0, 40.0);
+            p.electronicsBasis = e.getProperty ("basis", "estimate").toString().toStdString();
+            p.electronicsReference = e.getProperty ("reference", "").toString().toStdString();
+            if (p.electronicsBasis != "estimate" && p.electronicsBasis != "published" && p.electronicsBasis != "measured")
+            {
+                error = "electronics.basis must be 'estimate', 'published' or 'measured'";
+                return false;
+            }
+        }
+
+        const double defaultSat = p.amp == Amp::Passive ? 140.0 : p.maxSplDb + 6.0;
+        p.transformerSatDb = e.getDynamicObject() != nullptr
+            ? std::clamp ((double) e.getProperty ("transformerSatDb", defaultSat), 90.0, 170.0)
+            : defaultSat;
+
+        const auto amp = p.amp;
+        const auto asym = (float) p.ampAsymmetry;
+        p.ampGain = amp == Amp::Passive
+            ? 1.0
+            : electronics::gainForThd ([amp, asym] (float x) { return electronics::ampShape (amp, x, asym); }, 0.005);
+        return true;
+    }
+
     template <typename Fn>
     void forEachEmbeddedJson (Fn&& fn)
     {
@@ -113,6 +158,9 @@ namespace
         p.name = name;
         p.description = description;
         p.gradientFactor = 0.0;
+        p.amp = electronics::Amp::Passive;
+        p.transformer = false;
+        p.selfNoiseDbA = -10.0;
         return p;
     }
 
@@ -169,7 +217,8 @@ bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kin
     out.ampAsymmetry   = std::clamp ((double) root.getProperty ("ampAsymmetry", 0.0), -0.5, 0.5);
 
     return parseBasis (root, out.basis, error)
-        && parseBands (root.getProperty ("bands", juce::var()), out.response, error);
+        && parseBands (root.getProperty ("bands", juce::var()), out.response, error)
+        && parseElectronics (root.getProperty ("electronics", juce::var()), out, error);
 }
 
 bool parsePreampProfile (const std::string& json, PreampProfile& out, std::string& error)

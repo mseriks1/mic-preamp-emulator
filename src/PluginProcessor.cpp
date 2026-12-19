@@ -6,7 +6,8 @@ namespace ids
     static const juce::ParameterID sourceDistance { "sourceDistance", 1 };
     static const juce::ParameterID targetMic      { "targetMic", 1 };
     static const juce::ParameterID targetDistance { "targetDistance", 1 };
-    static const juce::ParameterID micDrive       { "micDrive", 1 };
+    static const juce::ParameterID sourceLevel    { "sourceLevel", 1 };
+    static const juce::ParameterID selfNoise      { "selfNoise", 1 };
     static const juce::ParameterID preamp         { "preamp", 1 };
     static const juce::ParameterID preampGain     { "preampGain", 1 };
     static const juce::ParameterID output         { "output", 1 };
@@ -50,7 +51,10 @@ juce::AudioProcessorValueTreeState::ParameterLayout MicPreampEmulatorProcessor::
         std::make_unique<AudioParameterFloat>  (ids::sourceDistance, "Source distance", distanceRange(), 10.0f, cm),
         std::make_unique<AudioParameterChoice> (ids::targetMic, "Target mic", namesOf (mpe::targetMics()), 1),
         std::make_unique<AudioParameterFloat>  (ids::targetDistance, "Target distance", distanceRange(), 20.0f, cm),
-        std::make_unique<AudioParameterFloat>  (ids::micDrive, "Mic drive", NormalisableRange<float> { 0.0f, 1.0f }, 0.3f),
+        // Lydtrykket ved mikrofonen som 0 dBFS svarer til. Høyere = mikrofonens elektronikk drives hardere.
+        std::make_unique<AudioParameterFloat>  (ids::sourceLevel, "Source level", NormalisableRange<float> { 90.0f, 140.0f, 0.5f }, 110.0f,
+                                                AudioParameterFloatAttributes().withLabel ("dB SPL at 0 dBFS")),
+        std::make_unique<AudioParameterBool>   (ids::selfNoise, "Self-noise", false),
         std::make_unique<AudioParameterChoice> (ids::preamp, "Preamp", namesOf (mpe::preamps()), 1),
         std::make_unique<AudioParameterFloat>  (ids::preampGain, "Preamp gain", NormalisableRange<float> { 0.0f, 30.0f, 0.1f }, 10.0f, db),
         std::make_unique<AudioParameterFloat>  (ids::output, "Output", NormalisableRange<float> { -24.0f, 12.0f, 0.1f }, 0.0f, db),
@@ -69,7 +73,8 @@ mpe::Settings MicPreampEmulatorProcessor::readSettings() const
     s.sourceDistanceCm = get (ids::sourceDistance);
     s.targetMic        = (int) get (ids::targetMic);
     s.targetDistanceCm = get (ids::targetDistance);
-    s.micDrive         = get (ids::micDrive);
+    s.sourceSplDb      = get (ids::sourceLevel);
+    s.selfNoise        = get (ids::selfNoise) > 0.5;
     s.preamp           = (int) get (ids::preamp);
     s.preampGainDb     = get (ids::preampGain);
     s.outputDb         = get (ids::output);

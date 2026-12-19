@@ -9,6 +9,13 @@
   "gradientFactor": 0.5,
   "hasTube": false,
   "ampAsymmetry": 0.03,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 140,
+    "selfNoiseDbA": 18,
+    "basis": "estimate"
+  },
   "bands": [
     {
       "type": "lowshelf",

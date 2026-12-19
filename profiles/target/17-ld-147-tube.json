@@ -59,6 +59,14 @@
   ],
   "hasTube": true,
   "ampAsymmetry": 0.14,
+  "electronics": {
+    "amp": "tube",
+    "transformer": false,
+    "maxSplDb": 114,
+    "selfNoiseDbA": 12,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/m-147-tube/"
+  },
   "source": {
     "curve": "tools/measure/published/neumann-m147.csv",
     "fitRmsDb": 0.059,

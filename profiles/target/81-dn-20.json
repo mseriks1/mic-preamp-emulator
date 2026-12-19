@@ -9,6 +9,12 @@
   "gradientFactor": 0.15,
   "hasTube": false,
   "ampAsymmetry": 0.0,
+  "electronics": {
+    "amp": "passive",
+    "transformer": false,
+    "basis": "estimate",
+    "reference": "Dynamic mic: no active electronics"
+  },
   "bands": [
     {
       "type": "peak",

@@ -9,6 +9,13 @@
   "gradientFactor": 1.0,
   "hasTube": false,
   "ampAsymmetry": 0.02,
+  "electronics": {
+    "amp": "passive",
+    "transformer": true,
+    "transformerSatDb": 132,
+    "basis": "estimate",
+    "reference": "Passive ribbon; output transformer saturates at very high SPL"
+  },
   "bands": [
     {
       "type": "lowshelf",

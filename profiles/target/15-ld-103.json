@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": false,
   "ampAsymmetry": 0.02,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 138,
+    "selfNoiseDbA": 7,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-103/"
+  },
   "bands": [
     {
       "type": "lowshelf",

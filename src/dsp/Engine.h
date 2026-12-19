@@ -19,7 +19,10 @@ struct Settings
     double sourceDistanceCm = 10.0;
     int targetMic = 0;               // indeks i targetMics()
     double targetDistanceCm = 20.0;
-    double micDrive = 0.3;           // 0..1, rør/FET-trinn i målmikrofonen
+    // Lydtrykket ved målmikrofonen som 0 dBFS svarer til. Styrer hvor hardt mikrofonens
+    // forsterker og trafo drives, kalibrert mot profilens maxSplDb (0,5 % THD).
+    double sourceSplDb = 110.0;
+    bool selfNoise = false;          // legg til målmikrofonens egenstøy
     int preamp = 0;                  // indeks i preamps()
     double preampGainDb = 10.0;      // hvor hardt preampen drives
     double outputDb = 0.0;
@@ -102,6 +105,11 @@ public:
 
         linear.prepare (numChannels);
         micDcBlock.prepare (numChannels);
+        trafoLowpass.assign (static_cast<size_t> (numChannels), {});
+        trafoGain = (float) electronics::gainForThd ([] (float x) { return electronics::transformerShape (x); }, 0.01);
+        noise.clear();
+        for (int c = 0; c < numChannels; ++c)
+            noise.emplace_back (0x1234567u + 7919u * (uint32_t) c);
         preFilter.prepare (numChannels);
         postFilter.prepare (numChannels);
 
@@ -125,6 +133,7 @@ public:
     {
         linear.reset();
         micDcBlock.reset();
+        for (auto& f : trafoLowpass) f.reset();
         preFilter.reset();
         postFilter.reset();
         if (micOversampling) micOversampling->reset();
@@ -145,8 +154,19 @@ public:
 
         const auto& target = targetMics()[clampIndex (s.targetMic, targetMics().size())];
         micDcBlock.setBands ({ { EqBand::Type::HighPass, dcBlockHz, 0.0, 0.707 } }, sampleRate);
-        micIsTube = target.hasTube;
+        micAmp = target.amp;
         micAsym = (float) target.ampAsymmetry;
+        micAmpGain = (float) target.ampGain;
+        micScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.maxSplDb));
+        micTransformer = target.transformer;
+        trafoScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.transformerSatDb));
+        // Trafoens metning følger fluksen, som er størst i bassen: bare innholdet under
+        // ca. 120 Hz går gjennom kurven (regnet på 2x samplerate).
+        const auto lp = BiquadCoeffs::make ({ EqBand::Type::LowPass, 120.0, 0.0, 0.707 }, sampleRate * 2.0);
+        for (auto& f : trafoLowpass) f.setCoeffs (lp);
+        noiseRms = s.selfNoise && target.amp != electronics::Amp::Passive && targetIndexValid (s)
+            ? juce::Decibels::decibelsToGain ((float) (target.selfNoiseDbA - s.sourceSplDb), -400.0f)
+            : 0.0f;
 
         const auto& pre = preamps()[clampIndex (s.preamp, preamps().size())];
         preShape = pre.shape;
@@ -172,6 +192,7 @@ public:
     void process (juce::dsp::AudioBlock<float>& block) noexcept
     {
         linear.process (block);
+        addSelfNoise (block);
         processMicAmp (block);
         processPreamp (block);
 
@@ -230,33 +251,63 @@ private:
         return static_cast<size_t> (juce::jlimit (0, (int) size - 1, i));
     }
 
+    static bool targetIndexValid (const Settings& s)
+    {
+        return s.targetMic > 0 && s.targetMic < (int) targetMics().size();
+    }
+
+    void addSelfNoise (juce::dsp::AudioBlock<float>& block) noexcept
+    {
+        if (noiseRms <= 0.0f)
+            return;
+        const auto chans = std::min (block.getNumChannels(), noise.size());
+        for (size_t c = 0; c < chans; ++c)
+        {
+            auto* d = block.getChannelPointer (c);
+            for (size_t s = 0; s < block.getNumSamples(); ++s)
+                d[s] += noiseRms * noise[c].next();
+        }
+    }
+
     void processMicAmp (juce::dsp::AudioBlock<float>& block) noexcept
     {
         auto up = micOversampling->processSamplesUp (block);
 
-        // Drive 0 = helt rent. Rørmikrofoner metter mykere og mer asymmetrisk
-        // enn FET-mikrofoner.
-        const float drive = (float) current.micDrive;
-        const float amount = juce::jlimit (0.0f, 1.0f, drive * 4.0f);
-        const float k = 1.0f + (micIsTube ? 7.0f : 4.0f) * drive;
-        const float asym = micAsym * (micIsTube ? 1.0f : 0.5f);
-
-        if (amount > 0.0f)
+        const bool useAmp = micAmp != electronics::Amp::Passive;
+        if (useAmp || micTransformer)
         {
-            for (size_t c = 0; c < up.getNumChannels(); ++c)
+            // Signalet skaleres slik at 1.0 tilsvarer mikrofonens maxSplDb. Der gir
+            // forsterkeren 0,5 % THD, som i produsentens data.
+            const float k = micAmpGain, invK = 1.0f / k;
+            const float scale = micScale, invScale = 1.0f / scale;
+            const float tScale = trafoScale, invTScale = 1.0f / trafoScale;
+            const float kt = trafoGain, invKt = 1.0f / trafoGain;
+
+            const auto chans = std::min (up.getNumChannels(), trafoLowpass.size());
+            for (size_t c = 0; c < chans; ++c)
             {
                 auto* d = up.getChannelPointer (c);
+                auto& lp = trafoLowpass[c];
                 for (size_t s = 0; s < up.getNumSamples(); ++s)
                 {
-                    const float x = d[s];
-                    d[s] = x + amount * (saturation::asymTanh (x, k, asym) - x);
+                    float x = d[s];
+                    if (useAmp)
+                        x = electronics::ampShape (micAmp, k * x * scale, micAsym) * invK * invScale;
+                    if (micTransformer)
+                    {
+                        // Bassen deles ut, går gjennom kjernekurven og legges tilbake.
+                        // Lineært er summen identisk med inngangen.
+                        const float low = (float) lp.process (x) * tScale;
+                        x += (electronics::transformerShape (kt * low) * invKt - low) * invTScale;
+                    }
+                    d[s] = x;
                 }
             }
         }
 
         micOversampling->processSamplesDown (block);
 
-        if (amount > 0.0f && std::abs (asym) > 0.0f)
+        if (useAmp && std::abs (micAsym) > 0.0f)
             micDcBlock.process (block);
     }
 
@@ -307,8 +358,12 @@ private:
     FilterChain linear, micDcBlock, preFilter, postFilter;
     std::unique_ptr<juce::dsp::Oversampling<float>> micOversampling, preOversampling;
 
-    bool micIsTube = false;
-    float micAsym = 0.0f;
+    electronics::Amp micAmp = electronics::Amp::Passive;
+    float micAsym = 0.0f, micAmpGain = 1.0f, micScale = 1.0f, trafoScale = 1.0f, noiseRms = 0.0f;
+    bool micTransformer = false;
+    float trafoGain = 1.0f;
+    std::vector<Biquad> trafoLowpass;
+    std::vector<electronics::Noise> noise;
     PreampProfile::Shape preShape = PreampProfile::Shape::Off;
     float preAsym = 0.0f;
     float preHeadroomDb = 18.0f;

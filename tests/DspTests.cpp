@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstdio>
 #include <numbers>
+#include <string>
 #include <vector>
 
 namespace
@@ -85,7 +86,7 @@ mpe::Settings neutral()
     mpe::Settings s;
     s.sourceMic = 0;
     s.targetMic = 0;
-    s.micDrive = 0.0;
+    s.sourceSplDb = 100.0;
     s.preamp = 0;
     s.outputDb = 0.0;
     return s;
@@ -183,14 +184,85 @@ void testPreampHarmonics()
     check (o3 > o2, "Op-amp domineres av 3. harmonisk", o3 - o2);
 }
 
-void testMicDriveZeroIsClean()
+void testLowLevelIsClean()
 {
     auto s = neutral();
     s.targetMic = mpe::findMic (mpe::targetMics(), "LD-12 Tube");
-    s.micDrive = 0.0;
+    s.sourceSplDb = 80.0;
     const auto out = render (s, 1000.0, 0.5);
     const double h2 = 20.0 * std::log10 (toneAmplitude (out, 2000.0) / toneAmplitude (out, 1000.0));
-    check (h2 < -90.0, "Mikrofon-drive 0 gir ingen forvrengning (H2 dB)", h2);
+    check (h2 < -90.0, "Lavt lydtrykk gir ingen hørbar forvrengning (H2 dB)", h2);
+}
+
+// THD for en tone der mikrofonforsterkeren ser amplitude 1 (= sourceSplDb).
+double micThd (const std::string& mic, double splDb, double freq)
+{
+    auto s = neutral();
+    s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+    s.sourceSplDb = splDb;
+    const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
+    const auto out = render (s, freq, atAmp, 2);
+    const double h1 = toneAmplitude (out, freq);
+    double sum = 0.0;
+    for (int h = 2; h <= 7; ++h)
+        sum += std::pow (toneAmplitude (out, freq * h), 2.0);
+    return std::sqrt (sum) / h1;
+}
+
+void testThdMatchesPublishedMaxSpl()
+{
+    const auto& u67 = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), "LD-67 Tube")];
+    const double t = micThd ("LD-67 Tube", u67.maxSplDb, 1000.0) * 100.0;
+    check (t > 0.35 && t < 0.7, "LD-67 Tube gir ca. 0,5 % THD ved oppgitt maks lydtrykk (%)", t);
+
+    const double tube = micThd ("LD-67 Tube", 120.0, 1000.0);
+    const double tlm = micThd ("LD-103", 120.0, 1000.0);
+    check (tube > 30.0 * tlm, "Ved 120 dB SPL forvrenger LD-67 Tube langt mer enn LD-103 (forhold)", tube / tlm);
+
+    const double tlm67 = micThd ("LD-67 FET", 110.0, 1000.0);
+    const double tlm103 = micThd ("LD-103", 110.0, 1000.0);
+    check (tlm67 > 10.0 * tlm103, "LD-67 FET (lav maks SPL) metter tidligere enn LD-103 (forhold)", tlm67 / tlm103);
+
+    std::printf ("      THD (%%) ved 1 kHz        110 dB   120 dB   130 dB SPL\n");
+    for (const auto& m : mpe::targetMics())
+    {
+        if (m.amp == mpe::electronics::Amp::Passive)
+            continue;
+        std::printf ("      %-22s %8.3f %8.3f %8.3f\n", m.name.c_str(),
+                     micThd (m.name, 110.0, 1000.0) * 100.0, micThd (m.name, 120.0, 1000.0) * 100.0,
+                     micThd (m.name, 130.0, 1000.0) * 100.0);
+    }
+}
+
+void testTransformerSaturatesBass()
+{
+    // Samme nivå inn i forsterkeren: trafoen legger 3. harmonisk til i bassen, ikke ved 1 kHz.
+    auto h3 = [] (double freq)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), "LD-67 Tube");
+        s.sourceSplDb = 124.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
+        const auto out = render (s, freq, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 3.0 * freq) / toneAmplitude (out, freq));
+    };
+    const double low = h3 (48.0), mid = h3 (1000.0);
+    check (low > mid + 6.0, "Utgangstrafoen gir mer 3. harmonisk ved 48 Hz enn ved 1 kHz (dB)", low - mid);
+}
+
+void testSelfNoise()
+{
+    auto s = neutral();
+    s.targetMic = mpe::findMic (mpe::targetMics(), "LD-103");
+    s.sourceSplDb = 120.0;
+    s.selfNoise = true;
+    const auto& mic = mpe::targetMics()[(size_t) s.targetMic];
+    const double expected = mic.selfNoiseDbA - s.sourceSplDb;
+    const double got = rmsDb (render (s, 1000.0, 0.0));
+    check (std::abs (got - expected) < 2.0, "Egenstøy havner på oppgitt nivå (dB avvik)", got - expected);
+
+    s.selfNoise = false;
+    check (rmsDb (render (s, 1000.0, 0.0)) < -250.0, "Uten egenstøy er stillhet stille");
 }
 
 void testExtremeSettingsStayFinite()
@@ -205,7 +277,8 @@ void testExtremeSettingsStayFinite()
                 s.sourceDistanceCm = 2.0;
                 s.targetMic = tgt;
                 s.targetDistanceCm = 2.0;
-                s.micDrive = 1.0;
+                s.sourceSplDb = 140.0;
+                s.selfNoise = true;
                 s.preamp = pre;
                 s.preampGainDb = 30.0;
                 s.outputDb = 12.0;
@@ -342,7 +415,10 @@ int main()
     testProximity();
     testSourceToTargetMovesProximity();
     testPreampHarmonics();
-    testMicDriveZeroIsClean();
+    testLowLevelIsClean();
+    testThdMatchesPublishedMaxSpl();
+    testTransformerSaturatesBass();
+    testSelfNoise();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

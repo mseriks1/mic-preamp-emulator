@@ -13,7 +13,8 @@ Resten, og alle preampene, er fortsatt anslag.
 inn -> kildemikrofon ut (begrenset invers EQ)
     -> nærhetseffekt: fjern kildens, legg på målets (avstand i cm)
     -> målmikrofon inn (EQ-profil)
-    -> mikrofonens rør/FET-trinn (2x oversampling)
+    -> målmikrofonens egenstøy (valgfritt)
+    -> mikrofonens rør/FET-trinn og utgangstrafo, kalibrert mot produsentdata (2x oversampling)
     -> preamp: inngangstrafo-filter, metning (4x oversampling), utgangsfilter
     -> utgangsnivå
 ```
@@ -24,7 +25,8 @@ inn -> kildemikrofon ut (begrenset invers EQ)
 | Source distance | Omtrentlig avstand fra kilden ved opptak, brukes til å fjerne nærhetseffekt |
 | Target mic | Mikrofonen opptaket skal låte som |
 | Target distance | Avstanden målmikrofonen skal «stå» på |
-| Mic drive | Metning i målmikrofonens forsterkertrinn. 0 = helt rent |
+| Source level | Lydtrykket ved mikrofonen (dB SPL) som 0 dBFS svarer til. Styrer hvor hardt mikrofonens rør/FET-trinn og trafo drives. Standard 110 dB |
+| Self-noise | Legger til målmikrofonens egenstøy på oppgitt nivå (dB-A), relativt til Source level |
 | Preamp | Off eller en av 9 preamp-modeller (se under) |
 | Preamp gain | Hvor hardt preampen drives. Nivået kompenseres, så bare karakteren endres |
 | Output | Utgangsnivå i dB |
@@ -164,8 +166,73 @@ som nedlastbare filer under kjøringen.
 - klasse A-preampen domineres av 2. harmonisk og op-amp-preampen av 3. harmonisk
 - alle 9 preamper holder nivået innen 3 dB, og rørtypene gir langt mer 2. harmonisk enn den rene
 - samme high-end-mikrofon inn og ut er transparent
+- mikrofonen gir 0,5 % THD ved oppgitt maks lydtrykk, og lavt nivå er rent
+- utgangstrafoen gir mer forvrengning i bassen enn i mellomtonen
+- egenstøyen havner på oppgitt dB-A-nivå
 - ingen kombinasjon av ekstreme innstillinger gir NaN eller uendelige verdier
 - latensen er lik uansett innstillinger
+
+## Mer enn frekvensrespons
+
+En mikrofon er mer enn en EQ-kurve. Dette er med i modellen nå:
+
+| Egenskap | Hvordan | Grunnlag |
+| --- | --- | --- |
+| Frekvensrespons | EQ-ledd tilpasset kurven (minimumfase, så fasen og ringingen ved resonanser følger med) | `basis` i profilen |
+| Nærhetseffekt | Bassløft som avhenger av avstand og polarmønster | Fysikk (gradientandel), anslått per mikrofon |
+| Forvrengning og nivåavhengighet | Rør (myk, mest 2. harmonisk) eller FET (hardere kne, mest 3. harmonisk). Kalibrert slik at mikrofonen gir 0,5 % THD ved produsentens oppgitte maks lydtrykk | `electronics.maxSplDb`, publisert for 13 mikrofoner |
+| Utgangstrafo | Bassen under ca. 120 Hz går gjennom en kjernekurve, så kraftige basstoner får 3. harmonisk og litt komprimering | `electronics.transformer` (om mikrofonen har trafo er dokumentert, metningsnivået er anslag) |
+| Egenstøy | Valgfri støy på oppgitt dB-A-nivå | `electronics.selfNoiseDbA`, publisert for 13 mikrofoner |
+
+Det gir tydelige forskjeller som ikke synes i frekvenskurven. TLM 67 er bevisst laget med lav maks
+lydtrykk (105 dB for 0,5 % THD), og TLM 49 likeså (110 dB), for å få et «vintage» preg, mens TLM 103
+tåler 138 dB. U 67 (114 dB) og M 147 (114 dB) metter mye tidligere enn U 87 Ai (117 dB).
+
+THD ved 1 kHz når en tone ved 0 dBFS svarer til gitt lydtrykk (fra `DspTests`):
+
+| Mikrofon | 110 dB | 120 dB | 130 dB SPL |
+| --- | --- | --- | --- |
+| LD-47 Tube | 0,20 | 0,63 | 2,01 |
+| LD-47 FET | 0,00 | 0,02 | 0,10 |
+| LD-49 Tube | 0,09 | 0,28 | 0,89 |
+| LD-67 Tube | 0,32 | 1,01 | 3,51 |
+| LD-87 FET | 0,10 | 1,07 | 10,27 |
+| LD-103 | 0,00 | 0,01 | 0,06 |
+| LD-67 FET | 1,78 | 14,01 | 32,30 |
+| LD-147 Tube | 0,32 | 1,00 | 3,29 |
+| LD-107 | 0,00 | 0,00 | 0,03 |
+| LD-49 FET | 0,50 | 5,78 | 24,06 |
+| LD-149 Tube | 0,16 | 0,50 | 1,63 |
+| LD-67 Vintage Tube | 0,32 | 1,00 | 3,23 |
+| LD-12 Tube | 0,09 | 0,28 | 0,90 |
+| LD-414 XL2 | 0,00 | 0,01 | 0,05 |
+| LD-414 XLS | 0,00 | 0,01 | 0,04 |
+| LD-251 Tube | 0,16 | 0,50 | 1,58 |
+| LD-800 Tube | 0,04 | 0,14 | 0,45 |
+| LD-RC Tube | 0,09 | 0,28 | 0,89 |
+| SD-451 | 0,00 | 0,01 | 0,04 |
+| SD-84 | 0,01 | 0,06 | 0,50 |
+| SD-184 | 0,00 | 0,01 | 0,06 |
+
+Ikke med ennå:
+
+- **Off-axis-farge og polarmønster.** Neumann publiserer polardiagrammer som kan digitaliseres på
+  samme måte som frekvenskurvene. Det gir romlyd og lekkasje riktig farge.
+- **Målt transientrespons.** Sweep-pipelinen gir impulsrespons; neste steg er å bruke den direkte
+  (inkludert fase som ikke er minimumfase) i stedet for bare EQ-ledd.
+- **Rør-mikrofonenes metning i detalj** (andel 2./3. harmonisk, «sag» ved transienter). Kurveformen er
+  typisk for rør og FET, men bare nivået (0,5 % ved maks SPL) er kalibrert. Sweep med økende nivå i
+  et studio måler resten.
+- **Preampene** er fortsatt anslag. De har nivåavhengig metning og trafo-bass, men er ikke målt.
+
+### Hva opptakene kunne vise, og ikke
+
+Jeg analyserte også opptakene for ikke-lineære forskjeller. Det de kan vise: diskanten over 14 kHz
+er konsistent mellom kvinne- og mannsvokal (U 67 vintage og U 47 vintage ca. +3 dB over U 87 Ai),
+og profilene treffer det innen ca. 1 dB. Det de ikke kan vise: forvrengning, transienter og støy.
+Opptakene er separate tagninger, toppnormalisert og redigert (flere har digital stillhet mellom
+fraser), og smale topper i spekteret under 3 kHz er tonehøyden i melodien, ikke mikrofonen. Derfor
+bygger elektronikkmodellen på produsentdata, ikke på disse opptakene.
 
 ## Hvor nær originalene er profilene?
 
@@ -291,7 +358,7 @@ eller AT2020).
 2. Ta opp **samtidig** 30–60 s vokal på ca. 20 cm, og gjerne 30 s akustisk gitar. Eksporter hvert
    spor som mono WAV, 48 eller 96 kHz.
 3. Legg pluginen på sporet fra den andre mikrofonen: Source mic = den mikrofonen (f.eks. DYN-58
-   Vocal), Source distance = Target distance = 20 cm, Target mic = LD-103, Mic drive 0, Preamp
+   Vocal), Source distance = Target distance = 20 cm, Target mic = LD-103, Source level 90 dB, Preamp
    Off. Bounce til `emulert.wav`.
 4. Kjør `compare-recordings --emulated emulert.wav --real tlm103.wav`. Kjør også med det
    ubehandlede sporet som `--emulated` for å se hvor mye pluginen flyttet det.
@@ -303,7 +370,7 @@ Merk at kildeprofilene (inn) fortsatt er anslag, så et avvik kan komme fra kild
 ## Kjente begrensninger
 
 - Ingen profiler er målt med sweep ennå; preampene og kildemikrofonene er anslag.
-- Polarmønster og off-axis-farge er ikke modellert ennå.
+- Polarmønster og off-axis-farge er ikke modellert ennå (se «Mer enn frekvensrespons»).
 - Bytte av mikrofon midt i avspilling kan gi et lite klikk.
 - Grensesnittet er JUCEs standard parameterpanel.
 

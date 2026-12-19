@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": true,
   "ampAsymmetry": 0.12,
+  "electronics": {
+    "amp": "tube",
+    "transformer": true,
+    "maxSplDb": 114,
+    "selfNoiseDbA": 17,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/u-67-set/"
+  },
   "bands": [
     {
       "type": "lowshelf",

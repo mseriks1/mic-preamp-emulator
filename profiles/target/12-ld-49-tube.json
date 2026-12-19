@@ -9,6 +9,14 @@
   "gradientFactor": 0.5,
   "hasTube": true,
   "ampAsymmetry": 0.14,
+  "electronics": {
+    "amp": "tube",
+    "transformer": true,
+    "maxSplDb": 125,
+    "selfNoiseDbA": 20,
+    "basis": "estimate",
+    "reference": "Based on M 49 V reissue data (https://www.neumann.com/en-us/products/microphones/m-49-v-set); vintage units vary"
+  },
   "bands": [
     {
       "type": "lowshelf",

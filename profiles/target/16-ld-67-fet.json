@@ -35,6 +35,14 @@
   ],
   "hasTube": false,
   "ampAsymmetry": 0.05,
+  "electronics": {
+    "amp": "fet",
+    "transformer": false,
+    "maxSplDb": 105,
+    "selfNoiseDbA": 11,
+    "basis": "published",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-67/"
+  },
   "source": {
     "curve": "tools/measure/published/neumann-tlm67-cardioid.csv",
     "fitRmsDb": 0.053,
