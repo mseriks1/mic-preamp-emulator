@@ -4,29 +4,46 @@
   "name": "LD-87 FET",
   "inspiredBy": "Neumann U 87 Ai",
   "description": "FET condenser: balanced with mild presence and air",
-  "basis": "estimate",
+  "basis": "published",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": false,
   "ampAsymmetry": 0.05,
   "bands": [
     {
-      "type": "peak",
-      "freq": 200,
-      "gain": 0.5,
-      "q": 0.8
+      "type": "lowshelf",
+      "freq": 35.3,
+      "gain": -8.01,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 16292.2,
+      "gain": -10.0,
+      "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 4000,
-      "gain": 1,
-      "q": 1.0
+      "freq": 8118.7,
+      "gain": 1.65,
+      "q": 2.573
     },
     {
       "type": "peak",
-      "freq": 10000,
-      "gain": 2.5,
-      "q": 1.2
+      "freq": 73.3,
+      "gain": 0.49,
+      "q": 1.321
+    },
+    {
+      "type": "peak",
+      "freq": 10706.0,
+      "gain": 2.24,
+      "q": 1.617
     }
-  ]
+  ],
+  "source": {
+    "curve": "tools/measure/published/neumann-u87ai-cardioid.csv",
+    "fitRmsDb": 0.074,
+    "reference": "Neumann U 87 Ai product page, cardioid chart"
+  }
 }

@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-49 FET",
+  "inspiredBy": "Neumann TLM 49",
+  "description": "Transformerless condenser: smooth mids, gentle presence and air",
+  "basis": "derived",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 34.3,
+      "gain": -8.38,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 2000.0,
+      "gain": 1.05,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 18000.0,
+      "gain": -7.05,
+      "q": 1.161
+    },
+    {
+      "type": "peak",
+      "freq": 160.2,
+      "gain": -15.0,
+      "q": 1.24
+    },
+    {
+      "type": "peak",
+      "freq": 793.3,
+      "gain": -1.63,
+      "q": 5.328
+    },
+    {
+      "type": "peak",
+      "freq": 5151.1,
+      "gain": 2.71,
+      "q": 3.519
+    },
+    {
+      "type": "peak",
+      "freq": 10432.3,
+      "gain": 2.35,
+      "q": 2.087
+    },
+    {
+      "type": "peak",
+      "freq": 153.6,
+      "gain": 13.53,
+      "q": 1.128
+    }
+  ],
+  "hasTube": false,
+  "ampAsymmetry": 0.05,
+  "source": {
+    "curve": "tools/measure/published/vk-tlm49.csv",
+    "fitRmsDb": 0.288,
+    "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  }
+}

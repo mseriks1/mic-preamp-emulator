@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-147 Tube",
+  "inspiredBy": "Neumann M 147 Tube",
+  "description": "Tube condenser: upper-mid and air lift, slightly lean low end",
+  "basis": "published",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 324.2,
+      "gain": -1.56,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 2528.1,
+      "gain": 4.53,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 18000.0,
+      "gain": -5.36,
+      "q": 0.817
+    },
+    {
+      "type": "peak",
+      "freq": 6709.9,
+      "gain": -3.66,
+      "q": 1.467
+    },
+    {
+      "type": "peak",
+      "freq": 74.7,
+      "gain": 6.96,
+      "q": 0.308
+    },
+    {
+      "type": "peak",
+      "freq": 40.0,
+      "gain": -15.0,
+      "q": 0.3
+    },
+    {
+      "type": "peak",
+      "freq": 40.0,
+      "gain": 7.87,
+      "q": 0.521
+    },
+    {
+      "type": "peak",
+      "freq": 9910.4,
+      "gain": 0.64,
+      "q": 2.552
+    }
+  ],
+  "hasTube": true,
+  "ampAsymmetry": 0.14,
+  "source": {
+    "curve": "tools/measure/published/neumann-m147.csv",
+    "fitRmsDb": 0.059,
+    "reference": "Neumann M 147 Tube product page"
+  }
+}

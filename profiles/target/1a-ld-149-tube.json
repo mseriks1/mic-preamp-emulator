@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-149 Tube",
+  "inspiredBy": "Neumann M 149 Tube",
+  "description": "Modern tube condenser: full low end, open and detailed top",
+  "basis": "derived",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 34.4,
+      "gain": -8.28,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 15429.3,
+      "gain": -7.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 7649.7,
+      "gain": 7.44,
+      "q": 0.88
+    },
+    {
+      "type": "peak",
+      "freq": 159.0,
+      "gain": -1.28,
+      "q": 2.616
+    },
+    {
+      "type": "peak",
+      "freq": 1702.9,
+      "gain": 2.54,
+      "q": 1.348
+    },
+    {
+      "type": "peak",
+      "freq": 6584.8,
+      "gain": -6.56,
+      "q": 1.836
+    },
+    {
+      "type": "peak",
+      "freq": 1462.3,
+      "gain": -1.68,
+      "q": 0.608
+    },
+    {
+      "type": "peak",
+      "freq": 72.2,
+      "gain": 0.58,
+      "q": 2.995
+    }
+  ],
+  "hasTube": true,
+  "ampAsymmetry": 0.12,
+  "source": {
+    "curve": "tools/measure/published/vk-m149.csv",
+    "fitRmsDb": 0.162,
+    "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  }
+}

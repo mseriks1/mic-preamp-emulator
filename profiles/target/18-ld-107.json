@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-107",
+  "inspiredBy": "Neumann TLM 107",
+  "description": "Modern multi-pattern FET condenser: neutral with an air lift around 11 kHz",
+  "basis": "published",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 30.0,
+      "gain": -11.91,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 12259.1,
+      "gain": 11.05,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 18000.0,
+      "gain": -15.0,
+      "q": 0.717
+    },
+    {
+      "type": "peak",
+      "freq": 11214.4,
+      "gain": 3.6,
+      "q": 1.653
+    },
+    {
+      "type": "peak",
+      "freq": 40.0,
+      "gain": 7.79,
+      "q": 0.664
+    },
+    {
+      "type": "peak",
+      "freq": 4964.3,
+      "gain": -2.0,
+      "q": 2.795
+    },
+    {
+      "type": "peak",
+      "freq": 4877.6,
+      "gain": 1.43,
+      "q": 1.436
+    },
+    {
+      "type": "peak",
+      "freq": 45.2,
+      "gain": -6.68,
+      "q": 0.744
+    }
+  ],
+  "hasTube": false,
+  "ampAsymmetry": 0.02,
+  "source": {
+    "curve": "tools/measure/published/neumann-tlm107-cardioid.csv",
+    "fitRmsDb": 0.067,
+    "reference": "Neumann TLM 107 product page, cardioid chart"
+  }
+}

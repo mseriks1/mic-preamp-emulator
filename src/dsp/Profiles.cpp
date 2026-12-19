@@ -74,9 +74,9 @@ namespace
     bool parseBasis (const juce::var& root, std::string& basis, std::string& error)
     {
         basis = root.getProperty ("basis", "estimate").toString().toStdString();
-        if (basis != "estimate" && basis != "published" && basis != "measured")
+        if (basis != "estimate" && basis != "published" && basis != "derived" && basis != "measured")
         {
-            error = "basis must be 'estimate', 'published' or 'measured'";
+            error = "basis must be 'estimate', 'published', 'derived' or 'measured'";
             return false;
         }
         return true;

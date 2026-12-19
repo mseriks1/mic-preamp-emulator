@@ -4,7 +4,7 @@
   "name": "LD-67 Tube",
   "inspiredBy": "Neumann U 67",
   "description": "Tube condenser: tamed lows, open presence, sweet air",
-  "basis": "estimate",
+  "basis": "published",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,
@@ -12,27 +12,38 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 60,
-      "gain": -1.5,
+      "freq": 30.0,
+      "gain": -10.5,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 16301.3,
+      "gain": -10.45,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 200,
-      "gain": 1,
-      "q": 0.8
+      "freq": 59.7,
+      "gain": -2.81,
+      "q": 0.513
     },
     {
       "type": "peak",
-      "freq": 6000,
-      "gain": 2,
-      "q": 0.7
+      "freq": 10892.3,
+      "gain": 2.05,
+      "q": 1.12
     },
     {
       "type": "peak",
-      "freq": 11000,
-      "gain": 1.5,
-      "q": 1.5
+      "freq": 290.2,
+      "gain": 0.42,
+      "q": 1.07
     }
-  ]
+  ],
+  "source": {
+    "curve": "tools/measure/published/neumann-u67-cardioid.csv",
+    "fitRmsDb": 0.04,
+    "reference": "Neumann U 67 (reissue) product page, cardioid chart"
+  }
 }

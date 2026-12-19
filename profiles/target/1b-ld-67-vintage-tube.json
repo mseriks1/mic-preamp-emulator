@@ -1,0 +1,67 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-67 Vintage Tube",
+  "inspiredBy": "Neumann U 67 (vintage)",
+  "description": "Vintage tube condenser: slightly lean lows, open top",
+  "basis": "derived",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 32.3,
+      "gain": -9.06,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 8267.0,
+      "gain": 8.83,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 17942.5,
+      "gain": -15.0,
+      "q": 0.686
+    },
+    {
+      "type": "peak",
+      "freq": 186.2,
+      "gain": -1.96,
+      "q": 1.892
+    },
+    {
+      "type": "peak",
+      "freq": 112.8,
+      "gain": -1.42,
+      "q": 7.125
+    },
+    {
+      "type": "peak",
+      "freq": 637.1,
+      "gain": -4.52,
+      "q": 1.723
+    },
+    {
+      "type": "peak",
+      "freq": 3840.5,
+      "gain": 0.66,
+      "q": 0.3
+    },
+    {
+      "type": "peak",
+      "freq": 621.6,
+      "gain": 5.08,
+      "q": 2.515
+    }
+  ],
+  "hasTube": true,
+  "ampAsymmetry": 0.15,
+  "source": {
+    "curve": "tools/measure/published/vk-u67-vintage.csv",
+    "fitRmsDb": 0.215,
+    "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  }
+}

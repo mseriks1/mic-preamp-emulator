@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mpe_measure import analysis, fit, profile, rbj, sweep
+from mpe_measure import analysis, compare, fit, profile, rbj, sweep
 
 FS = 48000
 REPO = Path(__file__).resolve().parents[3]
@@ -94,7 +94,7 @@ def test_repo_profiles_are_valid(path):
     assert p["format"] == 1
     assert p["kind"] == path.parent.name
     assert p["name"].isascii(), "UI text should be plain English"
-    assert p["basis"] in ("estimate", "published", "measured")
+    assert p["basis"] in ("estimate", "published", "derived", "measured")
     assert p["inspiredBy"]
     bands = p.get("bands", []) + p.get("preFilter", []) + p.get("postFilter", [])
     if p["kind"] == "preamp":
@@ -102,3 +102,31 @@ def test_repo_profiles_are_valid(path):
     for b in bands:
         assert b["type"] in rbj.BAND_TYPES
         assert 10 <= b["freq"] <= 30000
+
+
+PROFILES = sorted((REPO / "profiles").glob("*/*.json"))
+PUBLISHED = [p for p in PROFILES if json.loads(p.read_text(encoding="utf-8")).get("basis") in ("published", "derived", "measured")]
+
+
+@pytest.mark.parametrize("path", PUBLISHED, ids=lambda p: p.name)
+def test_published_profiles_match_their_source_curve(path):
+    """Every profile built from a published or measured curve must cite it and match it."""
+    prof = json.loads(path.read_text(encoding="utf-8"))
+    curve = REPO / prof["source"]["curve"]
+    assert curve.exists(), f"{path.name} cites a missing curve"
+    head = [l for l in curve.read_text(encoding="utf-8").splitlines() if l.startswith("#")]
+    assert any("http" in line for line in head), "curve file must say where it comes from"
+    freqs, db = compare.read_curve(curve)
+    r = compare.profile_vs_curve(prof, freqs, db)
+    assert r["rms_db"] < 0.5 and r["max_db"] < 1.5
+
+
+def test_compare_recordings_detects_tonal_difference():
+    rng = np.random.default_rng(1)
+    x = rng.standard_normal(FS * 4)
+    same = compare.recordings(x, x, FS)
+    assert same["rms_db"] < 0.01
+    brighter = rbj.apply([{"type": "highshelf", "freq": 5000, "gain": 4.0, "q": 0.7}], x, FS)
+    diff = compare.recordings(brighter, x, FS)
+    assert diff["rms_db"] > 1.0
+    assert diff["diff"][-1] > 3.0

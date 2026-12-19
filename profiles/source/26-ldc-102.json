@@ -1,0 +1,53 @@
+{
+  "format": 1,
+  "kind": "source",
+  "name": "LDC-102",
+  "inspiredBy": "Neumann TLM 102",
+  "description": "Compact large-diaphragm condenser: neutral mids, presence lift from 6 kHz",
+  "basis": "published",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 30.8,
+      "gain": -13.7,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 8652.4,
+      "gain": 6.93,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 18000.0,
+      "gain": -11.42,
+      "q": 0.956
+    },
+    {
+      "type": "peak",
+      "freq": 5963.2,
+      "gain": -1.52,
+      "q": 4.938
+    },
+    {
+      "type": "peak",
+      "freq": 8933.9,
+      "gain": 1.05,
+      "q": 4.555
+    },
+    {
+      "type": "peak",
+      "freq": 79.4,
+      "gain": 0.37,
+      "q": 2.275
+    }
+  ],
+  "source": {
+    "curve": "tools/measure/published/neumann-tlm102.csv",
+    "fitRmsDb": 0.055,
+    "reference": "Neumann TLM 102 product page"
+  }
+}

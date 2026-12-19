@@ -4,7 +4,8 @@ En lydplugin som gir et opptak karakteren til en kjent mikrofon og en kjent prea
 «transformere» et opptak fra en kjent, rimelig mikrofon til en high-end-mikrofon.
 
 Dette er **fase 1** i planen: en DSP-prototype for å teste om ideen holder i en lyttetest.
-Profilene er foreløpig **plassholdere**, ikke målinger.
+Tretten mikrofonprofiler bygger nå på publiserte kurver eller ekte opptak (se `basis` i tabellene).
+Resten, og alle preampene, er fortsatt anslag.
 
 ## Signalkjede
 
@@ -36,66 +37,80 @@ Pluginen bruker kodenavn. Originalene nevnes bare her og i profilfilene (`inspir
 beskrive hvilken karakter profilen sikter mot. Produktnavn og varemerker tilhører sine eiere, og
 prosjektet har ingen tilknytning til dem.
 
-**Alle kurvene er foreløpig anslag** (`"basis": "estimate"`). De er satt opp fra allment kjente
-trekk ved mikrofonene, ikke digitalisert fra produsentenes kurver og ikke målt. Når en profil
-erstattes, settes `basis` til `"published"` (digitalisert fra produsentens frekvenskurve) eller
-`"measured"` (egne målinger med `tools/measure`).
+Hver profil oppgir hva kurven bygger på (`basis`):
+
+| basis | Betyr | Kilde i profilen |
+| --- | --- | --- |
+| `measured` | Egen måling med `tools/measure` (sweep mot kalibrert referansemikrofon) | Målefil |
+| `published` | Digitalisert fra produsentens publiserte frekvenskurve | CSV i `tools/measure/published/` med lenke til produktside og diagram |
+| `derived` | Avledet fra opptak med mikrofonen mot en mikrofon med kjent kurve | CSV med opptakene, ankermikrofonen og spredningen mellom opptak |
+| `estimate` | Anslag fra allment kjente trekk, ikke målt | Ingen |
+
+Alle profiler med kilde testes automatisk: EQ-en skal følge kildekurven innen 0,5 dB RMS
+(`test_published_profiles_match_their_source_curve`). Produsentkurver er nominelle kurver for
+modellen, ikke for hvert eksemplar, og eldre mikrofoner varierer mer fra eksemplar til eksemplar.
 
 ### Kildemikrofoner (inn)
 
-Kildelisten har først 20 vanlige og rimelige mikrofoner, og deretter alle de 21 high-end-
-mikrofonene. Da kan man også gå fra én god mikrofon til en annen, for eksempel fra LD-87 FET
-eller LD-103 til LD-47 Tube. Begge profiler er anslag, så resultatet blir like godt som det
-svakeste anslaget.
+Kildelisten har først 21 vanlige mikrofoner, og deretter alle de 27 high-end-mikrofonene. Da kan man
+også gå fra én god mikrofon til en annen, for eksempel fra LD-87 FET eller LD-103 til LD-47 Tube.
+Resultatet blir aldri bedre enn den svakeste av de to profilene, så se på `basis` for begge.
 
-| Name in plugin | Character | Inspired by |
-| --- | --- | --- |
-| DYN-58 Vocal | Dynamic cardioid vocal mic: presence lift around 5 kHz, top-end roll-off | Shure SM58 |
-| DYN-B58 Supercardioid | Dynamic supercardioid vocal mic: brighter presence than DYN-58 | Shure Beta 58A |
-| DYN-835 Vocal | Dynamic cardioid vocal mic: smooth presence lift, top-end roll-off | Sennheiser e835 |
-| DYN-57 Instrument | Dynamic cardioid instrument mic: midrange forward, early top-end roll-off | Shure SM57 |
-| DYN-7 Broadcast | Dynamic cardioid broadcast mic: flat and smooth, gentle top-end roll-off | Shure SM7B |
-| DYN-POD Podcast | Dynamic cardioid podcast mic: slightly full low mids, soft top | Rode PodMic |
-| DYN-Q2 USB Dynamic | Budget dynamic USB/XLR mic: thin low end, presence lift, dull top | Samson Q2U |
-| LDC-2020 | Budget cardioid condenser: bright upper mids and top | Audio-Technica AT2020 |
-| LDC-2035 | Budget large-diaphragm condenser: presence and air lift | Audio-Technica AT2035 |
-| LDC-NT1A | Budget large-diaphragm condenser: strong air lift around 12 kHz | Rode NT1-A |
-| LDC-C1 | Budget large-diaphragm condenser: scooped mids, sharp upper treble peak | Behringer C-1 |
-| LDC-990 | Budget large-diaphragm condenser: thin low end, bright 7 kHz peak | MXL 990 |
-| LDC-X1 | Budget large-diaphragm condenser: presence and air lift | sE Electronics X1 A |
-| USB-YETI | USB condenser: boxy low mids, presence lift, rolled-off top | Blue Yeti (cardioid mode) |
-| USB-2020 | USB condenser: presence lift, top roll-off | Audio-Technica AT2020USB+ |
-| USB-NT | USB condenser: mild presence and air | Rode NT-USB |
-| PHONE Built-in | Omni MEMS phone mic: little bass, forward upper mids, dull top | Typical smartphone microphone |
-| LAPTOP Built-in | Omni laptop mic: very thin, nasal, dull top | Typical laptop microphone |
-| HEADSET Boom | Electret boom mic: thin low end, presence lift, limited top | Typical gaming headset boom mic |
-| LAV Lavalier | Omni lavalier: slightly thin, lifted presence and air | Typical omni lavalier (electret) |
+| Name in plugin | Character | Inspired by | Basis |
+| --- | --- | --- | --- |
+| DYN-58 Vocal | Dynamic cardioid vocal mic: presence lift around 5 kHz, top-end roll-off | Shure SM58 | estimate |
+| DYN-B58 Supercardioid | Dynamic supercardioid vocal mic: brighter presence than DYN-58 | Shure Beta 58A | estimate |
+| DYN-835 Vocal | Dynamic cardioid vocal mic: smooth presence lift, top-end roll-off | Sennheiser e835 | estimate |
+| DYN-57 Instrument | Dynamic cardioid instrument mic: midrange forward, early top-end roll-off | Shure SM57 | estimate |
+| DYN-7 Broadcast | Dynamic cardioid broadcast mic: flat and smooth, gentle top-end roll-off | Shure SM7B | estimate |
+| DYN-POD Podcast | Dynamic cardioid podcast mic: slightly full low mids, soft top | Rode PodMic | estimate |
+| DYN-Q2 USB Dynamic | Budget dynamic USB/XLR mic: thin low end, presence lift, dull top | Samson Q2U | estimate |
+| LDC-2020 | Budget cardioid condenser: bright upper mids and top | Audio-Technica AT2020 | estimate |
+| LDC-2035 | Budget large-diaphragm condenser: presence and air lift | Audio-Technica AT2035 | estimate |
+| LDC-NT1A | Budget large-diaphragm condenser: strong air lift around 12 kHz | Rode NT1-A | estimate |
+| LDC-C1 | Budget large-diaphragm condenser: scooped mids, sharp upper treble peak | Behringer C-1 | estimate |
+| LDC-990 | Budget large-diaphragm condenser: thin low end, bright 7 kHz peak | MXL 990 | estimate |
+| LDC-X1 | Budget large-diaphragm condenser: presence and air lift | sE Electronics X1 A | estimate |
+| LDC-102 | Compact large-diaphragm condenser: neutral mids, presence lift from 6 kHz | Neumann TLM 102 | published |
+| USB-YETI | USB condenser: boxy low mids, presence lift, rolled-off top | Blue Yeti (cardioid mode) | estimate |
+| USB-2020 | USB condenser: presence lift, top roll-off | Audio-Technica AT2020USB+ | estimate |
+| USB-NT | USB condenser: mild presence and air | Rode NT-USB | estimate |
+| PHONE Built-in | Omni MEMS phone mic: little bass, forward upper mids, dull top | Typical smartphone microphone | estimate |
+| LAPTOP Built-in | Omni laptop mic: very thin, nasal, dull top | Typical laptop microphone | estimate |
+| HEADSET Boom | Electret boom mic: thin low end, presence lift, limited top | Typical gaming headset boom mic | estimate |
+| LAV Lavalier | Omni lavalier: slightly thin, lifted presence and air | Typical omni lavalier (electret) | estimate |
 
-### Målmikrofoner (ut), 21 stk.
+### Målmikrofoner (ut), 27 stk.
 
-| Name in plugin | Character | Inspired by |
-| --- | --- | --- |
-| LD-47 Tube | Tube condenser: thick low mids, smooth and slightly dark top | Neumann U 47 |
-| LD-47 FET | FET condenser: solid low end, forward presence, tight top | Neumann U 47 fet |
-| LD-49 Tube | Tube condenser: full and rich with a soft, open top | Neumann M 49 |
-| LD-67 Tube | Tube condenser: tamed lows, open presence, sweet air | Neumann U 67 |
-| LD-87 FET | FET condenser: balanced with mild presence and air | Neumann U 87 Ai |
-| LD-103 | Transformerless condenser: clean, strong air lift around 10 kHz | Neumann TLM 103 |
-| LD-12 Tube | Tube condenser: airy top, lean midrange | AKG C12 |
-| LD-414 XL2 | FET condenser: bright presence and air, vocal-forward | AKG C414 XLII |
-| LD-414 XLS | FET condenser: neutral with gentle air | AKG C414 XLS |
-| LD-251 Tube | Tube condenser: warm low end, open upper mids | Telefunken ELA M 251 |
-| LD-800 Tube | Tube condenser: very bright and forward, modern pop vocal | Sony C-800G |
-| LD-RC Tube | Tube condenser: full low end, lifted presence and top | Manley Reference Cardioid |
-| SD-451 | Small-diaphragm condenser: crisp and bright, lean lows | AKG C451 B |
-| SD-84 | Small-diaphragm FET condenser: natural, slight top lift | Neumann KM 84 |
-| SD-184 | Small-diaphragm condenser: clean with a bright treble lift | Neumann KM 184 |
-| RB-121 Ribbon | Ribbon, figure-8: smooth, dark top, natural low end | Royer R-121 |
-| RB-44 Ribbon | Vintage ribbon, figure-8: big low end, very dark top | RCA 44-BX |
-| RB-4038 Ribbon | Ribbon, figure-8: smooth mids, rolled-off top | Coles 4038 |
-| DN-421 | Dynamic: punchy presence, tight low end | Sennheiser MD 421 |
-| DN-20 | Dynamic broadcast mic: very low proximity effect, smooth top | Electro-Voice RE20 |
-| DN-7 | Dynamic broadcast and vocal mic: flat, smooth and full | Shure SM7B |
+| Name in plugin | Character | Inspired by | Basis |
+| --- | --- | --- | --- |
+| LD-47 Tube | Tube condenser: lean lows, smooth presence and air | Neumann U 47 | derived |
+| LD-47 FET | FET condenser: flat lows, forward presence around 3-7 kHz | Neumann U 47 fet | derived |
+| LD-49 Tube | Tube condenser: forward upper mids, soft and dark top | Neumann M 49 | derived |
+| LD-67 Tube | Tube condenser: tamed lows, open presence, sweet air | Neumann U 67 | published |
+| LD-87 FET | FET condenser: balanced with mild presence and air | Neumann U 87 Ai | published |
+| LD-103 | Transformerless condenser: flat mids, about +4 dB presence and air from 6 kHz | Neumann TLM 103 | published |
+| LD-67 FET | FET condenser voiced after the U 67: soft presence, gently rolled-off top | Neumann TLM 67 | published |
+| LD-147 Tube | Tube condenser: upper-mid and air lift, slightly lean low end | Neumann M 147 Tube | published |
+| LD-107 | Modern multi-pattern FET condenser: neutral with an air lift around 11 kHz | Neumann TLM 107 | published |
+| LD-49 FET | Transformerless condenser: smooth mids, gentle presence and air | Neumann TLM 49 | derived |
+| LD-149 Tube | Modern tube condenser: full low end, open and detailed top | Neumann M 149 Tube | derived |
+| LD-67 Vintage Tube | Vintage tube condenser: slightly lean lows, open top | Neumann U 67 (vintage) | derived |
+| LD-12 Tube | Tube condenser: airy top, lean midrange | AKG C12 | estimate |
+| LD-414 XL2 | FET condenser: bright presence and air, vocal-forward | AKG C414 XLII | estimate |
+| LD-414 XLS | FET condenser: neutral with gentle air | AKG C414 XLS | estimate |
+| LD-251 Tube | Tube condenser: warm low end, open upper mids | Telefunken ELA M 251 | estimate |
+| LD-800 Tube | Tube condenser: very bright and forward, modern pop vocal | Sony C-800G | estimate |
+| LD-RC Tube | Tube condenser: full low end, lifted presence and top | Manley Reference Cardioid | estimate |
+| SD-451 | Small-diaphragm condenser: crisp and bright, lean lows | AKG C451 B | estimate |
+| SD-84 | Small-diaphragm FET condenser: natural, slight top lift | Neumann KM 84 | estimate |
+| SD-184 | Small-diaphragm condenser: clean with a bright treble lift | Neumann KM 184 | estimate |
+| RB-121 Ribbon | Ribbon, figure-8: smooth, dark top, natural low end | Royer R-121 | estimate |
+| RB-44 Ribbon | Vintage ribbon, figure-8: big low end, very dark top | RCA 44-BX | estimate |
+| RB-4038 Ribbon | Ribbon, figure-8: smooth mids, rolled-off top | Coles 4038 | estimate |
+| DN-421 | Dynamic: punchy presence, tight low end | Sennheiser MD 421 | estimate |
+| DN-20 | Dynamic broadcast mic: very low proximity effect, smooth top | Electro-Voice RE20 | estimate |
+| DN-7 | Dynamic broadcast and vocal mic: flat, smooth and full | Shure SM7B | estimate |
 
 ### Preamper, 9 stk.
 
@@ -152,44 +167,148 @@ som nedlastbare filer under kjøringen.
 - ingen kombinasjon av ekstreme innstillinger gir NaN eller uendelige verdier
 - latensen er lik uansett innstillinger
 
-## Måle en mikrofon
+## Hvor nær originalene er profilene?
 
-`tools/measure` er et Python-verktøy som lager profiler fra målinger. Det trenger en høyttaler,
-en kalibrert referansemikrofon (f.eks. Earthworks M23 eller Beyerdynamic MM1) og helst et dødt rom.
+Testet mot profesjonelle opptak av 11 Neumann-mikrofoner (kvinne- og mannsvokal, VK Neumann Mic
+Comparison), sammenlignet med U 87 Ai i 1/3 oktav fra 150 Hz til 14 kHz. Opptakene er separate
+tagninger per mikrofon, så forskjell mellom tagninger (ca. 0,8–1 dB RMS) er den nedre grensen for
+hvor nøyaktig noe kan verifiseres med dem.
+
+Publiserte kurver mot opptakene (feil i dB RMS, lavere er bedre; «uten endring» er feilen hvis
+pluginen ikke gjorde noe):
+
+| Mikrofon | Profil | Uten endring | Støy mellom tagninger |
+| --- | --- | --- | --- |
+| TLM 103 (LD-103) | 0,81 | 1,28 | 0,86 |
+| TLM 67 (LD-67 FET) | 0,67 | 0,69 | 0,89 |
+| U 67 reissue (LD-67 Tube) | 1,43 | 1,50 | 1,13 |
+| TLM 102 (LDC-102) | 1,57 | 1,67 | 0,95 |
+
+Avledede profiler, testet på tagningen som *ikke* ble brukt til å lage dem (avledet fra kvinne,
+testet på mann, og omvendt):
+
+| Mikrofon | Profil | Uten endring |
+| --- | --- | --- |
+| U 47 vintage (LD-47 Tube) | 0,82 | 0,99 |
+| U 47 fet (LD-47 FET) | 1,15 | 1,40 |
+| M 49 vintage (LD-49 Tube) | 1,11 | 1,94 |
+| TLM 49 (LD-49 FET) | 1,12 | 1,30 |
+| M 149 (LD-149 Tube) | 1,14 | 0,96 |
+| U 67 vintage (LD-67 Vintage Tube) | 1,33 | 1,13 |
+
+Konklusjon så langt:
+
+- LD-103 treffer opptakene innenfor støyen mellom tagninger.
+- Fire av seks avledede profiler er klart bedre enn ingenting. M 149 og U 67 vintage er så nær
+  U 87 Ai på vokal at forskjellen drukner i tagningsstøyen; de profilene er usikre til vi har
+  samtidige opptak eller sweep-målinger.
+- Forskjellene mellom disse mikrofonene i tonal balanse er bare 1–2 dB. Frekvensrespons er altså
+  bare en del av lyden; transienter, forvrengning og off-axis-farge betyr også mye.
+
+## Lage profiler: målepipeline
+
+Tre veier til en profil, fra best til svakest. Alle ender i en kurve (CSV med kildehenvisning i
+kommentarlinjer), som `fit` gjør om til EQ-ledd i en profil.
 
 ```bash
-cd tools/measure
-pip install -r requirements.txt
-
-# 1. Lag sweep (spill av sweep.wav gjennom høyttaleren)
-python -m mpe_measure sweep --out sweep.wav
-
-# 2. Ta opp sweepen med testmikrofonen, så med referansemikrofonen i nøyaktig samme posisjon.
-#    Bruk ca. 1 m avstand (profilene beskriver mikrofonen uten nærhetseffekt).
-
-# 3. Regn ut responsen (høyttaleren trekkes fra via referansemikrofonen)
-python -m mpe_measure analyze --test test.wav --reference ref.wav --calibration ref_cal.txt --out curve.csv
-
-# 4. Tilpass EQ-ledd og skriv profil
-python -m mpe_measure fit --curve curve.csv --kind target --name "LD-12 Tube" \
-    --inspired-by "AKG C12" --tube --asymmetry 0.12 --out ../../profiles/target/10-ld-12.json -v
+pip install -r tools/measure/requirements.txt
+export PYTHONPATH=tools/measure        # kjør fra rot-mappen i repoet
 ```
 
-`--gate-ms` styrer hvor mye av rommet som fjernes. 5 ms gir pålitelig kurve fra ca. 200 Hz og opp.
-Bassen under det bør måles nærfelt eller i et større rom. Profilnavn skal være kodenavn på engelsk.
+### A. Sweep mot kalibrert referansemikrofon (`measured`)
 
-Verktøyet har egne tester (`python -m pytest tools/measure/tests`) som blant annet sjekker at en
-kjent mikrofonkurve gjenfinnes innen 1 dB gjennom en simulert høyttaler og romrefleksjon.
+Dette er metoden for kommersielle profiler. Trenger høyttaler, kalibrert målemikrofon (f.eks.
+Earthworks M23 eller Beyerdynamic MM1 med kalibreringsfil) og et rom med god avstand til vegger.
+
+```bash
+# 1. Lag sweep og spill den av gjennom høyttaleren
+python3 -m mpe_measure sweep --out sweep.wav --inverse sweep_inverse.wav
+
+# 2. Ta opp sweepen med mikrofonen som skal måles, og med referansemikrofonen i nøyaktig samme
+#    posisjon (membranens senter), ca. 1 m fra høyttaleren, på aksen.
+
+# 3. Kurve + profil i ett steg (høyttaler og rom trekkes fra via referansen)
+python3 -m mpe_measure profile --inverse sweep_inverse.wav --test test.wav --reference ref.wav \
+    --calibration ref_cal.txt --kind target --name "LD-12 Tube" --inspired-by "AKG C12" \
+    --tube --asymmetry 0.12 --out profiles/target/20-ld-12-tube.json
+```
+
+`--gate-ms` styrer hvor mye av rommet som fjernes. 5 ms gir pålitelig kurve fra ca. 200 Hz og opp;
+bassen under det bør måles nærfelt eller i et større rom. Mål gjerne 2–3 eksemplarer av samme
+modell og bruk snittet.
+
+### B. Samtidig opptak mot en ankermikrofon (`derived`)
+
+Når du ikke har målemikrofon: ta opp samme kilde **samtidig** med mikrofonen som skal profileres og
+en mikrofon med kjent kurve (anker), side om side med membranene så nær hverandre som mulig. Bruk
+gjerne flere opptak (vokal, akustisk gitar, rosa støy fra høyttaler).
+
+```bash
+python3 -m mpe_measure derive --anchor-curve tools/measure/published/neumann-u87ai-cardioid.csv \
+    --recordings ny-vokal.wav ny-gitar.wav --anchor-recordings anker-vokal.wav anker-gitar.wav \
+    --title "Mic X (derived)" --note "hvor og hvordan opptakene ble gjort" \
+    --out tools/measure/published/mic-x.csv
+python3 -m mpe_measure fit --kind target --basis derived --curve tools/measure/published/mic-x.csv \
+    --name "LD-X" --inspired-by "Mic X" --peaks 6 --f-lo 25 --f-hi 18000 \
+    --source "samtidige opptak mot U 87 Ai" --out profiles/target/90-ld-x.json
+```
+
+Kurven stoles på fra 150 Hz til 14 kHz (endres med `--f-lo/--f-hi`); utenfor det brukes ankerets
+kurve. Verktøyet skriver ut spredningen mellom opptakene, som er usikkerheten i kurven.
+
+### C. Publisert produsentkurve (`published`)
+
+Digitaliser kurven til en CSV med `freq_hz,db` og kommentarlinjer som lenker til produktsiden og
+diagrammet (se filene i `tools/measure/published/`). Deretter:
+
+```bash
+python3 -m mpe_measure fit --curve tools/measure/published/x.csv --basis published \
+    --update profiles/target/15-ld-103.json --source "https://..." --peaks 6 --f-lo 25 --f-hi 18000
+```
+
+`--update` bytter bare kurven og beholder navn, beskrivelse og rør/forvrengning.
+
+### Verifisere
+
+```bash
+# Følger profilen kurven sin? (OK under 0,5 dB RMS)
+python3 -m mpe_measure compare --profile profiles/target/15-ld-103.json \
+    --curve tools/measure/published/neumann-tlm103.csv
+
+# Låter emuleringen som originalen? Sammenlign tonal balanse i to opptak.
+python3 -m mpe_measure compare-recordings --emulated emulert.wav --real ekte.wav
+```
+
+Under 1 dB RMS er svært nært, 1–2 dB er nært, over 3 dB er tydelig forskjellig.
+
+## Oppskrift: test LD-103 med en ekte TLM 103
+
+Første test av pipelinen, med en TLM 103 og en annen mikrofon (gjerne en rimelig en, f.eks. SM58
+eller AT2020).
+
+1. Sett TLM 103 og den andre mikrofonen side om side, kapslene så tett som mulig, begge på aksen
+   mot kilden. Samme preamp-type og gain-struktur hvis mulig, ingen EQ eller kompressor.
+2. Ta opp **samtidig** 30–60 s vokal på ca. 20 cm, og gjerne 30 s akustisk gitar. Eksporter hvert
+   spor som mono WAV, 48 eller 96 kHz.
+3. Legg pluginen på sporet fra den andre mikrofonen: Source mic = den mikrofonen (f.eks. DYN-58
+   Vocal), Source distance = Target distance = 20 cm, Target mic = LD-103, Mic drive 0, Preamp
+   Off. Bounce til `emulert.wav`.
+4. Kjør `compare-recordings --emulated emulert.wav --real tlm103.wav`. Kjør også med det
+   ubehandlede sporet som `--emulated` for å se hvor mye pluginen flyttet det.
+5. Send gjerne opptakene tilbake; med samtidige opptak kan vi også lage en `derived`-profil for
+   den andre mikrofonen (vei B, med TLM 103 som anker) og verifisere SM58-/AT2020-profilen.
+
+Merk at kildeprofilene (inn) fortsatt er anslag, så et avvik kan komme fra kilden og ikke fra LD-103.
 
 ## Kjente begrensninger
 
-- Profilene er ikke målt ennå.
+- Ingen profiler er målt med sweep ennå; preampene og kildemikrofonene er anslag.
 - Polarmønster og off-axis-farge er ikke modellert ennå.
 - Bytte av mikrofon midt i avspilling kan gi et lite klikk.
 - Grensesnittet er JUCEs standard parameterpanel.
 
 ## Neste steg
 
-1. Lyttetest med egne opptak (fase 1-porten).
-2. Måle mikrofonene du har selv med `tools/measure`.
+1. Lyttetest med egne opptak (fase 1-porten), og TLM 103-oppskriften over.
+2. Samtidige opptak eller sweep-målinger av de vanligste kildemikrofonene (SM58, SM57, SM7B, AT2020).
 3. Leie studio og måle ekte mål- og kildemikrofoner (fase 2).

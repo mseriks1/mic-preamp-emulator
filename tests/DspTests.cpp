@@ -230,9 +230,9 @@ void testLatencyIsConstant()
 
 void testProfilesLoaded()
 {
-    check (mpe::sourceMics().size() == 42, "42 source profiles (None + 20 sources + 21 high-end)", (double) mpe::sourceMics().size());
+    check (mpe::sourceMics().size() == 49, "49 source profiles (None + 21 sources + 27 high-end)", (double) mpe::sourceMics().size());
     check (mpe::preamps().size() == 10, "10 preamps (incl. Off)", (double) mpe::preamps().size());
-    check (mpe::targetMics().size() == 22, "22 target profiles (incl. None)", (double) mpe::targetMics().size());
+    check (mpe::targetMics().size() == 28, "28 target profiles (incl. None)", (double) mpe::targetMics().size());
 
     bool allNamed = true, unique = true;
     for (const auto* list : { &mpe::sourceMics(), &mpe::targetMics() })

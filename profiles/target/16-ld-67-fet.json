@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "kind": "target",
+  "name": "LD-67 FET",
+  "inspiredBy": "Neumann TLM 67",
+  "description": "FET condenser voiced after the U 67: soft presence, gently rolled-off top",
+  "basis": "published",
+  "measured": false,
+  "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 30.0,
+      "gain": -7.87,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 15074.3,
+      "gain": -11.32,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 9206.8,
+      "gain": 1.81,
+      "q": 0.985
+    },
+    {
+      "type": "peak",
+      "freq": 73.2,
+      "gain": -1.12,
+      "q": 0.485
+    }
+  ],
+  "hasTube": false,
+  "ampAsymmetry": 0.05,
+  "source": {
+    "curve": "tools/measure/published/neumann-tlm67-cardioid.csv",
+    "fitRmsDb": 0.053,
+    "reference": "Neumann TLM 67 product page, cardioid chart"
+  }
+}

@@ -19,7 +19,8 @@ struct MicProfile
     std::string description;
     std::string inspiredBy;         // originalen, brukes bare beskrivende
     // Hva kurven bygger på: "estimate" (anslag), "published" (digitalisert fra
-    // produsentens kurve) eller "measured" (egne målinger).
+    // produsentens kurve), "derived" (utledet fra sammenligningsopptak mot en
+    // mikrofon med kjent kurve) eller "measured" (egne målinger).
     std::string basis = "estimate";
     // Andel trykkgradient i polarmønsteret: 0 = kule, 0.5 = nyre, 1 = åtte.
     // Styrer hvor sterk nærhetseffekten er.

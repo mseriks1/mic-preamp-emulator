@@ -3,8 +3,8 @@
   "kind": "target",
   "name": "LD-47 FET",
   "inspiredBy": "Neumann U 47 fet",
-  "description": "FET condenser: solid low end, forward presence, tight top",
-  "basis": "estimate",
+  "description": "FET condenser: flat lows, forward presence around 3-7 kHz",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": false,
@@ -12,21 +12,56 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 100,
-      "gain": 1,
+      "freq": 34.9,
+      "gain": -8.17,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 2656.8,
+      "gain": 3.07,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 4500,
-      "gain": 2,
-      "q": 0.8
+      "freq": 18000.0,
+      "gain": -8.63,
+      "q": 1.12
     },
     {
-      "type": "highshelf",
-      "freq": 13000,
-      "gain": -2,
-      "q": 0.7
+      "type": "peak",
+      "freq": 138.7,
+      "gain": -2.9,
+      "q": 1.376
+    },
+    {
+      "type": "peak",
+      "freq": 9611.1,
+      "gain": 9.25,
+      "q": 1.089
+    },
+    {
+      "type": "peak",
+      "freq": 6325.3,
+      "gain": -3.15,
+      "q": 2.665
+    },
+    {
+      "type": "peak",
+      "freq": 94.9,
+      "gain": 1.76,
+      "q": 1.366
+    },
+    {
+      "type": "peak",
+      "freq": 10896.5,
+      "gain": -7.69,
+      "q": 1.0
     }
-  ]
+  ],
+  "source": {
+    "curve": "tools/measure/published/vk-u47-fet.csv",
+    "fitRmsDb": 0.215,
+    "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  }
 }

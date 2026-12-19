@@ -3,8 +3,8 @@
   "kind": "target",
   "name": "LD-49 Tube",
   "inspiredBy": "Neumann M 49",
-  "description": "Tube condenser: full and rich with a soft, open top",
-  "basis": "estimate",
+  "description": "Tube condenser: forward upper mids, soft and dark top",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,
@@ -12,21 +12,56 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 150,
-      "gain": 1.5,
-      "q": 0.7
-    },
-    {
-      "type": "peak",
-      "freq": 5000,
-      "gain": 1.5,
+      "freq": 37.8,
+      "gain": -7.76,
       "q": 0.7
     },
     {
       "type": "highshelf",
-      "freq": 13000,
-      "gain": -1.5,
+      "freq": 2854.7,
+      "gain": -2.96,
       "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 5152.2,
+      "gain": 6.11,
+      "q": 1.574
+    },
+    {
+      "type": "peak",
+      "freq": 17677.6,
+      "gain": -4.41,
+      "q": 1.821
+    },
+    {
+      "type": "peak",
+      "freq": 111.0,
+      "gain": -3.17,
+      "q": 4.041
+    },
+    {
+      "type": "peak",
+      "freq": 238.0,
+      "gain": -15.0,
+      "q": 0.667
+    },
+    {
+      "type": "peak",
+      "freq": 218.1,
+      "gain": 14.57,
+      "q": 0.602
+    },
+    {
+      "type": "peak",
+      "freq": 2982.1,
+      "gain": 1.65,
+      "q": 4.301
     }
-  ]
+  ],
+  "source": {
+    "curve": "tools/measure/published/vk-m49-vintage.csv",
+    "fitRmsDb": 0.28,
+    "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  }
 }
