@@ -253,7 +253,25 @@ vintage, og U 87-opptaket gjennom LD-67 Vintage Tube med Character 100 %, 200 % 
     --target "LD-67 Vintage Tube" --source-distance 20 --target-distance 20 --level 110 --character 100
 ```
 
-**Neste mikrofoner**, i denne rekkefølgen: U 47 (VF 14, BV 8), M 49 (AC 701, BV 11, fjernstyrt
+**U 47 (LD-47 Tube), ferdig som nummer to:**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Kapsel M 7/K 47 | Frekvensrespons avledet fra VK-opptakene (U 47 vintage mot U 87 Ai) | VK-opptak |
+| VF 14 som triode | Svært lav anodespenning (ca. 35 V, 0,5 mA, fast forspenning -1,1 V fra glødestrømmen). Nesten bare 2. harmonisk. 0,5 % THD ved ca. 109,5 dB SPL, slik at 110 dB gir 0,7–0,8 % | [Phaedrus](https://www.phaedrus-audio.com/VF14M_story.htm) (Neumanns datablad: under 0,8 % ved 110 phon), [driftspunkt](https://medias.audiofanzine.com/files/journey-into-the-legend-of-the-u47-477708.pdf) |
+| Ingen motkobling, ingen de-emphasis | I motsetning til U 67 metter U 47 likt over hele frekvensområdet | Kretsbeskrivelsene over |
+| Gitterstrøm | Den lave anodespenningen gir gitterstrøm tidlig (fra ca. 25 % av maks-nivået): arbeidspunktet flytter seg i ca. 150 ms, og kapselen belastes slik at bassen synker opptil 1,5 dB på kraftige partier | Phaedrus beskriver at gitterstrøm «suger ladning» fra kapselen og gir bassltap; mengden er anslag |
+| Strømforsyning NG/NN 47 | Uregulert 105 V, avhenger av nettspenningen: mer sag (0,6 dB) og tregere (250 ms) enn U 67 | Audiofanzine-artikkelen; mengden er anslag |
+| Utgangstrafo BV 8 | Bassmetning ved høye nivåer | Wikipedia (GN 8/BV 8) |
+
+Tester: 2. harmonisk ligger 40 dB over 3., LD-47 Tube forvrenger 9 dB mer enn LD-67 Tube ved 112 dB
+SPL, og kraftig bass mister ca. 0,6 dB i forhold til mellomtonen.
+
+Mot de ekte opptakene (tonal balanse, U 87-opptaket gjennom LD-47 Tube): kvinnevokal 1,10 dB RMS
+fra ekte U 47 (U 87 uendret: 1,25), mannsvokal 2,89 dB (U 87 uendret: 3,70). Lytteeksempler ligger
+i `lytteeksempler-u47/`.
+
+**Neste mikrofoner**, i denne rekkefølgen: M 49 (AC 701, BV 11, fjernstyrt
 mønster), ELA M 251 (AC 701, T 14), C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
 
 ### Hva opptakene kunne vise, og ikke

@@ -115,6 +115,7 @@ public:
         preEmph.assign (static_cast<size_t> (numChannels), {});
         deEmph.assign (static_cast<size_t> (numChannels), {});
         micState.assign (static_cast<size_t> (numChannels), {});
+        gridLp.assign (static_cast<size_t> (numChannels), {});
         emphasisOwner = nullptr;
         trafoGain = (float) electronics::gainForThd ([] (float x) { return electronics::transformerShape (x); }, 0.01);
         noise.clear();
@@ -147,6 +148,7 @@ public:
         for (auto& ch : preEmph) for (auto& f : ch) f.reset();
         for (auto& ch : deEmph) for (auto& f : ch) f.reset();
         for (auto& st : micState) st = {};
+        for (auto& f : gridLp) f.reset();
         micVoicing.reset();
         preVoicing.reset();
         preFilter.reset();
@@ -194,6 +196,9 @@ public:
             }
         emphasisOwner = &target;
         biasShift = (float) target.biasShift;
+        gridThreshold = (float) target.gridThreshold;
+        gridLoadFrac = (float) (1.0 - std::pow (10.0, -target.gridLoadLfDb / 20.0));
+        for (auto& f : gridLp) f.setCoeffs (BiquadCoeffs::make ({ EqBand::Type::LowPass, 150.0, 0.0, 0.707 }, sampleRate * 2.0));
         psuSagDb = (float) target.psuSagDb;
         const double fs2 = sampleRate * 2.0;
         psuCoef = (float) (1.0 - std::exp (-1.0 / (0.001 * target.psuMs * fs2)));
@@ -343,7 +348,7 @@ private:
             const float scale = micScale, invScale = 1.0f / scale;
             const float tScale = trafoScale, invTScale = 1.0f / trafoScale;
             const float kt = trafoGain, invKt = 1.0f / trafoGain;
-            const bool dynamicModel = useAmp && (biasShift > 0.0f || psuSagDb > 0.0f);
+            const bool dynamicModel = useAmp && (biasShift > 0.0f || psuSagDb > 0.0f || gridLoadFrac > 0.0f);
 
             const auto chans = std::min (up.getNumChannels(), trafoLowpass.size());
             for (size_t c = 0; c < chans; ++c)
@@ -361,6 +366,13 @@ private:
                     for (size_t i = 0; i < numEmph; ++i)
                         x = pre[i].process (x);
 
+                    // Gitterstrøm belaster kapselen: bassen synker litt mens den varer.
+                    if (gridLoadFrac > 0.0f)
+                    {
+                        const float lf = (float) gridLp[c].process (x);
+                        x -= gridLoadFrac * std::min (st.bias, 1.0f) * lf;
+                    }
+
                     // 2. Rør/FET-trinnet, med strømforsyning og arbeidspunkt som følger signalet.
                     if (useAmp)
                     {
@@ -370,7 +382,7 @@ private:
                         {
                             const float a = std::abs (u);
                             st.psu += psuCoef * (a - st.psu);
-                            const float grid = std::max (0.0f, u - 0.5f);
+                            const float grid = std::max (0.0f, u - gridThreshold) / (1.0f - gridThreshold) * 0.5f;
                             st.bias += (grid > st.bias ? biasAttack : biasRelease) * (grid - st.bias);
                             const float sagDb = psuSagDb * std::min (st.psu, 2.0f);
                             gGain = std::exp (-0.11512925f * sagDb); // dB -> lineær
@@ -466,6 +478,8 @@ private:
     const MicProfile* emphasisOwner = nullptr;
     struct MicState { float psu = 0.0f, bias = 0.0f; };
     std::vector<MicState> micState;
+    std::vector<Biquad> gridLp;
+    float gridThreshold = 0.5f, gridLoadFrac = 0.0f;
     float biasShift = 0.0f, psuSagDb = 0.0f, psuCoef = 0.0f, biasAttack = 0.0f, biasRelease = 0.0f;
     Voicing micVoicing, preVoicing;
     std::vector<Biquad> trafoLowpass;

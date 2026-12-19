@@ -8,14 +8,26 @@
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,
-  "ampAsymmetry": 0.15,
+  "ampAsymmetry": 0.3,
   "electronics": {
     "amp": "tube",
     "transformer": true,
-    "maxSplDb": 118,
+    "maxSplDb": 109.5,
     "selfNoiseDbA": 22,
+    "basis": "published",
+    "reference": "Neumann cut-sheet: THD under 0.8 % at 110 phon; VF14 replacement measures about 0.6 % at 110 dB SPL, almost entirely 2nd harmonic (https://www.phaedrus-audio.com/VF14M_story.htm). The static curve is set to 0.5 % at 109.5 dB SPL so that, with grid-current bias shift, a 110 dB tone lands at about 0.7-0.8 %. Self-noise is an estimate."
+  },
+  "model": {
+    "preEmphasis": [],
+    "gridThreshold": 0.25,
+    "gridLoadLfDb": 1.5,
+    "biasShift": 0.2,
+    "biasShiftMs": 150,
+    "psuSagDb": 0.6,
+    "psuMs": 250,
     "basis": "estimate",
-    "reference": "Vintage tube mic with output transformer; levels estimated from period data, units vary"
+    "notes": "VF 14 pentode strapped as a triode at a very low plate voltage (about 35 V, 0.5 mA, fixed bias -1.1 V from the heater current), no global negative feedback and no de-emphasis, BV 8 output transformer, unregulated NG/NN 47 supply. Low plate voltage means early grid current, which shifts the bias and loads the capsule (less bass on loud peaks). Amounts are estimates.",
+    "reference": "Operating point and supply: https://medias.audiofanzine.com/files/journey-into-the-legend-of-the-u47-477708.pdf; tube wiring and grid current: https://www.phaedrus-audio.com/VF14M_story.htm; components: https://en.wikipedia.org/wiki/Neumann_U_47"
   },
   "voicing": {
     "harmonicsDb": -36,

@@ -323,6 +323,40 @@ void testU67CircuitModel()
     check (hi > lo + 6.0, "LD-67 Tube: s-lyder driver røret hardere enn mellomtonen (dB mer H2 ved 8 kHz)", hi - lo);
 }
 
+void testU47CircuitModel()
+{
+    auto harmonics = [] (const char* mic, double spl, double freq, int h)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        s.sourceSplDb = spl;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
+        const auto out = render (s, freq, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, h * freq) / toneAmplitude (out, freq));
+    };
+    // VF 14 som triode: nesten bare 2. harmonisk.
+    const double h2 = harmonics ("LD-47 Tube", 112.0, 1000.0, 2), h3 = harmonics ("LD-47 Tube", 112.0, 1000.0, 3);
+    check (h2 > h3 + 15.0, "LD-47 Tube: 2. harmonisk dominerer (dB over 3.)", h2 - h3);
+    // Lav anodespenning: metter tidligere enn U 67 ved samme lydtrykk.
+    const double u67 = harmonics ("LD-67 Tube", 112.0, 1000.0, 2);
+    check (h2 > u67 + 3.0, "LD-47 Tube forvrenger mer enn LD-67 Tube ved 112 dB SPL (dB)", h2 - u67);
+
+    // Gitterstrøm belaster kapselen: kraftig bass mister litt nivå i forhold til mellomtonen.
+    auto gainAt = [] (double spl, double freq)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), "LD-47 Tube");
+        s.sourceSplDb = spl;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
+        const auto out = render (s, freq, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, freq) / atAmp);
+    };
+    const double lfDrop = (gainAt (90.0, 100.0) - gainAt (114.0, 100.0)) - (gainAt (90.0, 1000.0) - gainAt (114.0, 1000.0));
+    check (lfDrop > 0.4, "LD-47 Tube: gitterstrøm tar litt bass på kraftige partier (dB)", lfDrop);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -495,6 +529,7 @@ int main()
     testSelfNoise();
     testVoicingIsAudible();
     testU67CircuitModel();
+    testU47CircuitModel();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

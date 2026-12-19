@@ -53,6 +53,11 @@ struct MicProfile
     std::vector<EqBand> preEmphasis;
     double biasShift = 0.0;
     double biasShiftMs = 60.0;
+    //  gridThreshold  andel av maks-nivået (0,5 % THD-punktet) der gitterstrøm begynner.
+    //                 Lav anodespenning (U 47: ca. 35 V) gir tidlig gitterstrøm.
+    //  gridLoadLfDb   hvor mye bassen synker mens gitterstrømmen belaster kapselen.
+    double gridThreshold = 0.5;
+    double gridLoadLfDb = 0.0;
     double psuSagDb = 0.0;
     double psuMs = 120.0;
     std::string modelBasis = "estimate";

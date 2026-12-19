@@ -141,6 +141,8 @@ namespace
             }
         p.biasShift   = std::clamp ((double) m.getProperty ("biasShift", 0.0), 0.0, 0.5);
         p.biasShiftMs = std::clamp ((double) m.getProperty ("biasShiftMs", 60.0), 1.0, 2000.0);
+        p.gridThreshold = std::clamp ((double) m.getProperty ("gridThreshold", 0.5), 0.05, 0.95);
+        p.gridLoadLfDb  = std::clamp ((double) m.getProperty ("gridLoadLfDb", 0.0), 0.0, 6.0);
         p.psuSagDb    = std::clamp ((double) m.getProperty ("psuSagDb", 0.0), 0.0, 6.0);
         p.psuMs       = std::clamp ((double) m.getProperty ("psuMs", 120.0), 1.0, 2000.0);
         p.modelBasis  = m.getProperty ("basis", "estimate").toString().toStdString();
