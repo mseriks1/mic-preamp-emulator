@@ -45,6 +45,7 @@ public:
         fastAttack = coeff (0.3);
         fastRelease = coeff (25.0);
         slowCoeff = coeff (40.0);
+        avgCoeff = coeff (300.0);
         reset();
     }
 
@@ -53,6 +54,7 @@ public:
         for (auto& f : hfSplit) f.reset();
         compEnv = 0.0f;
         hfFast = hfSlow = 0.0f;
+        hfAvg = 1.0f;
     }
 
     void setParams (const VoicingParams& p) { params = p; }
@@ -94,7 +96,11 @@ public:
             hfFast = fa * hfFast + (1.0f - fa) * hfPeak;
             hfSlow = slowCoeff * hfSlow + (1.0f - slowCoeff) * hfPeak;
             const float jumpDb = 20.0f * std::log10 ((hfFast + 1.0e-7f) / (hfSlow + 1.0e-7f));
-            const float hfGain = std::pow (10.0f, -soften * std::clamp (jumpDb, 0.0f, 12.0f) * 0.5f / 20.0f);
+            const float rawHf = std::pow (10.0f, -soften * std::clamp (jumpDb, 0.0f, 12.0f) * 0.5f / 20.0f);
+            // Normaliser mot gjennomsnittet siste ca. 300 ms, slik at bare transientene
+            // formes og den langsiktige tonebalansen (som EQ-profilen allerede beskriver) står.
+            hfAvg = avgCoeff * hfAvg + (1.0f - avgCoeff) * rawHf;
+            const float hfGain = std::min (1.0f, rawHf / std::max (hfAvg, 0.25f));
 
             for (size_t c = 0; c < chans && c < 8; ++c)
                 block.getChannelPointer (c)[s] = gain * (lows[c] + hfGain * highs[c]);
@@ -105,7 +111,8 @@ private:
     double fs = 48000.0;
     VoicingParams params;
     std::vector<Biquad> hfSplit;
-    float compAttack = 0.0f, compRelease = 0.0f, fastAttack = 0.0f, fastRelease = 0.0f, slowCoeff = 0.0f;
+    float compAttack = 0.0f, compRelease = 0.0f, fastAttack = 0.0f, fastRelease = 0.0f, slowCoeff = 0.0f, avgCoeff = 0.0f;
+    float hfAvg = 1.0f;
     float compEnv = 0.0f, hfFast = 0.0f, hfSlow = 0.0f;
 };
 

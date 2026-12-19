@@ -67,6 +67,23 @@
     "basis": "estimate",
     "reference": "Based on U 67 reissue data (https://www.neumann.com/en-gb/products/microphones/u-67-set/); vintage units are typically a little noisier"
   },
+  "model": {
+    "preEmphasis": [
+      {
+        "type": "highshelf",
+        "freq": 6000,
+        "gain": 10.0,
+        "q": 0.55
+      }
+    ],
+    "biasShift": 0.1,
+    "biasShiftMs": 80,
+    "psuSagDb": 0.4,
+    "psuMs": 150,
+    "basis": "estimate",
+    "notes": "Structure documented (capsule treble reaches the EF 86 before the feedback de-emphasis; regulated supply, so only slight sag). Amounts are estimates until measured.",
+    "reference": "Circuit: EF 86 and BV 12 output transformer, NU 67 V supply 210 V / <=1 mA plate current, fixed 30 Hz high-pass (https://www.fullcompass.com/common/files/40190-U67UserManual.pdf); negative feedback via a tertiary winding on the output transformer (https://recordinghacks.com/microphones/Neumann/U-67); amplifier de-emphasis calibrated to about -10 dB at 15 kHz re 1 kHz (https://microphonediy-build.vercel.app/d67)"
+  },
   "voicing": {
     "harmonicsDb": -35,
     "compressionDb": 3.0,

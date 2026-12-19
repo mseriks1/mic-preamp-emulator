@@ -225,6 +225,37 @@ Ikke med ennå:
   et studio måler resten.
 - **Preampene** er fortsatt anslag. De har nivåavhengig metning og trafo-bass, men er ikke målt.
 
+### Mikrofon for mikrofon: kretsmodeller
+
+Hver mikrofon modelleres etter hvert som en kjede av egne trinn (`model` i profilen), én om gangen.
+
+**U 67 (LD-67 Tube og LD-67 Vintage Tube), ferdig først:**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Kapsel K 67 | Frekvensrespons fra publisert kurve (reissue) eller avledet fra opptak (vintage), nærhetseffekt som nyre | Neumann-kurve, VK-opptak |
+| Kapselens diskant inn i røret | Kapselens diskantløft treffer EF 86-røret *før* forsterkerens de-emphasis (+10 dB høyhylle ved 6 kHz inn, like mye ut). S-lyder og diskant driver derfor røret hardere enn mellomtonen | Forsterkeren er kalibrert til ca. -10 dB ved 15 kHz mot 1 kHz ([byggeguide](https://microphonediy-build.vercel.app/d67)); mengden er anslag |
+| EF 86-trinnet | Rørkurve med 2. harmonisk, kalibrert til 0,5 % THD ved 114 dB SPL | [Neumann-manual](https://www.fullcompass.com/common/files/40190-U67UserManual.pdf): maks SPL 114 dB, maks utgang -10 dBu |
+| Arbeidspunkt | Etter kraftige topper forskyves rørets arbeidspunkt (gitterstrøm), med mer 2. harmonisk i ca. 80 ms | Anslag |
+| Strømforsyning NU 67 | 210 V, under 1 mA, zenerregulert: bare litt «sag» (0,3 dB, vintage 0,4 dB) på store utsving | Manualen; mengden er anslag |
+| Utgangstrafo BV 12 | Bassmetning ved høye nivåer; motkobling via tertiærvikling | [recordinghacks](https://recordinghacks.com/microphones/Neumann/U-67) |
+| Egenstøy | 17 dB-A (vintage anslått til 19) | Manualen |
+
+Testen `LD-67 Tube: s-lyder driver røret hardere` sjekker at 8 kHz gir minst 6 dB mer 2. harmonisk
+enn 1 kHz ved samme utgangsnivå.
+
+Lytteeksempler (i prosjektmappen `lytteeksempler-u67/`): ekte U 87 Ai (utgangspunkt), ekte U 67
+vintage, og U 87-opptaket gjennom LD-67 Vintage Tube med Character 100 %, 200 % og hardt drevet
+(Source level 124 dB). Lag dine egne med `MpeRender` (bygges sammen med testene):
+
+```bash
+./build/MpeRender_artefacts/Release/MpeRender --in u87.wav --out u67.wav --source "LD-87 FET" \
+    --target "LD-67 Vintage Tube" --source-distance 20 --target-distance 20 --level 110 --character 100
+```
+
+**Neste mikrofoner**, i denne rekkefølgen: U 47 (VF 14, BV 8), M 49 (AC 701, BV 11, fjernstyrt
+mønster), ELA M 251 (AC 701, T 14), C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
+
 ### Hva opptakene kunne vise, og ikke
 
 Jeg analyserte også opptakene for ikke-lineære forskjeller. Det de kan vise: diskanten over 14 kHz
@@ -367,11 +398,34 @@ eller AT2020).
 
 Merk at kildeprofilene (inn) fortsatt er anslag, så et avvik kan komme fra kilden og ikke fra LD-103.
 
+## Måleplan for ekte kalibrering
+
+Det som må måles for at modellene skal bli mer enn anslag, per mikrofon (helst 2–3 eksemplarer):
+
+1. **Frekvensrespons på aksen og off-axis:** sweep i dødt rom eller med gating, 1 m, hver 15° rundt
+   mikrofonen, mot kalibrert målemikrofon (`mpe_measure sweep/analyze/profile`).
+2. **Nærhetseffekt:** samme sweep på 5, 10, 20 og 50 cm fra en liten høyttaler.
+3. **Forvrengning mot nivå:** sinus ved 100 Hz, 1 kHz og 8 kHz med økende lydtrykk (90–130 dB SPL)
+   fra en høyttaler med lav forvrengning, eller elektrisk inn i forsterkeren med kapselen erstattet
+   av en kondensator (som Neumann gjør). Gir harmoniske per frekvens og nivå, og viser
+   pre-emphasis-effekten og trafoens bassmetning.
+4. **Transienter og strømforsyning:** tone-burst (f.eks. 1 kHz, 10 ms på / 200 ms av) og
+   to-tone-signaler ved høyt nivå. Måler arbeidspunktforskyvning, «sag» og hvor raskt det henter seg inn.
+5. **Egenstøy:** opptak i lydtett boks, A-veid og spektrum.
+6. **Preamper:** samme som 3 og 4 elektrisk, ved flere gain-innstillinger, pluss frekvensrespons
+   ved ulike inngangsimpedanser (mikrofonens utgang belaster preampens trafo ulikt).
+
+Utstyr: kalibrert målemikrofon, liten koaksial høyttaler med lav forvrengning, lydkort med kjent
+nivå (dBu-kalibrert), og 1–2 dager per mikrofon i et studio som har originalene.
+
 ## Kjente begrensninger
 
 - Ingen profiler er målt med sweep ennå; preampene og kildemikrofonene er anslag.
 - Polarmønster og off-axis-farge er ikke modellert ennå (se «Mer enn frekvensrespons»).
 - Bytte av mikrofon midt i avspilling kan gi et lite klikk.
+- EQ-profilene er tilpasset ved 48 kHz. Ved 88,2/96 kHz avviker diskanten over ca. 6 kHz med
+  2–3 dB fordi digitale filtre oppfører seg ulikt nær Nyquist. Rettes ved å bruke filterdesign som
+  følger den analoge kurven uavhengig av samplerate.
 - Grensesnittet er JUCEs standard parameterpanel.
 
 ## Neste steg

@@ -77,4 +77,17 @@ if(MPE_BUILD_TESTS)
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
     add_test(NAME DspTests COMMAND DspTests)
+
+    # Offline-rendering av lydfiler gjennom kjeden (lytteeksempler, sammenligning med ekte opptak).
+    juce_add_console_app(MpeRender PRODUCT_NAME "MpeRender")
+    target_sources(MpeRender PRIVATE tools/render/Render.cpp)
+    target_compile_definitions(MpeRender PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(MpeRender
+        PRIVATE
+            mpe_dsp
+            juce::juce_dsp
+            juce::juce_audio_formats
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
 endif()

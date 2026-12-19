@@ -127,6 +127,27 @@ namespace
         return true;
     }
 
+    bool parseModel (const juce::var& m, MicProfile& p, std::string& error)
+    {
+        if (m.getDynamicObject() == nullptr)
+            return true;
+        if (! parseBands (m.getProperty ("preEmphasis", juce::var()), p.preEmphasis, error))
+            return false;
+        for (const auto& b : p.preEmphasis)
+            if (! b.isInvertible())
+            {
+                error = "model.preEmphasis must use peak or shelf bands";
+                return false;
+            }
+        p.biasShift   = std::clamp ((double) m.getProperty ("biasShift", 0.0), 0.0, 0.5);
+        p.biasShiftMs = std::clamp ((double) m.getProperty ("biasShiftMs", 60.0), 1.0, 2000.0);
+        p.psuSagDb    = std::clamp ((double) m.getProperty ("psuSagDb", 0.0), 0.0, 6.0);
+        p.psuMs       = std::clamp ((double) m.getProperty ("psuMs", 120.0), 1.0, 2000.0);
+        p.modelBasis  = m.getProperty ("basis", "estimate").toString().toStdString();
+        p.modelReference = m.getProperty ("reference", "").toString().toStdString();
+        return true;
+    }
+
     void parseVoicing (const juce::var& v, VoicingParams& out, double* harmonicsDb)
     {
         if (v.getDynamicObject() == nullptr)
@@ -242,6 +263,7 @@ bool parseMicProfile (const std::string& json, MicProfile& out, std::string& kin
     return parseBasis (root, out.basis, error)
         && parseBands (root.getProperty ("bands", juce::var()), out.response, error)
         && parseElectronics (root.getProperty ("electronics", juce::var()), out, error)
+        && parseModel (root.getProperty ("model", juce::var()), out, error)
         && [&]
            {
                parseVoicing (root.getProperty ("voicing", juce::var()), out.voicing, &out.voicingHarmonicsDb);

@@ -282,6 +282,24 @@ void testVoicingIsAudible()
     check (squash > 1.5, "LD-47 Tube komprimerer toppene hørbart (dB)", squash);
 }
 
+void testU67CircuitModel()
+{
+    // Kapselens diskant treffer røret før de-emphasis: ved samme utgangsnivå
+    // forvrenger LD-67 Tube mer ved 8 kHz enn ved 1 kHz (2. harmonisk).
+    auto h2 = [] (double freq)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), "LD-67 Tube");
+        s.sourceSplDb = 118.0;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0) * 0.7;
+        const auto out = render (s, freq, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 2.0 * freq) / toneAmplitude (out, freq));
+    };
+    const double hi = h2 (8000.0), lo = h2 (1000.0);
+    check (hi > lo + 6.0, "LD-67 Tube: s-lyder driver røret hardere enn mellomtonen (dB mer H2 ved 8 kHz)", hi - lo);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -452,6 +470,7 @@ int main()
     testTransformerSaturatesBass();
     testSelfNoise();
     testVoicingIsAudible();
+    testU67CircuitModel();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

@@ -112,6 +112,10 @@ public:
         micVoicing.prepare (sampleRate, numChannels);
         preVoicing.prepare (sampleRate, numChannels);
         trafoLowpass.assign (static_cast<size_t> (numChannels), {});
+        preEmph.assign (static_cast<size_t> (numChannels), {});
+        deEmph.assign (static_cast<size_t> (numChannels), {});
+        micState.assign (static_cast<size_t> (numChannels), {});
+        emphasisOwner = nullptr;
         trafoGain = (float) electronics::gainForThd ([] (float x) { return electronics::transformerShape (x); }, 0.01);
         noise.clear();
         for (int c = 0; c < numChannels; ++c)
@@ -140,6 +144,9 @@ public:
         linear.reset();
         micDcBlock.reset();
         for (auto& f : trafoLowpass) f.reset();
+        for (auto& ch : preEmph) for (auto& f : ch) f.reset();
+        for (auto& ch : deEmph) for (auto& f : ch) f.reset();
+        for (auto& st : micState) st = {};
         micVoicing.reset();
         preVoicing.reset();
         preFilter.reset();
@@ -172,6 +179,27 @@ public:
         // ca. 120 Hz går gjennom kurven (regnet på 2x samplerate).
         const auto lp = BiquadCoeffs::make ({ EqBand::Type::LowPass, 120.0, 0.0, 0.707 }, sampleRate * 2.0);
         for (auto& f : trafoLowpass) f.setCoeffs (lp);
+
+        numEmph = std::min<size_t> (target.preEmphasis.size(), maxEmph);
+        for (size_t c = 0; c < preEmph.size(); ++c)
+            for (size_t i = 0; i < numEmph; ++i)
+            {
+                if (! hadSameEmphasis (target))
+                {
+                    preEmph[c][i].reset();
+                    deEmph[c][i].reset();
+                }
+                preEmph[c][i].setCoeffs (BiquadCoeffs::make (target.preEmphasis[i], sampleRate * 2.0));
+                deEmph[c][i].setCoeffs (BiquadCoeffs::make (target.preEmphasis[i].inverted (48.0), sampleRate * 2.0));
+            }
+        emphasisOwner = &target;
+        biasShift = (float) target.biasShift;
+        psuSagDb = (float) target.psuSagDb;
+        const double fs2 = sampleRate * 2.0;
+        psuCoef = (float) (1.0 - std::exp (-1.0 / (0.001 * target.psuMs * fs2)));
+        biasAttack = (float) (1.0 - std::exp (-1.0 / (0.001 * 1.0 * fs2)));
+        biasRelease = (float) (1.0 - std::exp (-1.0 / (0.001 * target.biasShiftMs * fs2)));
+
         const double ch = std::clamp (s.character, 0.0, 2.0);
         {
             auto v = target.voicing;
@@ -192,7 +220,6 @@ public:
         preHeadroomDb = (float) pre.headroomDb;
         {
             auto v = pre.voicing;
-            const double ch = std::clamp (s.character, 0.0, 2.0);
             v.compressionDb *= ch;
             v.soften = std::min (1.0, v.soften * ch);
             preVoicing.setParams (pre.shape == PreampProfile::Shape::Off ? VoicingParams {} : v);
@@ -282,6 +309,8 @@ private:
         return static_cast<size_t> (juce::jlimit (0, (int) size - 1, i));
     }
 
+    bool hadSameEmphasis (const MicProfile& target) const { return emphasisOwner == &target; }
+
     static bool targetIndexValid (const Settings& s)
     {
         return s.targetMic > 0 && s.targetMic < (int) targetMics().size();
@@ -310,27 +339,58 @@ private:
         {
             // Signalet skaleres slik at 1.0 tilsvarer mikrofonens maxSplDb. Der gir
             // forsterkeren 0,5 % THD, som i produsentens data.
-            const float k = micAmpGain, invK = 1.0f / k;
+            const float k = micAmpGain;
             const float scale = micScale, invScale = 1.0f / scale;
             const float tScale = trafoScale, invTScale = 1.0f / trafoScale;
             const float kt = trafoGain, invKt = 1.0f / trafoGain;
+            const bool dynamicModel = useAmp && (biasShift > 0.0f || psuSagDb > 0.0f);
 
             const auto chans = std::min (up.getNumChannels(), trafoLowpass.size());
             for (size_t c = 0; c < chans; ++c)
             {
                 auto* d = up.getChannelPointer (c);
                 auto& lp = trafoLowpass[c];
+                auto& pre = preEmph[c];
+                auto& de = deEmph[c];
+                auto& st = micState[c];
                 for (size_t s = 0; s < up.getNumSamples(); ++s)
                 {
                     float x = d[s];
+
+                    // 1. Kapselens diskant treffer røret før forsterkerens de-emphasis.
+                    for (size_t i = 0; i < numEmph; ++i)
+                        x = pre[i].process (x);
+
+                    // 2. Rør/FET-trinnet, med strømforsyning og arbeidspunkt som følger signalet.
                     if (useAmp)
-                        x = electronics::ampShape (micAmp, k * x * scale, micAsym) * invK * invScale;
+                    {
+                        const float u = x * scale;
+                        float kEff = k, gGain = 1.0f, asym = micAsym;
+                        if (dynamicModel)
+                        {
+                            const float a = std::abs (u);
+                            st.psu += psuCoef * (a - st.psu);
+                            const float grid = std::max (0.0f, u - 0.5f);
+                            st.bias += (grid > st.bias ? biasAttack : biasRelease) * (grid - st.bias);
+                            const float sagDb = psuSagDb * std::min (st.psu, 2.0f);
+                            gGain = std::exp (-0.11512925f * sagDb); // dB -> lineær
+                            kEff = k / gGain;
+                            asym = micAsym + biasShift * std::min (st.bias, 1.0f);
+                        }
+                        x = electronics::ampShape (micAmp, kEff * u, asym) / kEff * gGain * invScale;
+                    }
                     if (useVoicing)
                     {
                         // Harmoniske ved normalt nivå: -18 dBFS gir profilens harmonicsDb.
                         constexpr float nominal = 0.125f;
                         x = electronics::voicingShape (micAmp, voicingK * x / nominal, micAsym) / voicingK * nominal;
                     }
+
+                    // 3. De-emphasis (motkoblingen) tar diskanten ned igjen.
+                    for (size_t i = 0; i < numEmph; ++i)
+                        x = de[i].process (x);
+
+                    // 4. Utgangstrafoen.
                     if (micTransformer)
                     {
                         // Bassen deles ut, går gjennom kjernekurven og legges tilbake.
@@ -400,6 +460,13 @@ private:
     float micAsym = 0.0f, micAmpGain = 1.0f, micScale = 1.0f, trafoScale = 1.0f, noiseRms = 0.0f;
     bool micTransformer = false;
     float trafoGain = 1.0f, voicingK = 0.0f;
+    static constexpr size_t maxEmph = 4;
+    std::vector<std::array<Biquad, maxEmph>> preEmph, deEmph;
+    size_t numEmph = 0;
+    const MicProfile* emphasisOwner = nullptr;
+    struct MicState { float psu = 0.0f, bias = 0.0f; };
+    std::vector<MicState> micState;
+    float biasShift = 0.0f, psuSagDb = 0.0f, psuCoef = 0.0f, biasAttack = 0.0f, biasRelease = 0.0f;
     Voicing micVoicing, preVoicing;
     std::vector<Biquad> trafoLowpass;
     std::vector<electronics::Noise> noise;

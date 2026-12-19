@@ -42,6 +42,22 @@ struct MicProfile
     std::string electronicsReference;
     double ampGain = 1.0;           // beregnet: gir 0,5 % THD ved maxSplDb
 
+    // Kretsmodell ("model" i JSON): hvordan kapsel, rør, strømforsyning og trafo henger sammen.
+    //  preEmphasis  kapselens diskantløft som treffer røret FØR forsterkerens de-emphasis
+    //               (motkobling). Røret metter derfor tidligere på s-lyder og diskant.
+    //               Lineært oppheves den av en like stor de-emphasis etter røret.
+    //  biasShift    rørets arbeidspunkt forskyves etter kraftige topper (gitterstrøm som lader
+    //               koblingen), som gir mer 2. harmonisk og litt «pust» etter transienter.
+    //  psuSagDb     strømforsyningen synker ved store utsving: litt mindre gain og headroom,
+    //               med tidskonstant psuMs.
+    std::vector<EqBand> preEmphasis;
+    double biasShift = 0.0;
+    double biasShiftMs = 60.0;
+    double psuSagDb = 0.0;
+    double psuMs = 120.0;
+    std::string modelBasis = "estimate";
+    std::string modelReference;
+
     // Karakter ved normalt nivå ("voicing" i JSON, anslag): harmoniske ved -18 dBFS,
     // kompresjon og transientmykning. Skaleres av «Character» i pluginen.
     double voicingHarmonicsDb = -120.0;
