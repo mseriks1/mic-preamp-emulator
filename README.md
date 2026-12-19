@@ -302,7 +302,19 @@ med, så profilen bygger på dokumentasjon alene og er merket som anslag.
 Test: kurven har topp rundt 5 kHz og en større rundt 12 kHz. Lytteeksempler ligger i
 `lytteeksempler-ela251/`, med emulert U 47 til sammenligning.
 
-**Neste mikrofoner**, i denne rekkefølgen: C12 (6072, T 14/1), deretter FET- og båndmikrofonene.
+**C12 (LD-12 Tube), ferdig som nummer fem.** Ingen ekte opptak å sammenligne med; alt er merket som anslag.
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Kapsel CK12 | Samme kapsel som ELA M 251, men mindre hode og annen grill: luftig topp rundt 11–12 kHz, slankere mellomtone enn 251, og avrulling over 15 kHz (katalogen oppgir 30 Hz–15 kHz) | [recordinghacks](https://recordinghacks.com/microphones/akg-acoustics/c-12) |
+| 6072 med fast forspenning | Originalen har fast forspenning (251 og nyutgaven har katodeforspenning), så arbeidspunktet flytter seg mer etter topper: mer 2. harmonisk over maks-nivået | [Telefunken Elektroakustik](https://www.telefunken-elektroakustik.com/products/c12) |
+| Strømforsyning N12 med S12-boks | Ni mønstre stilles med polarisasjonsspenningene fra forsyningen, så polarisasjonen synker litt på kraftige partier (0,7 dB) | recordinghacks; mengden er anslag |
+| Utgangstrafo V2148, senere T 14 | Bassmetning ved høye nivåer | recordinghacks |
+
+Test: like over hvert sitt maks-nivå gir LD-12 Tube ca. 3 dB mer 2. harmonisk enn LD-251 Tube.
+Lytteeksempler ligger i `lytteeksempler-c12/`, med emulert ELA M 251 til sammenligning.
+
+**Neste mikrofoner**: Sony C-800G og Manley Reference Cardioid, deretter FET- og båndmikrofonene.
 
 ### Hva opptakene kunne vise, og ikke
 

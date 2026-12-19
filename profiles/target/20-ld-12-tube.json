@@ -3,49 +3,74 @@
   "kind": "target",
   "name": "LD-12 Tube",
   "inspiredBy": "AKG C12",
-  "description": "Tube condenser: airy top, lean midrange",
+  "description": "Tube condenser: airy, open top with a peak near 12 kHz, leaner mids than the 251, gentle roll-off above 15 kHz",
   "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
+  "bands": [
+    {
+      "type": "lowshelf",
+      "freq": 120,
+      "gain": -0.5,
+      "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 700,
+      "gain": -1.0,
+      "q": 0.8
+    },
+    {
+      "type": "highshelf",
+      "freq": 3500,
+      "gain": 1.5,
+      "q": 0.6
+    },
+    {
+      "type": "peak",
+      "freq": 5500,
+      "gain": 1.5,
+      "q": 1.4
+    },
+    {
+      "type": "peak",
+      "freq": 11500,
+      "gain": 4.0,
+      "q": 1.8
+    },
+    {
+      "type": "highshelf",
+      "freq": 16000,
+      "gain": -3.0,
+      "q": 0.7
+    }
+  ],
   "hasTube": true,
-  "ampAsymmetry": 0.12,
+  "ampAsymmetry": 0.15,
   "electronics": {
     "amp": "tube",
     "transformer": true,
-    "maxSplDb": 125,
+    "maxSplDb": 122,
     "selfNoiseDbA": 20,
-    "basis": "estimate"
+    "basis": "estimate",
+    "reference": "Original data not found. The modern recreation with cathode bias is rated 130 dB for 1 % THD (https://www.telefunken-elektroakustik.com/products/c12); the original fixed-bias circuit is set a little lower."
+  },
+  "model": {
+    "preEmphasis": [],
+    "gridThreshold": 0.4,
+    "gridLoadLfDb": 0.6,
+    "biasShift": 0.15,
+    "biasShiftMs": 120,
+    "psuSagDb": 0.7,
+    "psuMs": 200,
+    "basis": "estimate",
+    "notes": "CK12 dual-backplate edge-terminated capsule (early 10 micron Styroflex, later 6 micron Mylar), 6072 dual triode with FIXED bias (unlike the cathode-biased ELA M 251 and modern recreations), so loud peaks shift the operating point more; V2148, later T 14 output transformer; N12 supply with the S12 remote box setting nine patterns through the capsule polarisation voltages, so the polarisation comes from the supply and sags on loud passages. Catalogue range 30 Hz-15 kHz. Amounts are estimates.",
+    "reference": "Capsule, transformer, N12/S12 pattern control, 30-15 000 Hz: https://recordinghacks.com/microphones/akg-acoustics/c-12 ; fixed bias in the original: https://www.telefunken-elektroakustik.com/products/c12"
   },
   "voicing": {
     "harmonicsDb": -42,
     "compressionDb": 2.0,
     "soften": 0.4,
     "basis": "estimate"
-  },
-  "bands": [
-    {
-      "type": "lowshelf",
-      "freq": 180,
-      "gain": 1,
-      "q": 0.7
-    },
-    {
-      "type": "peak",
-      "freq": 2800,
-      "gain": -1.5,
-      "q": 1.0
-    },
-    {
-      "type": "peak",
-      "freq": 9500,
-      "gain": 4,
-      "q": 0.9
-    },
-    {
-      "type": "highshelf",
-      "freq": 15000,
-      "gain": 1.5,
-      "q": 0.7
-    }
-  ]
+  }
 }

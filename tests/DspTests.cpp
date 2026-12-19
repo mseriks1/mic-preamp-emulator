@@ -394,6 +394,25 @@ void testEla251Shape()
     check (at (12000.0) > at (8000.0) + 1.5 && at (12000.0) > at (1000.0) + 4.0, "LD-251 Tube: topp rundt 12 kHz", at (12000.0) - at (1000.0));
 }
 
+void testC12FixedBias()
+{
+    // Fast forspenning i C12 mot katodeforspenning i ELA M 251: like over hvert sitt
+    // maks-nivå gir C12 mer 2. harmonisk fordi arbeidspunktet flytter seg mer.
+    auto h2 = [] (const char* mic)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        const auto& m = mpe::targetMics()[(size_t) s.targetMic];
+        s.sourceSplDb = m.maxSplDb + 4.0;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, 1000.0, fs) / 20.0);
+        const auto out = render (s, 1000.0, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 2000.0) / toneAmplitude (out, 1000.0));
+    };
+    const double c12 = h2 ("LD-12 Tube"), e251 = h2 ("LD-251 Tube");
+    check (c12 > e251 + 1.0, "LD-12 Tube (fast forspenning) gir mer 2. harmonisk enn LD-251 Tube over maks-nivå (dB)", c12 - e251);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -569,6 +588,7 @@ int main()
     testU47CircuitModel();
     testM49CircuitModel();
     testEla251Shape();
+    testC12FixedBias();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();
