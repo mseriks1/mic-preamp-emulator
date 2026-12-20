@@ -32,6 +32,7 @@
     "outputTransformerSatDbu": 0,
     "basis": "published",
     "notes": "ISA 110 design (Rupert Neve heritage): Lundahl LL1538 input transformer with a Zobel network, low-distortion transistor amplifier, electronic output (no output transformer documented). Input impedance switch: 600 ohm, 1.4 kOhm (ISA, used here), 2.4 kOhm and 6.8 kOhm. THD better than 0.001 % at 1 kHz with 30 dB gain; -3 dB at 16 Hz and 118 kHz at maximum gain. Max output level is not published (+26 dBu is an estimate) and the knee is set sharp (estimate) because it is a feedback design.",
-    "reference": "https://www.soundonsound.com/reviews/focusrite-isa-one ; https://us.focusrite.com/mic-pres/isa-one/specifications"
+    "reference": "https://www.soundonsound.com/reviews/focusrite-isa-one ; https://us.focusrite.com/mic-pres/isa-one/specifications",
+    "h2Share": 0.5
   }
 }

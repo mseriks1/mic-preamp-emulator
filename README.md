@@ -494,7 +494,31 @@ Tester: ISA ca. 0,001 % ved +4 dBu; Grace 0,001 % ved +20 dBu og 0,1 % ved +25 d
 `lytteeksempler-isa-grace/`: U 67 Vintage gjennom ISA, Grace og 1073 ved samme gain, og R-121 gjennom
 Grace (8,1 kΩ) og TG2 (2,2 kΩ).
 
-**Neste**: Avalon VT-737sp, deretter SSL 4000, UA 610 og Telefunken V76.
+**Avalon VT-737sp (PRE-737 Tube), nummer seks.** Trafobalansert inngang (850 Ω), to kaskadekoblede
+dobbeltrioder med lite tilbakekobling, så en diskret klasse A-utgang, DC-koblet uten utgangstrafo.
+Maks +30 dBu, THD 0,5 % (uten oppgitte betingelser; lagt 2 dB under maks, anslag), ±0,5 dB 10 Hz–120 kHz.
+Den gamle profilens diskantløft hører til EQ-delen, ikke preampen, og er fjernet. Test: 2. harmonisk
+stiger ca. 1 dB per dB nivå, som i et rør. [Manual](https://www.barryrudolph.com/recall/manuals/avalonvt737.pdf)
+
+**SSL 4000 E/G (PRE-4K Console), nummer sju.** Jensen JT-115K-E-inngangstrafo (samme del i Revival
+4000) inn i op-amp-trinn, elektronisk balansert utgang. Trafoen er dokumentert; inngangsimpedans
+(1,5 kΩ), maks nivå (+26 dBu), THD og det skarpe kneet er anslag. [Sound On Sound](https://www.soundonsound.com/reviews/ssl-revival-4000)
+
+**UA 610 (PRE-610 Tube), nummer åtte.** Etter Bill Putnams 610-konsoll (1960): trafokoblet inn og ut,
+to enkeltendede klasse A-trioder (12AX7, 12AT7) med variabel tilbakekobling. Inngang 1,6 kΩ (Hi) eller
+450 Ω; maks mic-inngang -12 dBu ved 1 % THD+N. Maks utgang er ikke publisert: tak +22 dBu og 1 % ved
++16 dBu er anslag. Test: tydelig, mest 2. harmonisk ved +16 dBu. [Manual](https://www.mcgill.ca/library/files/library/solo-610-manual.pdf)
+
+**Telefunken V76 (PRE-V76 Tube), nummer ni.** To V72 i serie: én E83F-pentode og tre EF804, 76 dB gain,
+trafo inn og ut, innebygde 40 Hz- og 15 kHz-filtre (brukt som standard). V72 er oppgitt til +16 dBu og
+V72A +22 dBu; +20 dBu brukes for V76. 200 Ω inngang følger tysk kringkastingsstandard og er anslag.
+Test: en R-121 taper ca. 9 dB ved resonansen mot 200 Ω. [Vintage King](https://vintageking.com/pages/tab-telefunken-v72-v76-mic-pre)
+
+Lytteeksempler i `lytteeksempler-737-ssl-610-v76/`: U 67 Vintage gjennom alle fire ved samme gain, og
+R-121 gjennom V76.
+
+Alle ni preampene har nå kretsmodell. Der produsenten ikke oppgir tallene, står det i profilen og her
+at verdiene er anslag.
 
 ### Hva opptakene kunne vise, og ikke
 

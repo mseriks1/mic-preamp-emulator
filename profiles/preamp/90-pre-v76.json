@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-V76 Tube",
   "inspiredBy": "Telefunken V76",
-  "description": "Vintage broadcast tube amp: big low end, dark top, heavy saturation",
+  "description": "Broadcast tube amp (pentodes, input and output transformers): rich and dense, built-in 40 Hz and 15 kHz cutoffs, low input impedance that thins out passive mics",
   "basis": "estimate",
   "shape": "tube",
   "asymmetry": 0.28,
@@ -11,23 +11,34 @@
   "headroomDb": 15,
   "preFilter": [
     {
-      "type": "lowshelf",
-      "freq": 120,
-      "gain": 1.5,
-      "q": 0.7
+      "type": "highpass",
+      "freq": 40,
+      "gain": 0,
+      "q": 0.707
     }
   ],
   "postFilter": [
     {
-      "type": "highshelf",
-      "freq": 9000,
-      "gain": -3,
-      "q": 0.7
+      "type": "lowpass",
+      "freq": 15000,
+      "gain": 0,
+      "q": 0.707
     }
   ],
   "voicing": {
     "compressionDb": 2.5,
     "soften": 0.5,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 200,
+    "maxOutputDbu": 20,
+    "thdRefDbu": 16,
+    "thdRefPct": 1.0,
+    "h2Share": 0.6,
+    "outputTransformerSatDbu": 22,
+    "basis": "estimate",
+    "notes": "Essentially two V72s in series: an E83F pentode and three EF804 tubes, 76 dB gain in 6 dB steps set by feedback and input attenuation, transformer input and output. Built-in 40 Hz and 15 kHz cutoffs (bypassable for about 10 Hz-35 kHz), used here as the default. The V72 is rated +16 dBu and the V72A +22 dBu max; +20 dBu is used for the V76. The 200 ohm input impedance follows the German broadcast standard of the period and is an estimate, as are the THD point and the pentode harmonic mix.",
+    "reference": "https://vintageking.com/pages/tab-telefunken-v72-v76-mic-pre"
   }
 }

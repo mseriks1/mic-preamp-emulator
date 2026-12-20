@@ -704,6 +704,49 @@ void testPreampCircuitGrace()
     check (w > -1.0, "PRE-GR: R-121 taper under 1 dB mot 8,1 kOhm (dB)", w);
 }
 
+void testPreampCircuit737()
+{
+    // VT-737sp: trioder med lite tilbakekobling, 850 ohm inn, maks +30 dBu.
+    auto harm = [] (double ampDbfs, int h)
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp ("PRE-737 Tube");
+        s.preampGainDb = 30.0;
+        s.character = 0.0;
+        const auto out = render (s, 1000.0, std::pow (10.0, ampDbfs / 20.0));
+        return toneAmplitude (out, 1000.0 * h) / toneAmplitude (out, 1000.0);
+    };
+    // 2. harmonisk vokser omtrent 1:1 med nivået (rør), ikke brått som i en tilbakekoblet op-amp.
+    const double h2lo = harm (-28.0, 2), h2hi = harm (-18.0, 2);
+    const double slope = 20.0 * std::log10 (h2hi / h2lo) / 10.0;
+    check (slope > 0.7 && slope < 1.4, "PRE-737: H2 stiger ca. 1 dB per dB (dB/dB)", slope);
+    check (harm (-18.0, 2) > 3.0 * harm (-18.0, 3), "PRE-737: mest 2. harmonisk ved +20 dBu (H2/H3)", harm (-18.0, 2) / harm (-18.0, 3));
+}
+
+void testPreampCircuitVintageTubes()
+{
+    // V76 med 200 ohm inngang belaster bånd hardt; Grace med 8,1 kOhm nesten ikke.
+    const auto& m = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), "RB-121 Ribbon")];
+    auto worst = [&m] (const char* pre)
+    {
+        double w = 0.0;
+        for (const auto& b : mpe::Engine::loadingBands (m, mpe::preamps()[(size_t) mpe::findPreamp (pre)]))
+            w = std::min (w, b.gainDb);
+        return w;
+    };
+    check (worst ("PRE-V76 Tube") < worst ("PRE-GR Clean") - 4.0, "PRE-V76: R-121 taper mye mer mot 200 ohm enn mot Grace (dB)", worst ("PRE-V76 Tube"));
+
+    // 610: mest 2. harmonisk og tydelig forvrengning ved +16 dBu (referansenivået); nær taket
+    // på +22 dBu tar odde harmoniske over.
+    auto s = neutral();
+    s.preamp = mpe::findPreamp ("PRE-610 Tube");
+    s.preampGainDb = 30.0;
+    s.character = 0.0;
+    const auto out = render (s, 1000.0, std::pow (10.0, -22.0 / 20.0));
+    const double h2 = toneAmplitude (out, 2000.0), h3 = toneAmplitude (out, 3000.0), h1 = toneAmplitude (out, 1000.0);
+    check (h2 > h3 && 100.0 * h2 / h1 > 0.5, "PRE-610: tydelig 2. harmonisk ved +16 dBu (over 0,5 %), mest H2 (%)", 100.0 * h2 / h1);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -891,6 +934,8 @@ int main()
     testPreampCircuitTg();
     testPreampCircuitIsa();
     testPreampCircuitGrace();
+    testPreampCircuit737();
+    testPreampCircuitVintageTubes();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

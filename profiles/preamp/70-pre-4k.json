@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-4K Console",
   "inspiredBy": "SSL 4000 E/G channel",
-  "description": "Console op-amp channel: tight, slightly bright, gritty when pushed",
+  "description": "Console mic amp: Jensen input transformer into op-amp gain stages, clean and fast, hard clip when pushed",
   "basis": "estimate",
   "shape": "opAmp",
   "asymmetry": 0.02,
@@ -35,5 +35,17 @@
     "compressionDb": 0.5,
     "soften": 0.0,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 1500,
+    "maxOutputDbu": 26,
+    "thdRefDbu": 4,
+    "thdRefPct": 0.003,
+    "knee": 10,
+    "outputTransformerSatDbu": 0,
+    "basis": "estimate",
+    "notes": "E-series channel mic amp: Jensen JT-115K-E input transformer (the Revival 4000 reissue uses the same part) into IC op-amp gain stages, electronically balanced output. The transformer is documented; input impedance (about 1.5 kOhm into the transformer), max output, THD and the sharp knee are estimates typical of an op-amp console channel. Driven hard it gives 'a bit of warmth' before clipping.",
+    "reference": "https://www.soundonsound.com/reviews/ssl-revival-4000",
+    "h2Share": 0.2
   }
 }

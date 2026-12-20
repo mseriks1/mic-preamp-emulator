@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-737 Tube",
   "inspiredBy": "Avalon VT-737sp",
-  "description": "Tube and class A discrete: hi-fi, airy top, smooth even harmonics",
+  "description": "Twin-triode tube preamp with transformer input and discrete class A output: wide-band and smooth, mostly 2nd harmonic that grows steadily with level",
   "basis": "estimate",
   "shape": "tube",
   "asymmetry": 0.15,
@@ -12,28 +12,26 @@
   "preFilter": [
     {
       "type": "highpass",
-      "freq": 16,
+      "freq": 10,
       "gain": 0,
-      "q": 0.707
+      "q": 0.5
     }
   ],
-  "postFilter": [
-    {
-      "type": "peak",
-      "freq": 60,
-      "gain": 0.5,
-      "q": 0.8
-    },
-    {
-      "type": "highshelf",
-      "freq": 12000,
-      "gain": 1.5,
-      "q": 0.6
-    }
-  ],
+  "postFilter": [],
   "voicing": {
     "compressionDb": 1.5,
     "soften": 0.3,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 850,
+    "maxOutputDbu": 30,
+    "thdRefDbu": 28,
+    "thdRefPct": 0.5,
+    "h2Share": 0.85,
+    "outputTransformerSatDbu": 0,
+    "basis": "published",
+    "notes": "Transformer-balanced mic input (850 ohm), two cascaded dual-triode stages with minimal negative feedback (single-ended, anode-coupled followers), then a high-current discrete class A output amplifier, DC-coupled with no output transformer. Max output +30 dBu into 600 ohm; THD is given as 0.5 % without conditions, placed here 2 dB below max (estimate). Triodes with little feedback give mostly 2nd harmonic that grows with level (85 % share, estimate). +-0.5 dB 10 Hz-120 kHz; the old profile's top lift belongs to the EQ section, not the preamp, and is removed.",
+    "reference": "Avalon VT-737sp manual: https://www.barryrudolph.com/recall/manuals/avalonvt737.pdf"
   }
 }

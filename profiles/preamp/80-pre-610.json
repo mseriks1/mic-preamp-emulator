@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-610 Tube",
   "inspiredBy": "Universal Audio 610",
-  "description": "Vintage tube console channel: warm low mids, soft top, rich 2nd harmonic",
+  "description": "Two single-ended triode stages with transformer input and output: thick and round, distortion grows quickly when pushed, mostly 2nd harmonic",
   "basis": "estimate",
   "shape": "tube",
   "asymmetry": 0.3,
@@ -11,29 +11,27 @@
   "headroomDb": 16,
   "preFilter": [
     {
-      "type": "lowshelf",
-      "freq": 100,
-      "gain": 1.0,
-      "q": 0.7
+      "type": "highpass",
+      "freq": 12,
+      "gain": 0,
+      "q": 0.707
     }
   ],
-  "postFilter": [
-    {
-      "type": "peak",
-      "freq": 200,
-      "gain": 0.8,
-      "q": 0.8
-    },
-    {
-      "type": "highshelf",
-      "freq": 10000,
-      "gain": -2,
-      "q": 0.7
-    }
-  ],
+  "postFilter": [],
   "voicing": {
     "compressionDb": 2.0,
     "soften": 0.5,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 1600,
+    "maxOutputDbu": 22,
+    "thdRefDbu": 16,
+    "thdRefPct": 1.0,
+    "h2Share": 0.85,
+    "outputTransformerSatDbu": 24,
+    "basis": "estimate",
+    "notes": "After the mic preamp section of Bill Putnam's 1960 610 console (SOLO/610 reissue): transformer-coupled input, two class A single-ended dual-triode stages (12AX7, 12AT7) with variable negative feedback, transformer-coupled output on large alloy cores. Mic input 1.6 kOhm (Hi-Z, used here) or 450 ohm; max mic input -12 dBu at 1 % THD+N; +-0.1 dB 20 Hz-20 kHz at the input. More gain means less feedback and more 2nd harmonic from the input tube. Max output level is not published; +22 dBu ceiling and 1 % at +16 dBu out are estimates consistent with the -12 dBu input limit at moderate gain. Transformer saturation is an estimate.",
+    "reference": "UA SOLO/610 manual: https://www.mcgill.ca/library/files/library/solo-610-manual.pdf"
   }
 }

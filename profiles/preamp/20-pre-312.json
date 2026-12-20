@@ -51,6 +51,7 @@
     "basis": "published",
     "notes": "Input transformer of about 1:7 (newer units: API 2516) that supplies much of the gain, a single 2520 discrete op-amp as the gain stage, and the quad-filar API 2503 output transformer (1:3; 1:1 is 9.5 dB lower). Max output +31 dBu. 0.03 % THD+N at 60 dB gain and +4 dBu is published; at that gain noise is a large part of it, so distortion alone is set to 0.02 % (estimate). The reference point is 27 dB below clipping, so the knee of the op-amp stage is set directly (sharp, 8; estimate) and the low-level THD is 2nd harmonic. Low-level distortion is mostly 2nd harmonic and shifts towards 3rd as level rises, as the reviewer measured. Input impedance (1500 ohm) and transformer saturation level are estimates.",
     "reference": "https://www.soundonsound.com/reviews/api-312",
-    "knee": 8
+    "knee": 8,
+    "h2Share": 0.95
   }
 }

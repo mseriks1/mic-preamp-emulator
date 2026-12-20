@@ -344,12 +344,12 @@ bool parsePreampProfile (const std::string& json, PreampProfile& out, std::strin
         out.circuitH2 = 2.0 * thdRef * out.h2Share / aRef;
         const double oddTarget = thdRef * std::sqrt (1.0 - out.h2Share * out.h2Share);
         // Når referansenivået ligger langt under taket (f.eks. 27 dB), sier THD der lite om
-        // kneet; da kan profilen oppgi kneet direkte ("knee"), og THD-en blir 2. harmonisk.
+        // kneet; da kan profilen oppgi kneet direkte ("knee"), og h2Share av THD-en blir 2. harmonisk.
         const double fixedKnee = (double) circuit.getProperty ("knee", 0.0);
         if (fixedKnee > 0.0)
         {
             out.circuitKnee = std::clamp (fixedKnee, 1.2, 60.0);
-            out.circuitH2 = 2.0 * thdRef / aRef;
+            out.circuitH2 = 2.0 * thdRef * out.h2Share / aRef;
         }
         double lo = 1.2, hi = 60.0;
         for (int i = 0; i < 50; ++i)
