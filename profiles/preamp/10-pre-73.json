@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-73 Class A",
   "inspiredBy": "Neve 1073",
-  "description": "Discrete class A with input and output transformers: thick low end, rich 2nd harmonic",
+  "description": "Discrete class A with input and output transformers: thick low end, rich 2nd harmonic, clean until it is pushed, then thickens quickly",
   "basis": "estimate",
   "shape": "classA",
   "asymmetry": 0.2,
@@ -12,28 +12,16 @@
   "preFilter": [
     {
       "type": "highpass",
-      "freq": 18,
+      "freq": 10,
       "gain": 0,
       "q": 0.707
-    },
-    {
-      "type": "lowshelf",
-      "freq": 70,
-      "gain": 1.2,
-      "q": 0.8
     }
   ],
   "postFilter": [
     {
-      "type": "peak",
-      "freq": 1600,
-      "gain": 0.4,
-      "q": 0.6
-    },
-    {
       "type": "highshelf",
-      "freq": 15000,
-      "gain": -1.5,
+      "freq": 16000,
+      "gain": -0.5,
       "q": 0.7
     }
   ],
@@ -41,5 +29,16 @@
     "compressionDb": 1.5,
     "soften": 0.4,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 1200,
+    "maxOutputDbu": 26,
+    "thdRefDbu": 20,
+    "thdRefPct": 0.07,
+    "outputTransformerSatDbu": 33,
+    "basis": "published",
+    "notes": "Mic input through an input transformer, discrete class A transistor amplifier, transformer-balanced output. Manual: mic input impedance 300 or 1200 ohm (Hi, 1200, used here), max output more than +26 dBu into 600 ohm, THD no more than 0.07 % from 50 Hz to 10 kHz at +20 dBu, +-0.5 dB 20 Hz-20 kHz, -3 dB at 40 kHz, EIN better than -125 dBu. The output transformer saturation level (+33 dBu at 50 Hz for 1 %) is set so the 50 Hz THD stays inside the 0.07 % spec at +20 dBu; the share of 2nd harmonic in the THD (90 %, typical of single-ended class A) is an estimate.",
+    "reference": "AMS Neve 1073N manual: https://vintageking.com/cdn/shop/files/neve-1073n-manual.pdf",
+    "h2Share": 0.9
   }
 }

@@ -38,6 +38,9 @@ struct MicProfile
     double maxSplDb = 135.0;        // lydtrykk for 0,5 % THD
     double selfNoiseDbA = 12.0;     // ekvivalent egenstøy
     double transformerSatDb = 141.0;// lydtrykk der trafoen gir ca. 1 % THD ved 50 Hz
+    // Utgangsimpedans (ohm). Passive mikrofoner (bånd, dynamiske) har høy og frekvensavhengig
+    // impedans, så preampens inngangsimpedans former klangen. 0 = typisk verdi for typen.
+    double outputImpedanceOhm = 0.0;
     std::string electronicsBasis = "estimate";
     std::string electronicsReference;
     double ampGain = 1.0;           // beregnet: gir 0,5 % THD ved maxSplDb
@@ -112,6 +115,23 @@ struct PreampProfile
     double lfEmphasisDb = 0.0;       // ekstra metning i bassen (trafokjerne)
     double headroomDb = 18.0;        // gain der trinnet begynner å mette tydelig
     VoicingParams voicing;           // kompresjon og transientmykning (anslag)
+
+    // Kretsmodell ("circuit" i JSON). Uten den brukes den enkle modellen over.
+    // Nivåreferanse: et signal på -18 dBFS gir 0 dBu ut ved Preamp gain 10 dB, og hver dB
+    // gain gir 1 dB mer ut. Forsterkertrinnet kalibreres så det gir thdRefPct ved thdRefDbu
+    // og når taket ved maxOutputDbu (kne-skarpheten circuitKnee regnes ut av de to).
+    bool hasCircuit = false;
+    double inputImpedanceOhm = 0.0;  // belaster mikrofonen (0 = ingen belastning)
+    double maxOutputDbu = 26.0;
+    double thdRefDbu = 20.0;
+    double thdRefPct = 0.1;
+    double outputTransformerSatDbu = 0.0; // utgangstrafoen gir 1 % THD ved 50 Hz her (0 = ingen trafo)
+    double h2Share = 0.5;            // andel av THD ved referansenivået som er 2. harmonisk
+                                     // (klasse A/rør høy, push-pull/op-amp lav)
+    double circuitKnee = 4.0;        // beregnet
+    double circuitH2 = 0.0;          // beregnet: koeffisient for 2. ordens ledd
+    std::string circuitBasis = "estimate";
+    std::string circuitReference;
     std::string fileName;
 };
 

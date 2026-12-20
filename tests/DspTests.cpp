@@ -570,6 +570,53 @@ void testRibbonExcursion()
     check (high < low / 20.0, "RB-44 Ribbon: 1 kHz nesten ren ved samme nivå (% H3)", high);
 }
 
+void testPreampCircuit73()
+{
+    // Neve 1073-manualen: maks 0,07 % THD ved +20 dBu ut, maks utgang over +26 dBu.
+    // Nivåreferanse: -18 dBFS gir 0 dBu ved gain 10, så gain 30 gir +20 dBu.
+    auto thdAt = [] (double gainDb, double ampDbfs, double freq)
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp ("PRE-73 Class A");
+        s.preampGainDb = gainDb;
+        s.character = 0.0;
+        const auto out = render (s, freq, std::pow (10.0, ampDbfs / 20.0), 2);
+        double sum = 0.0;
+        for (int h = 2; h <= 7; ++h)
+            sum += std::pow (toneAmplitude (out, freq * h), 2.0);
+        return 100.0 * std::sqrt (sum) / toneAmplitude (out, freq);
+    };
+    const double ref = thdAt (30.0, -18.0, 1000.0);
+    check (ref > 0.04 && ref < 0.1, "PRE-73: ca. 0,07 % THD ved +20 dBu ut (%)", ref);
+    // 40 Hz gir et helt antall perioder i analysevinduet (50 Hz ville lekke).
+    const double lf = thdAt (30.0, -18.0, 40.0);
+    check (lf < 0.1, "PRE-73: innenfor 0,07 %-spesifikasjonen også i bassen (40 Hz, %)", lf);
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp ("PRE-73 Class A");
+        s.preampGainDb = 30.0;
+        s.character = 0.0;
+        const auto out = render (s, 1000.0, std::pow (10.0, -18.0 / 20.0));
+        const double h2 = toneAmplitude (out, 2000.0), h3 = toneAmplitude (out, 3000.0);
+        check (h2 > 1.5 * h3, "PRE-73: klasse A, mest 2. harmonisk ved +20 dBu (H2/H3)", h2 / h3);
+    }
+    const double hot = thdAt (30.0, -11.0, 1000.0);
+    check (hot > 1.0, "PRE-73: forbi +26 dBu går den i metning (% THD ved +27 dBu)", hot);
+
+    // Båndmikrofon mot 1200 ohm: litt tap ved resonansen og i diskanten; aktiv mikrofon nesten ingenting.
+    const auto& pre = mpe::preamps()[(size_t) mpe::findPreamp ("PRE-73 Class A")];
+    auto worst = [&pre] (const char* mic)
+    {
+        const auto& m = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), mic)];
+        double w = 0.0;
+        for (const auto& b : mpe::Engine::loadingBands (m, pre))
+            w = std::min (w, b.gainDb);
+        return w;
+    };
+    check (worst ("RB-121 Ribbon") < -1.0, "PRE-73: R-121 taper ved resonans/diskant mot 1200 ohm (dB)", worst ("RB-121 Ribbon"));
+    check (worst ("LD-87 FET") > -0.1, "PRE-73: aktiv kondensator påvirkes nesten ikke (dB)", worst ("LD-87 FET"));
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -752,6 +799,7 @@ int main()
     testTubeLikeFets();
     testAllCombinationsFitFilterChain();
     testRibbonExcursion();
+    testPreampCircuit73();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

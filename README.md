@@ -118,7 +118,7 @@ Resultatet blir aldri bedre enn den svakeste av de to profilene, så se på `bas
 
 | Name in plugin | Character | Inspired by |
 | --- | --- | --- |
-| PRE-73 Class A | Discrete class A with input and output transformers: thick low end, rich 2nd harmonic | Neve 1073 |
+| PRE-73 Class A | Discrete class A with input and output transformers: thick low end, rich 2nd harmonic, clean until it is pushed, then thickens quickly | Neve 1073 |
 | PRE-312 Op-amp | Discrete op-amp with transformer: fast, punchy midrange, odd harmonics | API 312 |
 | PRE-TG Class A | EMI-style discrete class A: dark, thick and saturated, early top roll-off | Chandler Limited TG2 |
 | PRE-ISA Transformer | Transformer-coupled class A: clean and open, extended top, gentle colour | Focusrite ISA One / ISA 428 |
@@ -423,7 +423,31 @@ er nesten ren. Ingen ekte båndopptak å sammenligne med. Lytteeksempler i `lytt
 Ikke med ennå: at bånd- og dynamiske mikrofoner taper bass og diskant mot preamper med lav
 inngangsimpedans. Det kommer med preampene, siden det avhenger av begge.
 
-**Neste**: preampene én om gangen med hele kretsen.
+## Preamp for preamp: kretsmodeller
+
+Preampene får samme behandling som mikrofonene: en kretsmodell kalibrert mot produsentens tall
+(`circuit` i profilen). Nivåreferanse: et signal på -18 dBFS gir 0 dBu ut ved Preamp gain 10 dB, og
+hver dB gain gir 1 dB mer ut. Forsterkertrinnet kalibreres så det gir oppgitt THD ved oppgitt
+utgangsnivå og når taket ved maks utgangsnivå. THD deles i 2. harmonisk (et kvadratisk ledd som
+stiger med nivået, typisk for klasse A og rør) og odde harmoniske fra taket. Utgangstrafoen metter i
+bassen. Mikrofonens utgangsimpedans mot preampens inngangsimpedans former klangen: bånd og
+dynamiske mikrofoner har høy impedans ved resonansen og i diskanten og taper der mot lav
+inngangsimpedans, mens aktive kondensatorer nesten ikke påvirkes. Impedanskurvenes form er anslag.
+
+**Neve 1073 (PRE-73 Class A), ferdig som nummer én.**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Inngang | Inngangstrafo, 1200 Ω (Hi-stillingen; Lo er 300 Ω). En R-121 taper ca. 4 dB ved båndresonansen mot 1200 Ω | [Manual](https://vintageking.com/cdn/shop/files/neve-1073n-manual.pdf) |
+| Klasse A-forsterker | 0,07 % THD ved +20 dBu ut, tak over +26 dBu; 90 % av THD som 2. harmonisk (anslag, typisk enkeltendet klasse A) | Manual |
+| Utgangstrafo | Metter i bassen; satt til +33 dBu for 1 % ved 50 Hz, slik at 50 Hz holder seg innenfor 0,07 % ved +20 dBu som manualen krever | Manual (grensen), nivået er avledet |
+| Båndbredde | ±0,5 dB 20 Hz–20 kHz, -3 dB ved 40 kHz | Manual |
+
+Tester: 0,06 % THD ved +20 dBu (1 kHz), 0,08 % ved 40 Hz, mest 2. harmonisk, nær 6 % ved +27 dBu.
+Lytteeksempler i `lytteeksempler-neve1073/`: emulert U 67 Vintage uten preamp og gjennom 1073 ved gain
+10, 22 og 30, og R-121 uten og med 1073.
+
+**Neste**: API 312, deretter de andre preampene én om gangen.
 
 ### Hva opptakene kunne vise, og ikke
 

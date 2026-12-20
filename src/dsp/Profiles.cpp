@@ -108,6 +108,7 @@ namespace
             p.selfNoiseDbA = std::clamp ((double) e.getProperty ("selfNoiseDbA", p.selfNoiseDbA), -10.0, 40.0);
             p.electronicsBasis = e.getProperty ("basis", "estimate").toString().toStdString();
             p.electronicsReference = e.getProperty ("reference", "").toString().toStdString();
+            p.outputImpedanceOhm = std::clamp ((double) e.getProperty ("outputImpedanceOhm", 0.0), 0.0, 5000.0);
             if (p.electronicsBasis != "estimate" && p.electronicsBasis != "published" && p.electronicsBasis != "measured")
             {
                 error = "electronics.basis must be 'estimate', 'published' or 'measured'";
@@ -321,6 +322,37 @@ bool parsePreampProfile (const std::string& json, PreampProfile& out, std::strin
     out.lfEmphasisDb = std::clamp ((double) root.getProperty ("lfEmphasisDb", 0.0), 0.0, 12.0);
     out.headroomDb   = std::clamp ((double) root.getProperty ("headroomDb", 18.0), 6.0, 40.0);
     parseVoicing (root.getProperty ("voicing", juce::var()), out.voicing, nullptr);
+
+    const auto circuit = root.getProperty ("circuit", juce::var());
+    if (circuit.getDynamicObject() != nullptr)
+    {
+        out.hasCircuit = true;
+        out.inputImpedanceOhm = std::clamp ((double) circuit.getProperty ("inputImpedanceOhm", 1500.0), 0.0, 100000.0);
+        out.maxOutputDbu = std::clamp ((double) circuit.getProperty ("maxOutputDbu", 26.0), 0.0, 40.0);
+        out.thdRefDbu    = std::clamp ((double) circuit.getProperty ("thdRefDbu", out.maxOutputDbu - 6.0), -20.0, out.maxOutputDbu - 0.5);
+        out.thdRefPct    = std::clamp ((double) circuit.getProperty ("thdRefPct", 0.1), 0.0001, 10.0);
+        out.outputTransformerSatDbu = std::clamp ((double) circuit.getProperty ("outputTransformerSatDbu", 0.0), 0.0, 40.0);
+        out.circuitBasis = circuit.getProperty ("basis", "estimate").toString().toStdString();
+        out.circuitReference = circuit.getProperty ("reference", "").toString().toStdString();
+
+        out.h2Share = std::clamp ((double) circuit.getProperty ("h2Share", 0.5), 0.0, 0.99);
+
+        // THD ved referansenivået deles i 2. harmonisk (et kvadratisk ledd, som i klasse A og
+        // rør: stiger med nivået) og odde harmoniske fra taket (kne-skarpheten n).
+        const double aRef = std::pow (10.0, (out.thdRefDbu - out.maxOutputDbu) / 20.0);
+        const double thdRef = out.thdRefPct / 100.0;
+        out.circuitH2 = 2.0 * thdRef * out.h2Share / aRef;
+        const double oddTarget = thdRef * std::sqrt (1.0 - out.h2Share * out.h2Share);
+        double lo = 1.2, hi = 60.0;
+        for (int i = 0; i < 50; ++i)
+        {
+            const double mid = 0.5 * (lo + hi);
+            const auto n = (float) mid;
+            const double t = electronics::thd ([n] (float x) { return electronics::feedbackShape (x, n, 0.0f); }, aRef);
+            (t > oddTarget ? lo : hi) = mid;
+        }
+        out.circuitKnee = 0.5 * (lo + hi);
+    }
 
     return parseBasis (root, out.basis, error)
         && parseBands (root.getProperty ("preFilter", juce::var()), out.preFilter, error)

@@ -14,7 +14,8 @@
     "transformer": true,
     "transformerSatDb": 135,
     "basis": "estimate",
-    "reference": "Passive ribbon with step-up transformer, 300 ohm, 2 mV/Pa: https://www.soundonsound.com/reviews/royer-r121"
+    "reference": "Passive ribbon with step-up transformer, 300 ohm, 2 mV/Pa: https://www.soundonsound.com/reviews/royer-r121",
+    "outputImpedanceOhm": 300
   },
   "voicing": {
     "harmonicsDb": -56,

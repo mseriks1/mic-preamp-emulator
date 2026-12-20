@@ -114,6 +114,7 @@ public:
         preVoicing.prepare (sampleRate, numChannels);
         trafoLowpass.assign (static_cast<size_t> (numChannels), {});
         ribbonState.assign (static_cast<size_t> (numChannels), 0.0f);
+        preTrafoLowpass.assign (static_cast<size_t> (numChannels), {});
         preEmph.assign (static_cast<size_t> (numChannels), {});
         deEmph.assign (static_cast<size_t> (numChannels), {});
         micState.assign (static_cast<size_t> (numChannels), {});
@@ -148,6 +149,7 @@ public:
         micDcBlock.reset();
         for (auto& f : trafoLowpass) f.reset();
         std::fill (ribbonState.begin(), ribbonState.end(), 0.0f);
+        for (auto& f : preTrafoLowpass) f.reset();
         for (auto& ch : preEmph) for (auto& f : ch) f.reset();
         for (auto& ch : deEmph) for (auto& f : ch) f.reset();
         for (auto& st : micState) st = {};
@@ -246,7 +248,25 @@ public:
 
         auto preBands = pre.preFilter;
         auto postBands = pre.postFilter;
-        if (pre.shape != PreampProfile::Shape::Off)
+        preCircuit = pre.hasCircuit;
+        if (pre.hasCircuit)
+        {
+            // Nivå: -18 dBFS gir 0 dBu ut ved gain 10 dB.
+            const double outAtFullScale = 18.0 + s.preampGainDb - 10.0;
+            preCircuitScale = (float) std::pow (10.0, (outAtFullScale - pre.maxOutputDbu) / 20.0);
+            preCircuitKnee = (float) pre.circuitKnee;
+            preCircuitH2 = (float) pre.circuitH2;
+            preOutTrafo = pre.outputTransformerSatDbu > 0.0;
+            preOutTrafoScale = (float) std::pow (10.0, (outAtFullScale - pre.outputTransformerSatDbu) / 20.0);
+            const auto preLp = BiquadCoeffs::make ({ EqBand::Type::LowPass, 120.0, 0.0, 0.707 }, sampleRate * 4.0);
+            for (auto& f : preTrafoLowpass) f.setCoeffs (preLp);
+
+            // Mikrofonen belastes av preampens inngangsimpedans.
+            for (const auto& b : loadingBands (target, pre))
+                preBands.push_back (b);
+            postBands.push_back ({ EqBand::Type::HighPass, dcBlockHz, 0.0, 0.707 });
+        }
+        else if (pre.shape != PreampProfile::Shape::Off)
         {
             // Bassen løftes før metning og senkes etter, slik at trafoen
             // metter mer i bassen enn i diskanten.
@@ -312,6 +332,32 @@ public:
         }
 
         return bands;
+    }
+
+    // Mikrofonens utgangsimpedans mot preampens inngangsimpedans, som EQ-ledd normert ved 1 kHz.
+    // Aktive mikrofoner har lav, flat impedans (nesten ingen virkning). Passive har en topp ved
+    // resonansen (bånd: båndresonansen, dynamiske: membranresonansen) og stiger i diskanten
+    // (trafoens lekkasjeinduktans, svingspolens induktans). Formen er anslag; nivåene følger
+    // impedansene.
+    static std::vector<EqBand> loadingBands (const MicProfile& mic, const PreampProfile& pre)
+    {
+        if (pre.inputImpedanceOhm <= 0.0)
+            return {};
+        const bool passive = mic.amp == electronics::Amp::Passive;
+        const bool ribbon = mic.ribbonExcursionDb > 0.0;
+        const double r0 = mic.outputImpedanceOhm > 0.0 ? mic.outputImpedanceOhm : (passive ? 250.0 : 100.0);
+        const double resHz = ribbon ? mic.ribbonResonanceHz * 1.5 : 150.0;
+        const double resFactor = passive ? (ribbon ? 4.0 : 2.0) : 1.0;
+        const double hfFactor = passive ? (ribbon ? 2.0 : 4.0) : 1.0; // impedans ved 20 kHz / ved 1 kHz
+        const double zin = pre.inputImpedanceOhm;
+        auto lossDb = [zin] (double z) { return 20.0 * std::log10 (zin / (zin + z)); };
+        const double ref = lossDb (r0);
+        std::vector<EqBand> out;
+        if (resFactor > 1.0)
+            out.push_back ({ EqBand::Type::Peak, resHz, lossDb (r0 * resFactor) - ref, 1.0 });
+        if (hfFactor > 1.0)
+            out.push_back ({ EqBand::Type::HighShelf, 12000.0, lossDb (r0 * hfFactor) - ref, 0.7 });
+        return out;
     }
 
     static double linearResponseDb (const Settings& s, double freqHz, double fs)
@@ -449,7 +495,33 @@ private:
 
         auto up = preOversampling->processSamplesUp (block);
 
-        if (preShape != PreampProfile::Shape::Off)
+        if (preCircuit)
+        {
+            const float s0 = preCircuitScale, inv0 = 1.0f / preCircuitScale;
+            const float n = preCircuitKnee, h2 = preCircuitH2;
+            const float ts = preOutTrafoScale, invTs = 1.0f / preOutTrafoScale;
+            const float kt = trafoGain, invKt = 1.0f / trafoGain;
+            const auto chans = std::min (up.getNumChannels(), preTrafoLowpass.size());
+            for (size_t c = 0; c < chans; ++c)
+            {
+                auto* d = up.getChannelPointer (c);
+                auto& lp = preTrafoLowpass[c];
+                for (size_t s = 0; s < up.getNumSamples(); ++s)
+                {
+                    // Forsterkertrinnet: 1.0 svarer til maks utgangsnivå.
+                    const float u = d[s] * s0;
+                    float x = (electronics::feedbackShape (u, n, 0.0f) + h2 * u * u / (1.0f + u * u)) * inv0;
+                    // Utgangstrafoen metter i bassen ved høyt utgangsnivå.
+                    if (preOutTrafo)
+                    {
+                        const float low = (float) lp.process (x) * ts;
+                        x += (electronics::transformerShape (kt * low) * invKt - low) * invTs;
+                    }
+                    d[s] = x;
+                }
+            }
+        }
+        else if (preShape != PreampProfile::Shape::Off)
         {
             // Inngangsgain driver metningen. Signalet antas å ligge rundt
             // -18 dBFS. Når gain når preampens headroom, er trinnet fullt utstyrt.
@@ -511,6 +583,9 @@ private:
     std::vector<Biquad> trafoLowpass;
     std::vector<electronics::Noise> noise;
     PreampProfile::Shape preShape = PreampProfile::Shape::Off;
+    bool preCircuit = false, preOutTrafo = false;
+    float preCircuitScale = 1.0f, preCircuitKnee = 4.0f, preCircuitH2 = 0.0f, preOutTrafoScale = 1.0f;
+    std::vector<Biquad> preTrafoLowpass;
     float preAsym = 0.0f;
     float preHeadroomDb = 18.0f;
 

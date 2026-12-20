@@ -14,7 +14,8 @@
     "transformer": true,
     "transformerSatDb": 130,
     "basis": "estimate",
-    "reference": "Passive ribbon with output transformer; AEA R44 recreation: 270 ohm, 2.25 mV/Pa, 165 dB above 1 kHz for 1 % H3: https://cf3.zzounds.com/media/Spec_Sheet-b76ce3661fa994ca7a8e7b0cd268a956.pdf"
+    "reference": "Passive ribbon with output transformer; AEA R44 recreation: 270 ohm, 2.25 mV/Pa, 165 dB above 1 kHz for 1 % H3: https://cf3.zzounds.com/media/Spec_Sheet-b76ce3661fa994ca7a8e7b0cd268a956.pdf",
+    "outputImpedanceOhm": 270
   },
   "voicing": {
     "harmonicsDb": -50,

@@ -14,7 +14,8 @@
     "transformer": true,
     "transformerSatDb": 132,
     "basis": "estimate",
-    "reference": "Passive ribbon, 300 ohm, -65 dBV/Pa: https://en.wikipedia.org/wiki/Coles_4038"
+    "reference": "Passive ribbon, 300 ohm, -65 dBV/Pa: https://en.wikipedia.org/wiki/Coles_4038",
+    "outputImpedanceOhm": 300
   },
   "voicing": {
     "harmonicsDb": -54,
