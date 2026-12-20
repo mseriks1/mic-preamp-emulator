@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-TG Class A",
   "inspiredBy": "Chandler Limited TG2",
-  "description": "EMI-style discrete class A: dark, thick and saturated, early top roll-off",
+  "description": "Discrete EMI-style transistor amp with input and gapped output transformers: forward mids, gentle odd-harmonic 'fizz' that rises slowly when driven",
   "basis": "estimate",
   "shape": "classA",
   "asymmetry": 0.25,
@@ -12,28 +12,16 @@
   "preFilter": [
     {
       "type": "highpass",
-      "freq": 25,
+      "freq": 20,
       "gain": 0,
       "q": 0.707
-    },
-    {
-      "type": "lowshelf",
-      "freq": 90,
-      "gain": 1.5,
-      "q": 0.8
     }
   ],
   "postFilter": [
     {
-      "type": "peak",
-      "freq": 800,
-      "gain": 0.5,
-      "q": 0.7
-    },
-    {
       "type": "highshelf",
-      "freq": 11000,
-      "gain": -2.5,
+      "freq": 18000,
+      "gain": 1.0,
       "q": 0.7
     }
   ],
@@ -41,5 +29,16 @@
     "compressionDb": 2.5,
     "soften": 0.3,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 2200,
+    "maxOutputDbu": 27,
+    "thdRefDbu": 20,
+    "thdRefPct": 0.15,
+    "h2Share": 0.3,
+    "outputTransformerSatDbu": 34,
+    "basis": "published",
+    "notes": "Discrete silicon-transistor amplifier after the EMI TG12428 desk preamp: Carnhill input transformer, BC214/BC184 input pairs, push-pull output transistors into an Altran 4339 gapped output transformer. Reviewer measurements (500-series version): the 1200 ohm setting actually loads the mic with about 2200 ohm (300 ohm setting: 640 ohm); output clips at about +27 dBu; within +-1 dB 50 Hz-12 kHz, -3 dB at 20 Hz, a 2.5 dB peak at 25 kHz (above the audio band, approximated by a small top shelf). Distortion rises gently and is mostly odd ('transistor fizz') because of the push-pull output; the THD at +20 dBu (0.15 %) and the 30 % 2nd-harmonic share are estimates. The gapped transformer saturates late (estimate).",
+    "reference": "https://www.soundonsound.com/reviews/chandler-limited-tg2-500 ; 1200/300 ohm input transformer: https://www.bhphotovideo.com/lit_files/790219.pdf"
   }
 }

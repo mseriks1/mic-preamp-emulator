@@ -640,6 +640,32 @@ void testPreampCircuit312()
     check (clean < 0.2, "PRE-312: mer headroom enn PRE-73, ren ved +20 dBu (% THD)", clean);
 }
 
+void testPreampCircuitTg()
+{
+    // TG2: push-pull utgang, mest odde harmoniske («transistor fizz»), klipper ved ca. +27 dBu.
+    auto harm = [] (double gainDb, double ampDbfs, int h)
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp ("PRE-TG Class A");
+        s.preampGainDb = gainDb;
+        s.character = 0.0;
+        const auto out = render (s, 1000.0, std::pow (10.0, ampDbfs / 20.0));
+        return toneAmplitude (out, 1000.0 * h) / toneAmplitude (out, 1000.0);
+    };
+    check (harm (30.0, -18.0, 3) > harm (30.0, -18.0, 2), "PRE-TG: mest 3. harmonisk ved +20 dBu (H3/H2)", harm (30.0, -18.0, 3) / harm (30.0, -18.0, 2));
+    // TG2 har lavere tak enn API 312: ved +26 dBu forvrenger den mer.
+    auto thd = [] (const char* pre)
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp (pre);
+        s.preampGainDb = 30.0;
+        s.character = 0.0;
+        const auto out = render (s, 1000.0, std::pow (10.0, -12.0 / 20.0));
+        return std::hypot (toneAmplitude (out, 2000.0), toneAmplitude (out, 3000.0)) / toneAmplitude (out, 1000.0);
+    };
+    check (thd ("PRE-TG Class A") > 3.0 * thd ("PRE-312 Op-amp"), "PRE-TG: mer forvrengning enn PRE-312 ved +26 dBu (forhold)", thd ("PRE-TG Class A") / thd ("PRE-312 Op-amp"));
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -824,6 +850,7 @@ int main()
     testRibbonExcursion();
     testPreampCircuit73();
     testPreampCircuit312();
+    testPreampCircuitTg();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

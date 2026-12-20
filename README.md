@@ -459,7 +459,21 @@ Tester: mest 2. harmonisk ved +4 dBu, og forholdet H3/H2 øker kraftig ved +28 d
 målte: fra 2. mot 3. harmonisk når nivået stiger); ved +20 dBu er den renere enn 1073 (0,12 % mot
 1073s metning nærmere taket). Lytteeksempler i `lytteeksempler-api312/`, med 1073 til sammenligning.
 
-**Neste**: Chandler TG2, deretter de andre preampene én om gangen.
+**Chandler TG2 (PRE-TG Class A), ferdig som nummer tre.** Navnet i pluginen er beholdt, men
+utgangen er push-pull, så karakteren er mest odde harmoniske.
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Inngang | Carnhill-inngangstrafo. Stillingen «1200 Ω» belaster i praksis med ca. 2200 Ω (målt; «300 Ω» gir 640 Ω), modellen bruker 2200 Ω | [Sound On Sound](https://www.soundonsound.com/reviews/chandler-limited-tg2-500), [Chandler](https://www.bhphotovideo.com/lit_files/790219.pdf) |
+| Forsterker | Diskret silisium etter EMI TG12428: BC214/BC184-par inn, push-pull utgang. Klipper ved ca. +27 dBu (målt). Forvrengningen stiger gradvis og er mest odde («transistor fizz»); 0,15 % ved +20 dBu og 30 % 2. harmonisk er anslag | Sound On Sound |
+| Utgangstrafo Altran 4339 | Luftgap i kjernen, metter sent (anslag +34 dBu) | Sound On Sound |
+| Frekvensgang | ±1 dB 50 Hz–12 kHz, -3 dB ved 20 Hz; en topp på 2,5 dB ved 25 kHz er tilnærmet med en liten hylle i toppen | Sound On Sound |
+
+Den gamle profilen hadde -2,5 dB ved 11 kHz, som ikke stemmer med målingen, og er rettet. Tester:
+mest 3. harmonisk ved +20 dBu, og ca. 15 ganger mer forvrengning enn API 312 ved +26 dBu (lavere tak).
+Lytteeksempler i `lytteeksempler-tg2/`, med API 312 til sammenligning.
+
+**Neste**: Focusrite ISA, deretter de andre preampene én om gangen.
 
 ### Hva opptakene kunne vise, og ikke
 
