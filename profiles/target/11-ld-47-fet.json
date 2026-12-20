@@ -26,57 +26,69 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 34.6,
-      "gain": -8.22,
+      "freq": 80.4,
+      "gain": 5.19,
       "q": 0.7
     },
     {
       "type": "highshelf",
       "freq": 2000.0,
-      "gain": 5.68,
+      "gain": 1.87,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 17847.7,
-      "gain": -5.29,
-      "q": 6.285
+      "freq": 18000.0,
+      "gain": -4.52,
+      "q": 2.22
     },
     {
       "type": "peak",
-      "freq": 145.6,
-      "gain": -2.51,
-      "q": 1.774
-    },
-    {
-      "type": "peak",
-      "freq": 8969.9,
-      "gain": 7.33,
-      "q": 1.997
-    },
-    {
-      "type": "peak",
-      "freq": 12459.2,
-      "gain": -7.87,
+      "freq": 40.0,
+      "gain": -5.25,
       "q": 0.3
     },
     {
       "type": "peak",
-      "freq": 87.5,
-      "gain": 1.17,
-      "q": 1.702
+      "freq": 40.0,
+      "gain": -5.14,
+      "q": 0.3
     },
     {
       "type": "peak",
-      "freq": 4523.3,
-      "gain": 2.3,
-      "q": 2.705
+      "freq": 54.9,
+      "gain": 15.0,
+      "q": 0.412
+    },
+    {
+      "type": "peak",
+      "freq": 91.6,
+      "gain": 3.37,
+      "q": 1.551
+    },
+    {
+      "type": "peak",
+      "freq": 40.0,
+      "gain": -5.23,
+      "q": 0.3
+    },
+    {
+      "type": "peak",
+      "freq": 40.0,
+      "gain": -5.18,
+      "q": 0.3
+    },
+    {
+      "type": "peak",
+      "freq": 8821.1,
+      "gain": 3.91,
+      "q": 4.801
     }
   ],
   "source": {
-    "curve": "tools/measure/published/vk-u47-fet.csv",
-    "fitRmsDb": 0.202,
-    "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+    "curve": "tools/measure/published/combined-u47-fet.csv",
+    "fitRmsDb": 0.384,
+    "reference": "Average of VK recordings and the University of Surrey impulse response dataset (CC BY 4.0, https://doi.org/10.5281/zenodo.4633508), both anchored to the Neumann U 87 Ai published curve"
   },
   "model": {
     "preEmphasis": [],

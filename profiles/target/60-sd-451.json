@@ -4,7 +4,7 @@
   "name": "SD-451",
   "inspiredBy": "AKG C451 B",
   "description": "Small-diaphragm condenser: crisp and bright, lean lows",
-  "basis": "estimate",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": false,
@@ -26,21 +26,51 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 150,
-      "gain": -1.5,
+      "freq": 84.3,
+      "gain": -0.21,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 6821.7,
+      "gain": 1.55,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 8000,
-      "gain": 3,
-      "q": 1.0
+      "freq": 15529.3,
+      "gain": 2.27,
+      "q": 4.286
     },
     {
-      "type": "highshelf",
-      "freq": 14000,
-      "gain": 2,
-      "q": 0.7
+      "type": "peak",
+      "freq": 1185.8,
+      "gain": 14.43,
+      "q": 0.384
+    },
+    {
+      "type": "peak",
+      "freq": 1159.6,
+      "gain": -15.0,
+      "q": 0.466
+    },
+    {
+      "type": "peak",
+      "freq": 18000.0,
+      "gain": -1.36,
+      "q": 8.0
+    },
+    {
+      "type": "peak",
+      "freq": 3052.0,
+      "gain": -1.27,
+      "q": 1.815
+    },
+    {
+      "type": "peak",
+      "freq": 1651.7,
+      "gain": 1.15,
+      "q": 0.775
     }
   ],
   "model": {
@@ -51,5 +81,10 @@
     "psuMs": 80,
     "notes": "C 451 B: same acoustics as the CK 1 capsule of the 1969 C 451 E, fixed to a transformerless output stage. Headroom depends on phantom voltage (2 dB less at 24 V, 8 dB less at 12 V), so the supply is current-limited and sags slightly on peaks.",
     "reference": "https://cf3.zzounds.com/media/c451b-2df92a135114fd72357fc3647e86a8ee.pdf"
+  },
+  "source": {
+    "curve": "tools/measure/published/surrey-akg-c451.csv",
+    "fitRmsDb": 0.15,
+    "reference": "University of Surrey microphone impulse response dataset (CC BY 4.0), https://doi.org/10.5281/zenodo.4633508; anchored to the Neumann U 87 Ai published curve"
   }
 }

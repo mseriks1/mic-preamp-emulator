@@ -4,7 +4,7 @@
   "name": "LD-414 XLS",
   "inspiredBy": "AKG C414 XLS",
   "description": "FET condenser: neutral with gentle air",
-  "basis": "estimate",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": false,
@@ -26,15 +26,51 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 80,
-      "gain": -0.5,
+      "freq": 600.0,
+      "gain": 1.03,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 9007.6,
+      "gain": 2.11,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 10000,
-      "gain": 2,
-      "q": 1.2
+      "freq": 17516.3,
+      "gain": -3.48,
+      "q": 6.584
+    },
+    {
+      "type": "peak",
+      "freq": 3792.1,
+      "gain": 1.69,
+      "q": 5.725
+    },
+    {
+      "type": "peak",
+      "freq": 7032.5,
+      "gain": 2.07,
+      "q": 4.365
+    },
+    {
+      "type": "peak",
+      "freq": 2068.8,
+      "gain": 0.71,
+      "q": 8.0
+    },
+    {
+      "type": "peak",
+      "freq": 13691.5,
+      "gain": 1.77,
+      "q": 5.464
+    },
+    {
+      "type": "peak",
+      "freq": 1192.9,
+      "gain": -0.52,
+      "q": 4.429
     }
   ],
   "model": {
@@ -45,5 +81,10 @@
     "psuMs": 80,
     "notes": "Dual-diaphragm edge-terminated capsule in the CK12 tradition with nine patterns and three pads, transformerless output, 140 dB for 0.5 % THD and 6 dB-A. The XLS is the flatter variant of the same electronics. Feedback amount is an estimate.",
     "reference": "AKG C414 XLII/XLS specifications: https://www.zzounds.com/item--AKGC414XLII"
+  },
+  "source": {
+    "curve": "tools/measure/published/surrey-akg-c414-xls.csv",
+    "fitRmsDb": 0.18,
+    "reference": "University of Surrey microphone impulse response dataset (CC BY 4.0), https://doi.org/10.5281/zenodo.4633508; anchored to the Neumann U 87 Ai published curve"
   }
 }

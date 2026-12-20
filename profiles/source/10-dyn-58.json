@@ -4,33 +4,62 @@
   "name": "DYN-58 Vocal",
   "inspiredBy": "Shure SM58",
   "description": "Dynamic cardioid vocal mic: presence lift around 5 kHz, top-end roll-off",
-  "basis": "estimate",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 0.5,
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 120,
-      "gain": -3,
+      "freq": 112.6,
+      "gain": -2.61,
       "q": 0.7
-    },
-    {
-      "type": "peak",
-      "freq": 3000,
-      "gain": 2,
-      "q": 1.2
-    },
-    {
-      "type": "peak",
-      "freq": 5200,
-      "gain": 4.5,
-      "q": 1.4
     },
     {
       "type": "highshelf",
-      "freq": 10500,
-      "gain": -8,
+      "freq": 8288.6,
+      "gain": -14.17,
       "q": 0.7
+    },
+    {
+      "type": "peak",
+      "freq": 7274.3,
+      "gain": 15.0,
+      "q": 1.437
+    },
+    {
+      "type": "peak",
+      "freq": 7428.1,
+      "gain": -12.39,
+      "q": 3.707
+    },
+    {
+      "type": "peak",
+      "freq": 11450.4,
+      "gain": -2.56,
+      "q": 7.065
+    },
+    {
+      "type": "peak",
+      "freq": 1849.9,
+      "gain": 1.18,
+      "q": 2.027
+    },
+    {
+      "type": "peak",
+      "freq": 9533.1,
+      "gain": 8.32,
+      "q": 2.975
+    },
+    {
+      "type": "peak",
+      "freq": 14511.5,
+      "gain": 4.95,
+      "q": 2.831
     }
-  ]
+  ],
+  "source": {
+    "curve": "tools/measure/published/surrey-shure-sm58.csv",
+    "fitRmsDb": 0.32,
+    "reference": "University of Surrey microphone impulse response dataset (CC BY 4.0), https://doi.org/10.5281/zenodo.4633508; anchored to the Neumann U 87 Ai published curve"
+  }
 }

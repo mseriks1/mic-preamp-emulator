@@ -4,7 +4,7 @@
   "name": "RB-4038 Ribbon",
   "inspiredBy": "Coles 4038",
   "description": "Ribbon, figure-8: smooth mids, rolled-off top",
-  "basis": "estimate",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 1.0,
   "hasTube": false,
@@ -26,21 +26,51 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 80,
-      "gain": 1,
+      "freq": 58.7,
+      "gain": 0.85,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 15870.2,
+      "gain": -14.97,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 2000,
-      "gain": -1,
-      "q": 1.0
+      "freq": 7564.7,
+      "gain": 8.8,
+      "q": 1.04
     },
     {
-      "type": "highshelf",
-      "freq": 9000,
-      "gain": -7,
-      "q": 0.7
+      "type": "peak",
+      "freq": 450.9,
+      "gain": 2.5,
+      "q": 1.794
+    },
+    {
+      "type": "peak",
+      "freq": 6028.6,
+      "gain": -2.77,
+      "q": 2.583
+    },
+    {
+      "type": "peak",
+      "freq": 11807.6,
+      "gain": -6.51,
+      "q": 0.301
+    },
+    {
+      "type": "peak",
+      "freq": 219.0,
+      "gain": 1.85,
+      "q": 3.448
+    },
+    {
+      "type": "peak",
+      "freq": 2113.4,
+      "gain": 1.42,
+      "q": 1.897
     }
   ],
   "model": {
@@ -49,5 +79,10 @@
     "basis": "estimate",
     "notes": "BBC design from 1953 (PGS/1), made by STC and later Coles. 300 ohm, -65 dBV/Pa (about 1 dB less than the R-121), flat about 30 Hz-15 kHz with high-frequency attenuation that softens sibilance. Excursion level and resonance are estimates.",
     "reference": "https://en.wikipedia.org/wiki/Coles_4038"
+  },
+  "source": {
+    "curve": "tools/measure/published/surrey-coles-4038.csv",
+    "fitRmsDb": 0.187,
+    "reference": "University of Surrey microphone impulse response dataset (CC BY 4.0), https://doi.org/10.5281/zenodo.4633508; anchored to the Neumann U 87 Ai published curve"
   }
 }

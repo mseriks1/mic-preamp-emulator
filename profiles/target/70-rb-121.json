@@ -4,7 +4,7 @@
   "name": "RB-121 Ribbon",
   "inspiredBy": "Royer R-121",
   "description": "Ribbon, figure-8: smooth, slight presence bulge, rolled-off top octave, natural low end; bass distorts first at very high levels",
-  "basis": "estimate",
+  "basis": "derived",
   "measured": false,
   "gradientFactor": 1.0,
   "hasTube": false,
@@ -26,21 +26,51 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 100,
-      "gain": 1,
+      "freq": 131.9,
+      "gain": -2.13,
+      "q": 0.7
+    },
+    {
+      "type": "highshelf",
+      "freq": 2891.5,
+      "gain": -12.33,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 3500,
-      "gain": 1.0,
-      "q": 0.5
+      "freq": 7688.1,
+      "gain": 15.0,
+      "q": 0.533
     },
     {
-      "type": "highshelf",
-      "freq": 10000,
-      "gain": -6,
-      "q": 0.6
+      "type": "peak",
+      "freq": 546.8,
+      "gain": -1.92,
+      "q": 1.694
+    },
+    {
+      "type": "peak",
+      "freq": 13908.6,
+      "gain": -3.83,
+      "q": 2.299
+    },
+    {
+      "type": "peak",
+      "freq": 1310.8,
+      "gain": -2.61,
+      "q": 4.136
+    },
+    {
+      "type": "peak",
+      "freq": 135.8,
+      "gain": -1.97,
+      "q": 2.061
+    },
+    {
+      "type": "peak",
+      "freq": 15070.2,
+      "gain": 3.3,
+      "q": 6.473
     }
   ],
   "model": {
@@ -49,5 +79,10 @@
     "basis": "estimate",
     "notes": "2.5 micron pure aluminium ribbon, passive, miniature step-up transformer that also isolates the ribbon from phantom power, 300 ohm output, -54 dBV/Pa. Reviewer measurement: flat 80 Hz-1 kHz, about 1 dB presence bulge 1.5-7 kHz, smooth roll-off in the top octave. Ribbon excursion grows as 1/f, so low frequencies limit max SPL (Royer quotes 135 dB at >30 Hz); excursion level at 40 Hz and resonance are estimates from that.",
     "reference": "https://www.soundonsound.com/reviews/royer-r121"
+  },
+  "source": {
+    "curve": "tools/measure/published/surrey-royer-r121.csv",
+    "fitRmsDb": 0.309,
+    "reference": "University of Surrey microphone impulse response dataset (CC BY 4.0), https://doi.org/10.5281/zenodo.4633508; anchored to the Neumann U 87 Ai published curve"
   }
 }

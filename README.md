@@ -567,6 +567,42 @@ Konklusjon så langt:
 - Forskjellene mellom disse mikrofonene i tonal balanse er bare 1–2 dB. Frekvensrespons er altså
   bare en del av lyden; transienter, forvrengning og off-axis-farge betyr også mye.
 
+## Kalibrert mot åpne måledata (University of Surrey)
+
+Åtte profiler er nå kalibrert mot et åpent datasett med impulsresponser av 36 mikrofoner, målt i
+samme rom med samme høyttaler: J. C. Franco, T. Brookes, E. De Sena, University of Surrey,
+lisens CC BY 4.0, https://doi.org/10.5281/zenodo.4633508. Selve WAV-filene ligger ikke i repoet,
+bare de avledede kurvene i `tools/measure/published/surrey-*.csv`.
+
+Metode: IR på 0° delt på referansemikrofonen (NTi M2211) på samme avstand, 1/6-oktav glatting,
+nærhetseffekt trukket fra. Surreys U 87 Ai avviker 1,4 dB RMS fra Neumanns egen kurve (mangler
++2 dB ved 8–10 kHz, og vinduet kutter bassen), så hver mikrofon er målt som *forskjell fra U 87 Ai*
+og lagt på Neumanns publiserte U 87-kurve. Snitt av 50 cm og 125 cm. Kurven brukes 150 Hz–16 kHz;
+under 150 Hz beholdes den gamle profilen.
+
+| Profil | Gammel profil mot Surrey-data (dB RMS) |
+| --- | --- |
+| LD-800 Tube (C-800G) | 2,23 |
+| LD-414 XLS | 0,83 |
+| LD-47 FET (U 47 fet) | 1,05 |
+| SD-451 | 0,90 |
+| RB-4038 | 1,37 |
+| RB-121 | 1,69 |
+| DYN-57 (kilde) | 2,38 |
+| DYN-58 (kilde) | 1,80 |
+
+Funn:
+
+- C-800G er mindre lys enn anslaget: ca. -1,5 dB ved 4 kHz (anslag +2,7) og +2,4 dB ved 10 kHz
+  (anslag +4,9). Profilen er rettet.
+- Kryssjekk: U 47 fet avledet fra Surrey og fra VK-opptakene avviker 1,05 dB RMS; VK er ca. 1,5 dB
+  lysere ved 3–10 kHz. LD-47 FET bruker nå snittet av begge (`combined-u47-fet.csv`). Den treffer
+  VK-opptakene litt dårligere enn før (1,38 mot 1,16 dB), men hviler på to uavhengige kilder.
+- EV RE20 er utelatt: kurven lå +5–9 dB over 1 kHz overalt, trolig en målefeil ved 1 kHz.
+- Begrensninger: én høyttaler, ett rom, IR-vindu som begrenser bassen, og ingen data for
+  rørmikrofonene fra Neumann, Telefunken eller AKG C12. Datasettet har også off-axis-vinkler som
+  ikke er brukt ennå. Ingen åpne THD-målinger av preampene ble funnet.
+
 ## Lage profiler: målepipeline
 
 Tre veier til en profil, fra best til svakest. Alle ender i en kurve (CSV med kildehenvisning i
