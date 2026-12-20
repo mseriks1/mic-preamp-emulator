@@ -473,7 +473,28 @@ Den gamle profilen hadde -2,5 dB ved 11 kHz, som ikke stemmer med målingen, og 
 mest 3. harmonisk ved +20 dBu, og ca. 15 ganger mer forvrengning enn API 312 ved +26 dBu (lavere tak).
 Lytteeksempler i `lytteeksempler-tg2/`, med API 312 til sammenligning.
 
-**Neste**: Focusrite ISA, deretter de andre preampene én om gangen.
+**Focusrite ISA One / 428 (PRE-ISA Transformer), ferdig som nummer fire.**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Inngang | Lundahl LL1538-inngangstrafo med Zobel-nettverk. Impedansbryter 600 Ω / 1,4 kΩ (ISA, brukt her) / 2,4 kΩ / 6,8 kΩ | [Sound On Sound](https://www.soundonsound.com/reviews/focusrite-isa-one), [Focusrite](https://us.focusrite.com/mic-pres/isa-one/specifications) |
+| Forsterker | ISA 110-konstruksjonen (Rupert Neve-arv), bedre enn 0,001 % THD ved 1 kHz og 30 dB gain. Maks utgangsnivå er ikke publisert (+26 dBu anslått), kneet er satt skarpt (tilbakekoblet) | Sound On Sound |
+| Utgang | Elektronisk, ingen utgangstrafo dokumentert | |
+| Frekvensgang | -3 dB ved 16 Hz og 118 kHz; den gamle profilens små EQ-løft er fjernet | Sound On Sound |
+
+**Grace Design m101 (PRE-GR Clean), ferdig som nummer fem.**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Inngang | Trafoløs, fullt balansert, 8,1 kΩ (båndmodus 20 kΩ). En R-121 taper under 1 dB | [Manual](https://www.mcgill.ca/library/files/library/m101_manual_reva.pdf) |
+| Forsterker | Transimpedans, ingen elektrolytter i signalveien. Maks +25 dBu ved 0,1 % THD (det setter kneet), under 0,00085 % THD+N ved +20 dBu | Manual |
+| Frekvensgang | -3 dB ved 4,5 Hz og 390 kHz (EQ-motoren går ned til 10 Hz) | Manual |
+
+Tester: ISA ca. 0,001 % ved +4 dBu; Grace 0,001 % ved +20 dBu og 0,1 % ved +25 dBu. Lytteeksempler i
+`lytteeksempler-isa-grace/`: U 67 Vintage gjennom ISA, Grace og 1073 ved samme gain, og R-121 gjennom
+Grace (8,1 kΩ) og TG2 (2,2 kΩ).
+
+**Neste**: Avalon VT-737sp, deretter SSL 4000, UA 610 og Telefunken V76.
 
 ### Hva opptakene kunne vise, og ikke
 

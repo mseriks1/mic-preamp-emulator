@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-GR Clean",
   "inspiredBy": "Grace Design m101 / m801",
-  "description": "Transformerless, ultra-clean: no colour until pushed very hard",
+  "description": "Transformerless transimpedance design: ultra-clean, wide-band and neutral; high input impedance (ribbon mode 20 kOhm) keeps passive mics full",
   "basis": "estimate",
   "shape": "clean",
   "asymmetry": 0.0,
@@ -22,5 +22,16 @@
     "compressionDb": 0.0,
     "soften": 0.0,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 8100,
+    "maxOutputDbu": 26,
+    "thdRefDbu": 25,
+    "thdRefPct": 0.1,
+    "h2Share": 0.02,
+    "outputTransformerSatDbu": 0,
+    "basis": "published",
+    "notes": "Transformerless, fully balanced mic input with a transimpedance amplifier and active balanced output, no electrolytic capacitors in the signal path. Mic input impedance 8.1 kOhm (ribbon mode 20 kOhm). Max output +25 dBu at 0.1 % THD, which sets the knee; THD+N below 0.00085 % at +20 dBu with 20 dB gain. -3 dB at 4.5 Hz and 390 kHz. The ceiling 1 dB above the 0.1 % point and the small 2nd-harmonic share are estimates.",
+    "reference": "Grace Design m101 manual: https://www.mcgill.ca/library/files/library/m101_manual_reva.pdf"
   }
 }

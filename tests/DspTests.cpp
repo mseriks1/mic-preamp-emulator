@@ -666,6 +666,44 @@ void testPreampCircuitTg()
     check (thd ("PRE-TG Class A") > 3.0 * thd ("PRE-312 Op-amp"), "PRE-TG: mer forvrengning enn PRE-312 ved +26 dBu (forhold)", thd ("PRE-TG Class A") / thd ("PRE-312 Op-amp"));
 }
 
+void testPreampCircuitIsa()
+{
+    // ISA: oppgitt bedre enn 0,001 % THD ved 1 kHz.
+    auto s = neutral();
+    s.preamp = mpe::findPreamp ("PRE-ISA Transformer");
+    s.preampGainDb = 14.0;
+    s.character = 0.0;
+    const auto out = render (s, 1000.0, std::pow (10.0, -18.0 / 20.0));
+    const double thd = 100.0 * std::hypot (toneAmplitude (out, 2000.0), toneAmplitude (out, 3000.0)) / toneAmplitude (out, 1000.0);
+    check (thd < 0.002, "PRE-ISA: ca. 0,001 % THD ved +4 dBu (%)", thd);
+}
+
+void testPreampCircuitGrace()
+{
+    // Grace m101: under 0,00085 % THD+N ved +20 dBu, 0,1 % ved +25 dBu (oppgitt maks).
+    auto thdAt = [] (double ampDbfs)
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp ("PRE-GR Clean");
+        s.preampGainDb = 30.0;
+        s.character = 0.0;
+        const auto out = render (s, 1000.0, std::pow (10.0, ampDbfs / 20.0));
+        double sum = 0.0;
+        for (int h = 2; h <= 7; ++h)
+            sum += std::pow (toneAmplitude (out, 1000.0 * h), 2.0);
+        return 100.0 * std::sqrt (sum) / toneAmplitude (out, 1000.0);
+    };
+    const double at20 = thdAt (-18.0), at25 = thdAt (-13.0);
+    check (at20 < 0.002, "PRE-GR: nesten null forvrengning ved +20 dBu (%)", at20);
+    check (at25 > 0.05 && at25 < 0.2, "PRE-GR: ca. 0,1 % ved +25 dBu (%)", at25);
+    // Høy inngangsimpedans: R-121 nesten upåvirket, mot ca. 4 dB tap i PRE-73.
+    const auto& m = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), "RB-121 Ribbon")];
+    double w = 0.0;
+    for (const auto& b : mpe::Engine::loadingBands (m, mpe::preamps()[(size_t) mpe::findPreamp ("PRE-GR Clean")]))
+        w = std::min (w, b.gainDb);
+    check (w > -1.0, "PRE-GR: R-121 taper under 1 dB mot 8,1 kOhm (dB)", w);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -851,6 +889,8 @@ int main()
     testPreampCircuit73();
     testPreampCircuit312();
     testPreampCircuitTg();
+    testPreampCircuitIsa();
+    testPreampCircuitGrace();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

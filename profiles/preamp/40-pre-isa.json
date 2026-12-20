@@ -3,7 +3,7 @@
   "kind": "preamp",
   "name": "PRE-ISA Transformer",
   "inspiredBy": "Focusrite ISA One / ISA 428",
-  "description": "Transformer-coupled class A: clean and open, extended top, gentle colour",
+  "description": "Transformer-coupled input (Lundahl) and very clean, wide-band transistor amplifier: natural, slightly forward, flattering; impedance switch shapes passive mics",
   "basis": "estimate",
   "shape": "classA",
   "asymmetry": 0.08,
@@ -12,28 +12,26 @@
   "preFilter": [
     {
       "type": "highpass",
-      "freq": 15,
+      "freq": 10,
       "gain": 0,
       "q": 0.707
     }
   ],
-  "postFilter": [
-    {
-      "type": "peak",
-      "freq": 100,
-      "gain": 0.3,
-      "q": 0.8
-    },
-    {
-      "type": "highshelf",
-      "freq": 18000,
-      "gain": 0.5,
-      "q": 0.7
-    }
-  ],
+  "postFilter": [],
   "voicing": {
     "compressionDb": 0.5,
     "soften": 0.1,
     "basis": "estimate"
+  },
+  "circuit": {
+    "inputImpedanceOhm": 1400,
+    "maxOutputDbu": 26,
+    "thdRefDbu": 4,
+    "thdRefPct": 0.001,
+    "knee": 10,
+    "outputTransformerSatDbu": 0,
+    "basis": "published",
+    "notes": "ISA 110 design (Rupert Neve heritage): Lundahl LL1538 input transformer with a Zobel network, low-distortion transistor amplifier, electronic output (no output transformer documented). Input impedance switch: 600 ohm, 1.4 kOhm (ISA, used here), 2.4 kOhm and 6.8 kOhm. THD better than 0.001 % at 1 kHz with 30 dB gain; -3 dB at 16 Hz and 118 kHz at maximum gain. Max output level is not published (+26 dBu is an estimate) and the knee is set sharp (estimate) because it is a feedback design.",
+    "reference": "https://www.soundonsound.com/reviews/focusrite-isa-one ; https://us.focusrite.com/mic-pres/isa-one/specifications"
   }
 }
