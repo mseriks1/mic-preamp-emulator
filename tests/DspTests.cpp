@@ -475,6 +475,32 @@ void testManleyRc()
     check (h3At (50.0) > h3At (1000.0) + 6.0, "LD-RC Tube: trafoen metter i bassen (dB mer H3 ved 50 Hz)", h3At (50.0) - h3At (1000.0));
 }
 
+void testFetFamily()
+{
+    // U 47 fet: tilbakekoblet trinn, nesten rett til taket og så et brått knekk.
+    // Forvrengningen stiger derfor mer fra 6 dB under til 6 dB over maks enn i LD-87 FET.
+    auto rise = [] (const char* mic, int h)
+    {
+        return harmonicAtMax (mic, 6.0, h) - harmonicAtMax (mic, -6.0, h);
+    };
+    const double r47 = rise ("LD-47 FET", 3), r87 = rise ("LD-87 FET", 3);
+    check (r47 > r87 + 6.0, "LD-47 FET: brattere knekk enn LD-87 FET (dB mer H3-økning)", r47 - r87);
+
+    // U 87 Ai har utgangstrafo, TLM 103 ikke: ved 50 Hz og 125 dB SPL gir 87 mye mer 3. harmonisk.
+    auto h3At50 = [] (const char* mic)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        s.sourceSplDb = 125.0;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, 50.0, fs) / 20.0) * 0.5;
+        const auto out = render (s, 50.0, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 150.0) / toneAmplitude (out, 50.0) + 1e-12);
+    };
+    const double t87 = h3At50 ("LD-87 FET"), t103 = h3At50 ("LD-103");
+    check (t87 > t103 + 10.0, "LD-87 FET: trafoen gir bass-forvrengning som den trafoløse LD-103 ikke har (dB)", t87 - t103);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -653,6 +679,7 @@ int main()
     testC12FixedBias();
     testC800Pentode();
     testManleyRc();
+    testFetFamily();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

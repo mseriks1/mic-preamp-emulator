@@ -3,7 +3,7 @@
   "kind": "target",
   "name": "LD-103",
   "inspiredBy": "Neumann TLM 103",
-  "description": "Transformerless condenser: flat mids, about +4 dB presence and air from 6 kHz",
+  "description": "Transformerless condenser: flat mids, about +4 dB presence and air from 6 kHz, very low noise and very clean",
   "basis": "published",
   "measured": false,
   "gradientFactor": 0.5,
@@ -65,5 +65,14 @@
     "curve": "tools/measure/published/neumann-tlm103.csv",
     "fitRmsDb": 0.029,
     "reference": "Neumann TLM 103 product page"
+  },
+  "model": {
+    "preEmphasis": [],
+    "feedbackDb": 12,
+    "psuSagDb": 0.05,
+    "psuMs": 80,
+    "basis": "estimate",
+    "notes": "K 103 capsule: the front half of the K 87/K 870 (single diaphragm and back electrode, fixed cardioid). Transformerless (TLM) output: an electronic stage drives the line directly and a separate circuit takes power from the phantom feed, so there is no transformer saturation and distortion stays very low until the stage clips. Feedback amount is an estimate.",
+    "reference": "Capsule, transformerless circuit, 7 dB-A, flat to 5 kHz then about +4 dB: https://www.soundonsound.com/reviews/neumann-tlm103"
   }
 }

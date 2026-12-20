@@ -87,11 +87,11 @@ Resultatet blir aldri bedre enn den svakeste av de to profilene, så se på `bas
 | Name in plugin | Character | Inspired by | Basis |
 | --- | --- | --- | --- |
 | LD-47 Tube | Tube condenser: lean lows, smooth presence and air | Neumann U 47 | derived |
-| LD-47 FET | FET condenser: flat lows, forward presence around 3-7 kHz | Neumann U 47 fet | derived |
+| LD-47 FET | FET condenser: K47 capsule like the U 47, forward presence around 3-7 kHz, very clean until it runs out of headroom, then clips abruptly | Neumann U 47 fet | derived |
 | LD-49 Tube | Tube condenser: forward upper mids, soft and dark top | Neumann M 49 | derived |
 | LD-67 Tube | Tube condenser: tamed lows, open presence, sweet air | Neumann U 67 | published |
-| LD-87 FET | FET condenser: balanced with mild presence and air | Neumann U 87 Ai | published |
-| LD-103 | Transformerless condenser: flat mids, about +4 dB presence and air from 6 kHz | Neumann TLM 103 | published |
+| LD-87 FET | FET condenser: balanced with mild presence and air, output transformer that thickens loud low end | Neumann U 87 Ai | published |
+| LD-103 | Transformerless condenser: flat mids, about +4 dB presence and air from 6 kHz, very low noise and very clean | Neumann TLM 103 | published |
 | LD-67 FET | FET condenser voiced after the U 67: soft presence, gently rolled-off top | Neumann TLM 67 | published |
 | LD-147 Tube | Tube condenser: upper-mid and air lift, slightly lean low end | Neumann M 147 Tube | published |
 | LD-107 | Modern multi-pattern FET condenser: neutral with an air lift around 11 kHz | Neumann TLM 107 | published |
@@ -193,11 +193,11 @@ THD ved 1 kHz når en tone ved 0 dBFS svarer til gitt lydtrykk (fra `DspTests`):
 | Mikrofon | 110 dB | 120 dB | 130 dB SPL |
 | --- | --- | --- | --- |
 | LD-47 Tube | 0,20 | 0,63 | 2,01 |
-| LD-47 FET | 0,00 | 0,02 | 0,10 |
+| LD-47 FET | 0,00 | 0,00 | 0,00 |
 | LD-49 Tube | 0,09 | 0,28 | 0,89 |
 | LD-67 Tube | 0,32 | 1,01 | 3,51 |
-| LD-87 FET | 0,10 | 1,07 | 10,27 |
-| LD-103 | 0,00 | 0,01 | 0,06 |
+| LD-87 FET | 0,10 | 1,24 | 11,40 |
+| LD-103 | 0,00 | 0,00 | 0,01 |
 | LD-67 FET | 1,78 | 14,01 | 32,30 |
 | LD-147 Tube | 0,32 | 1,00 | 3,29 |
 | LD-107 | 0,00 | 0,00 | 0,03 |
@@ -209,7 +209,7 @@ THD ved 1 kHz når en tone ved 0 dBFS svarer til gitt lydtrykk (fra `DspTests`):
 | LD-414 XLS | 0,00 | 0,01 | 0,04 |
 | LD-251 Tube | 0,16 | 0,50 | 1,58 |
 | LD-800 Tube | 0,04 | 0,11 | 0,49 |
-| LD-RC Tube | 0,03 | 0,09 | 0,28 |
+| LD-RC Tube | 0,00 | 0,00 | 0,02 |
 | SD-451 | 0,00 | 0,01 | 0,04 |
 | SD-84 | 0,01 | 0,06 | 0,50 |
 | SD-184 | 0,00 | 0,01 | 0,06 |
@@ -335,7 +335,7 @@ med. Egenstøyen er regnet fra brukermanualen, resten er anslag.
 | Trinn | I modellen | Grunnlag |
 | --- | --- | --- |
 | Senterfestet 1"-kapsel, 6 µm, enkeltsidig aktiv | Åpen og utstrakt topp (nærvær 5 kHz, luft over 10 kHz), fyldig bunn; 10 Hz–30 kHz | [Manual](https://c3.zzounds.com/media/Manley_Reference_Tube_Microphones_Manual-541d9ab93da1ff5b1e50e481ab856799.pdf) |
-| 12AX7 med negativ tilbakekobling | Begge triodene som ett forsterkertrinn med tilbakekobling (paden endrer tilbakekoblingen): svært lav og nesten symmetrisk forvrengning ved vanlige nivåer. Maks-nivå anslått til 135 dB SPL (manualen oppgir 150 dB for kapselen) | Manual (THD <0,05 % ved -40 dBV) |
+| 12AX7 med negativ tilbakekobling | Begge triodene som ett forsterkertrinn med tilbakekobling (paden endrer tilbakekoblingen), modellert med tilbakekoblingskurven (14 dB, anslag): svært lav og nesten symmetrisk forvrengning ved vanlige nivåer. Maks-nivå anslått til 135 dB SPL (manualen oppgir 150 dB for kapselen) | Manual (THD <0,05 % ved -40 dBV) |
 | Manley 7227-utgangstrafo | Nikkelkjerne, bifilar, mu-metall: mild bassmetning fra ca. 128 dB SPL | Manual; nivået er anslag |
 | Lineær PSU1 | Godt regulert, lite sag (0,2 dB) | Manual |
 | Egenstøy | -101 dBV A-veid ved 17 mV/Pa gir 28 dB-A | Manual |
@@ -344,7 +344,33 @@ Test: ved 110 dB SPL har LD-RC Tube ca. 22 dB mindre 2. harmonisk enn LD-67 Tube
 mye mer forvrengning ved 50 Hz enn ved 1 kHz når den drives hardt. Lytteeksempler ligger i
 `lytteeksempler-manley-rc/`, med emulert C-800G til sammenligning.
 
-**Neste mikrofoner**: FET-mikrofonene (U 47 fet, U 87, KM 84 m.fl.), deretter båndmikrofonene.
+**FET-mikrofonene U 47 fet, U 87 Ai og TLM 103, ferdig som nummer åtte til ti.** Nytt i modellen:
+negativ tilbakekobling (`model.feedbackDb`). Et tilbakekoblet trinn er nesten helt rett til det går tomt,
+og knekker så brått; tilbakekoblingen tar også ned asymmetrien, så 2. harmonisk kommer først nær taket.
+Kalibreringen til 0,5 % THD ved oppgitt maks-nivå gjelder fortsatt. Brukt på U 47 fet, TLM 103 og Manley RC.
+
+| Mikrofon | I modellen | Grunnlag |
+| --- | --- | --- |
+| U 47 fet (LD-47 FET) | K 47/49-kapsel (samme som U 47). 2N3819-FET inn i en diskret op-amp av fem transistorer med tilbakekobling (padden virker ved å øke tilbakekoblingen), 20 dB anslått. Regulert 43 V-skinne fra phantom (0,5 mA), så ingen sag. Utgangstrafo. 137 dB / 18 dB-A | [Sound On Sound](https://www.soundonsound.com/reviews/neumann-u47-fet), Neumann |
+| U 87 Ai (LD-87 FET) | K 870-kapsel. FET-impedansomformer og utgangstrafo; trafoen metter i bassen fra ca. 124 dB SPL (anslag). Går på 48 V phantom med bare 0,8 mA gjennom 6,8 kΩ, så kraftige partier trekker forsyningen litt ned (0,3 dB, anslag). 0,5 % THD ved 117 dB, 12 dB-A | [Neumann-datablad](https://cf3.zzounds.com/media/cata0144-d69be45ec5d2a7589799aa37b50af4bb.PDF), [Wikipedia](https://en.wikipedia.org/wiki/Neumann_U_87) |
+| TLM 103 (LD-103) | K 103-kapsel: fremre halvdel av K 87/K 870, fast nyre. Trafoløs utgang, så ingen trafometning; svært ren til trinnet klipper (tilbakekobling 12 dB, anslag). 138 dB / 7 dB-A | [Sound On Sound](https://www.soundonsound.com/reviews/neumann-tlm103), Neumann |
+
+Tester: LD-47 FET har et mye brattere knekk enn LD-87 FET (3. harmonisk stiger 41 dB mer fra 6 dB
+under til 6 dB over maks), og ved 50 Hz og 125 dB SPL gir LD-87 FET tydelig trafoforvrengning som
+den trafoløse LD-103 ikke har.
+
+Sjekk mot VK-opptakene (tonal forskjell til ekte mikrofon, uendret U 87 Ai → emulert):
+
+| Mål | Kvinne | Mann |
+| --- | --- | --- |
+| TLM 103 | 1,80 → 1,57 dB | 2,69 → 2,59 dB |
+| U 47 fet | 2,01 → 1,87 dB | 1,45 → 1,17 dB |
+
+Begge går riktig vei, men forbedringen er liten. Det meste av restavviket er forskjell mellom
+opptakene (ulike tagninger), og U 47 fet-kurven er avledet fra de samme opptakene, så den sjekken er
+ikke uavhengig. Lytteeksempler i `lytteeksempler-fet/`, med ekte og emulert side om side.
+
+**Neste mikrofoner**: de øvrige FET-mikrofonene (TLM 67, TLM 49, U 87-forløperne, 414, KM 84/184, 451), deretter båndmikrofonene.
 
 ### Hva opptakene kunne vise, og ikke
 

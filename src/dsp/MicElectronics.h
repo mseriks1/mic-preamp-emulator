@@ -14,10 +14,29 @@ namespace mpe::electronics
 
 enum class Amp { Passive, Fet, Tube };
 
+// Negativ tilbakekobling rundt trinnet: kurven holdes nesten rett til trinnet går tomt,
+// og knekker så brått (kne-skarphet n). Tilbakekoblingen tar også ned asymmetrien, så det
+// som er igjen av 2. harmonisk kommer først nær taket. Småsignalforsterkning 1.
+inline float feedbackShape (float x, float n, float asym) noexcept
+{
+    const float ceiling = x >= 0.0f ? 1.0f + asym : 1.0f - asym;
+    const float r = std::abs (x) / ceiling;
+    return x / std::pow (1.0f + std::pow (r, n), 1.0f / n);
+}
+
+// Kne-skarphet for en gitt tilbakekobling (dB): 0 dB gir 0 (ingen tilbakekobling).
+inline float feedbackKnee (double feedbackDb) noexcept
+{
+    return feedbackDb > 0.0 ? (float) (2.0 + feedbackDb / 4.0) : 0.0f;
+}
+
 // Forsterkertrinnets kurve. Rør: myk, asymmetrisk (mest 2. harmonisk).
 // FET: hardere kne, mindre asymmetri. Begge har småsignalforsterkning 1.
-inline float ampShape (Amp amp, float x, float asym) noexcept
+// Med tilbakekobling (knee > 0) brukes feedbackShape i stedet.
+inline float ampShape (Amp amp, float x, float asym, float knee = 0.0f) noexcept
 {
+    if (knee > 0.0f && amp != Amp::Passive)
+        return feedbackShape (x, knee, asym * 0.3f);
     switch (amp)
     {
         case Amp::Tube:    return saturation::asymTanh (x, 1.0f, asym);

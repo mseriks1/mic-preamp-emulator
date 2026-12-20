@@ -174,6 +174,7 @@ public:
         micAmp = target.amp;
         micAsym = (float) target.ampAsymmetry;
         micAmpGain = (float) target.ampGain;
+        micKnee = electronics::feedbackKnee (target.feedbackDb);
         micScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.maxSplDb));
         micTransformer = target.transformer;
         trafoScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.transformerSatDb));
@@ -389,7 +390,7 @@ private:
                             kEff = k / gGain;
                             asym = micAsym + biasShift * std::min (st.bias, 1.0f);
                         }
-                        x = electronics::ampShape (micAmp, kEff * u, asym) / kEff * gGain * invScale;
+                        x = electronics::ampShape (micAmp, kEff * u, asym, micKnee) / kEff * gGain * invScale;
                     }
                     if (useVoicing)
                     {
@@ -469,6 +470,7 @@ private:
     std::unique_ptr<juce::dsp::Oversampling<float>> micOversampling, preOversampling;
 
     electronics::Amp micAmp = electronics::Amp::Passive;
+    float micKnee = 0.0f;
     float micAsym = 0.0f, micAmpGain = 1.0f, micScale = 1.0f, trafoScale = 1.0f, noiseRms = 0.0f;
     bool micTransformer = false;
     float trafoGain = 1.0f, voicingK = 0.0f;

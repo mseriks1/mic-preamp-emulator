@@ -66,6 +66,7 @@
     "psuMs": 150,
     "basis": "estimate",
     "notes": "Centre-fixed, single-sided active 1 inch capsule with 6 micron film, 12AX7 dual triode wired as one gain block with negative feedback (the pad changes the feedback), so distortion stays very low until the stage runs out of headroom and the curve is nearly symmetric. Manley 7227 output transformer (nickel core, bifilar, mu-metal shield) saturates gently in the bass at high levels. Linear PSU1 supply, well regulated, so little sag. 10 Hz-30 kHz. Amounts are estimates.",
-    "reference": "Owner's manual: 12AX7, feedback pad, Manley 7227 transformer, 10 Hz-30 kHz, 17 mV/Pa, -101 dBV A, THD <0.05 % at -40 dBV: https://c3.zzounds.com/media/Manley_Reference_Tube_Microphones_Manual-541d9ab93da1ff5b1e50e481ab856799.pdf ; product page https://www.manley.com/pro/refcard"
+    "reference": "Owner's manual: 12AX7, feedback pad, Manley 7227 transformer, 10 Hz-30 kHz, 17 mV/Pa, -101 dBV A, THD <0.05 % at -40 dBV: https://c3.zzounds.com/media/Manley_Reference_Tube_Microphones_Manual-541d9ab93da1ff5b1e50e481ab856799.pdf ; product page https://www.manley.com/pro/refcard",
+    "feedbackDb": 14
   }
 }

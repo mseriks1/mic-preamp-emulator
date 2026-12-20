@@ -3,7 +3,7 @@
   "kind": "target",
   "name": "LD-87 FET",
   "inspiredBy": "Neumann U 87 Ai",
-  "description": "FET condenser: balanced with mild presence and air",
+  "description": "FET condenser: balanced with mild presence and air, output transformer that thickens loud low end",
   "basis": "published",
   "measured": false,
   "gradientFactor": 0.5,
@@ -15,7 +15,8 @@
     "maxSplDb": 117,
     "selfNoiseDbA": 12,
     "basis": "published",
-    "reference": "https://www.neumann.com/en-gb/products/microphones/u-87-ai/"
+    "reference": "https://www.neumann.com/en-gb/products/microphones/u-87-ai/",
+    "transformerSatDb": 124
   },
   "voicing": {
     "harmonicsDb": -58,
@@ -71,5 +72,16 @@
     "curve": "tools/measure/published/neumann-u87ai-cardioid.csv",
     "fitRmsDb": 0.044,
     "reference": "Neumann U 87 Ai product page, cardioid chart"
+  },
+  "model": {
+    "preEmphasis": [],
+    "feedbackDb": 0,
+    "psuSagDb": 0.3,
+    "psuMs": 100,
+    "biasShift": 0.03,
+    "biasShiftMs": 60,
+    "basis": "estimate",
+    "notes": "K 870 dual-diaphragm capsule (derived from the U 67's K 67/K 87), FET impedance converter and output transformer, powered from 48 V phantom at only 0.8 mA through the 6.8 kOhm feed resistors, so loud passages pull the supply down a little (sag). The original 1967 U 87 also ran on two 22.5 V batteries; the 1986 Ai has 10 dB more sensitivity and 3 dB better S/N than the U 87 i. Transformer saturation level and sag are estimates.",
+    "reference": "0.5 % THD at 117 dB (127 dB padded), 12 dB-A cardioid, 0.8 mA: https://cf3.zzounds.com/media/cata0144-d69be45ec5d2a7589799aa37b50af4bb.PDF ; history: https://en.wikipedia.org/wiki/Neumann_U_87"
   }
 }

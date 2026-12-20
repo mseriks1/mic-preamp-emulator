@@ -59,6 +59,7 @@ struct MicProfile
     double gridThreshold = 0.5;
     double gridLoadLfDb = 0.0;
     double psuSagDb = 0.0;
+    double feedbackDb = 0.0;        // negativ tilbakekobling rundt trinnet (0 = ingen)
     double psuMs = 120.0;
     std::string modelBasis = "estimate";
     std::string modelReference;

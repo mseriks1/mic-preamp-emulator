@@ -3,7 +3,7 @@
   "kind": "target",
   "name": "LD-47 FET",
   "inspiredBy": "Neumann U 47 fet",
-  "description": "FET condenser: flat lows, forward presence around 3-7 kHz",
+  "description": "FET condenser: K47 capsule like the U 47, forward presence around 3-7 kHz, very clean until it runs out of headroom, then clips abruptly",
   "basis": "derived",
   "measured": false,
   "gradientFactor": 0.5,
@@ -77,5 +77,14 @@
     "curve": "tools/measure/published/vk-u47-fet.csv",
     "fitRmsDb": 0.202,
     "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  },
+  "model": {
+    "preEmphasis": [],
+    "feedbackDb": 20,
+    "psuSagDb": 0.0,
+    "biasShift": 0.0,
+    "basis": "estimate",
+    "notes": "K 47/49 dual-diaphragm capsule (the U 47 capsule). A 2N3819 FET buffer feeds a discrete op-amp of five transistors with negative feedback around the FET (the 10 dB pad works by adding feedback), driving an output transformer whose secondaries switch series/parallel for -6 dB. A sixth transistor regulates a 43 V rail from phantom (0.5 mA), so the supply does not sag. Feedback keeps it almost linear until it runs out of headroom; the amount (20 dB) is an estimate.",
+    "reference": "Circuit, regulator, pad, transformer switch, 8 mV/Pa, 18 dB-A, 137 dB: https://www.soundonsound.com/reviews/neumann-u47-fet"
   }
 }

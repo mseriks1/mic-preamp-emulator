@@ -145,6 +145,14 @@ namespace
         p.gridLoadLfDb  = std::clamp ((double) m.getProperty ("gridLoadLfDb", 0.0), 0.0, 6.0);
         p.psuSagDb    = std::clamp ((double) m.getProperty ("psuSagDb", 0.0), 0.0, 6.0);
         p.psuMs       = std::clamp ((double) m.getProperty ("psuMs", 120.0), 1.0, 2000.0);
+        p.feedbackDb  = std::clamp ((double) m.getProperty ("feedbackDb", 0.0), 0.0, 40.0);
+        if (p.feedbackDb > 0.0 && p.amp != electronics::Amp::Passive)
+        {
+            const auto amp = p.amp;
+            const auto asym = (float) p.ampAsymmetry;
+            const auto knee = electronics::feedbackKnee (p.feedbackDb);
+            p.ampGain = electronics::gainForThd ([amp, asym, knee] (float x) { return electronics::ampShape (amp, x, asym, knee); }, 0.005);
+        }
         p.modelBasis  = m.getProperty ("basis", "estimate").toString().toStdString();
         p.modelReference = m.getProperty ("reference", "").toString().toStdString();
         return true;
