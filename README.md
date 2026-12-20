@@ -447,7 +447,19 @@ Tester: 0,06 % THD ved +20 dBu (1 kHz), 0,08 % ved 40 Hz, mest 2. harmonisk, næ
 Lytteeksempler i `lytteeksempler-neve1073/`: emulert U 67 Vintage uten preamp og gjennom 1073 ved gain
 10, 22 og 30, og R-121 uten og med 1073.
 
-**Neste**: API 312, deretter de andre preampene én om gangen.
+**API 312 (PRE-312 Op-amp), ferdig som nummer to.**
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Inngangstrafo | Ca. 1:7, gir mye av forsterkningen (nyere: API 2516). Inngangsimpedans 1500 Ω (anslag) | [Sound On Sound](https://www.soundonsound.com/reviews/api-312) |
+| 2520 diskret op-amp | Tak ved +31 dBu (publisert). Kneet er satt skarpt (anslag), siden referansepunktet ligger 27 dB under taket. Lav forvrengning er 2. harmonisk; 0,02 % ved +4 dBu (anslag under publisert 0,03 % THD+N ved 60 dB gain, der støyen utgjør mye) | Sound On Sound |
+| Utgangstrafo API 2503 | Kvadrifilar, 1:3; bassmetning fra ca. +33 dBu (anslag) | Sound On Sound |
+
+Tester: mest 2. harmonisk ved +4 dBu, og forholdet H3/H2 øker kraftig ved +28 dBu (som anmelderen
+målte: fra 2. mot 3. harmonisk når nivået stiger); ved +20 dBu er den renere enn 1073 (0,12 % mot
+1073s metning nærmere taket). Lytteeksempler i `lytteeksempler-api312/`, med 1073 til sammenligning.
+
+**Neste**: Chandler TG2, deretter de andre preampene én om gangen.
 
 ### Hva opptakene kunne vise, og ikke
 

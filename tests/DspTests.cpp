@@ -180,8 +180,10 @@ void testPreampHarmonics()
     auto classA = neutral();
     classA.preamp = mpe::findPreamp ("PRE-73 Class A");
     classA.preampGainDb = 24.0;
+    // PRE-312 har nå en kalibrert kretsmodell (mest 2. harmonisk ved lave nivåer, se
+    // testPreampCircuit312); den enkle op-amp-kurven testes med PRE-4K.
     auto opAmp = classA;
-    opAmp.preamp = mpe::findPreamp ("PRE-312 Op-amp");
+    opAmp.preamp = mpe::findPreamp ("PRE-4K Console");
     auto gentle = classA;
     gentle.preampGainDb = 6.0;
 
@@ -617,6 +619,27 @@ void testPreampCircuit73()
     check (worst ("LD-87 FET") > -0.1, "PRE-73: aktiv kondensator påvirkes nesten ikke (dB)", worst ("LD-87 FET"));
 }
 
+void testPreampCircuit312()
+{
+    // API 312: +31 dBu maks; lav forvrengning mest 2. harmonisk, som går mot 3. når nivået stiger.
+    auto harm = [] (double gainDb, double ampDbfs, int h)
+    {
+        auto s = neutral();
+        s.preamp = mpe::findPreamp ("PRE-312 Op-amp");
+        s.preampGainDb = gainDb;
+        s.character = 0.0;
+        const auto out = render (s, 1000.0, std::pow (10.0, ampDbfs / 20.0));
+        return toneAmplitude (out, 1000.0 * h) / toneAmplitude (out, 1000.0);
+    };
+    // +4 dBu: gain 10, -14 dBFS. +28 dBu: gain 30, -10 dBFS.
+    const double lowH2 = harm (10.0, -14.0, 2), lowH3 = harm (10.0, -14.0, 3);
+    const double hiH2 = harm (30.0, -10.0, 2), hiH3 = harm (30.0, -10.0, 3);
+    check (lowH2 > 2.0 * lowH3, "PRE-312: mest 2. harmonisk ved +4 dBu (H2/H3)", lowH2 / lowH3);
+    check (hiH3 / hiH2 > 4.0 * (lowH3 / lowH2), "PRE-312: går mot 3. harmonisk ved +28 dBu (økning i H3/H2)", (hiH3 / hiH2) / (lowH3 / lowH2));
+    const double clean = 100.0 * std::hypot (harm (30.0, -18.0, 2), harm (30.0, -18.0, 3));
+    check (clean < 0.2, "PRE-312: mer headroom enn PRE-73, ren ved +20 dBu (% THD)", clean);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -800,6 +823,7 @@ int main()
     testAllCombinationsFitFilterChain();
     testRibbonExcursion();
     testPreampCircuit73();
+    testPreampCircuit312();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();
