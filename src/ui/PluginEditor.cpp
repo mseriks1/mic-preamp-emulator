@@ -2,6 +2,8 @@
 
 #include "../PluginProcessor.h"
 
+#include <BrandData.h>
+
 namespace mpe::ui
 {
 namespace
@@ -192,6 +194,7 @@ Editor::Editor (MicPreampEmulatorProcessor& p)
     : AudioProcessorEditor (p), processor (p)
 {
     setLookAndFeel (&theme);
+    wordmark = juce::Drawable::createFromImageData (BrandData::artinodondark_svg, BrandData::artinodondark_svgSize);
     auto& state = p.state;
 
     fillMicMenu (source.menu, mpe::sourceMics(), true);
@@ -287,19 +290,19 @@ void Editor::paint (juce::Graphics& g)
     g.setColour (colours::cardEdge);
     g.fillRect (header.withTop (header.getBottom() - 1.0f));
 
-    // Logo: a small capsule outline.
-    const auto logo = juce::Rectangle<float> (16.0f, 26.0f).withCentre ({ 36.0f, 32.0f });
-    g.setColour (colours::accent);
-    g.drawRoundedRectangle (logo, 8.0f, 2.0f);
-    for (int i = 0; i < 3; ++i)
-        g.drawHorizontalLine ((int) (logo.getY() + 8.0f + 5.0f * (float) i), logo.getX() + 4.0f, logo.getRight() - 4.0f);
+    // ARTINOD wordmark, a thin divider, then the product name.
+    const auto markArea = juce::Rectangle<float> (24.0f, 22.0f, 168.0f, 20.0f);
+    if (wordmark != nullptr)
+        wordmark->drawWithin (g, markArea, juce::RectanglePlacement::xLeft | juce::RectanglePlacement::yMid, 1.0f);
+    g.setColour (colours::cardEdge.brighter (0.3f));
+    g.fillRect (juce::Rectangle<float> (208.0f, 18.0f, 1.0f, 28.0f));
 
     g.setColour (colours::text);
-    g.setFont (juce::FontOptions (21.0f, juce::Font::bold));
-    g.drawText ("MIC PREAMP EMULATOR", juce::Rectangle<float> (58.0f, 12.0f, 400.0f, 24.0f), juce::Justification::centredLeft);
+    g.setFont (juce::FontOptions (19.0f, juce::Font::bold));
+    g.drawText ("MIC PREAMP EMULATOR", juce::Rectangle<float> (226.0f, 12.0f, 400.0f, 24.0f), juce::Justification::centredLeft);
     g.setColour (colours::textDim);
     g.setFont (juce::FontOptions (13.0f));
-    g.drawText ("Fredrikstad Studio", juce::Rectangle<float> (58.0f, 36.0f, 400.0f, 16.0f), juce::Justification::centredLeft);
+    g.drawText ("Mic and preamp modelling", juce::Rectangle<float> (226.0f, 35.0f, 400.0f, 16.0f), juce::Justification::centredLeft);
     g.drawText ("v" JucePlugin_VersionString, header.reduced (20.0f, 0.0f), juce::Justification::centredRight);
 
     // Arrows between the cards show the signal flow.

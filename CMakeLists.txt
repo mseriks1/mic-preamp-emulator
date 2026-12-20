@@ -33,8 +33,9 @@ target_sources(mpe_dsp INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/dsp/Profiles.cp
 target_link_libraries(mpe_dsp INTERFACE mpe_profiles)
 
 juce_add_plugin(MicPreampEmulator
-    COMPANY_NAME "Fredrikstad Studio"
-    PLUGIN_MANUFACTURER_CODE Frst
+    COMPANY_NAME "ARTINOD"
+    BUNDLE_ID com.artinod.micpreampemulator
+    PLUGIN_MANUFACTURER_CODE Artn
     PLUGIN_CODE Mpe1
     FORMATS AU VST3 Standalone
     PRODUCT_NAME "Mic Preamp Emulator"
@@ -44,6 +45,10 @@ juce_add_plugin(MicPreampEmulator
     COPY_PLUGIN_AFTER_BUILD FALSE
     NEEDS_WEB_BROWSER FALSE
     NEEDS_CURL FALSE)
+
+juce_add_binary_data(mpe_brand HEADER_NAME BrandData.h NAMESPACE BrandData SOURCES
+    assets/brand/artinod-on-dark.svg
+    assets/brand/artinod-a-on-dark.svg)
 
 target_sources(MicPreampEmulator PRIVATE
     src/PluginProcessor.cpp
@@ -57,6 +62,7 @@ target_compile_definitions(MicPreampEmulator PUBLIC
 target_link_libraries(MicPreampEmulator
     PRIVATE
         mpe_dsp
+        mpe_brand
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC

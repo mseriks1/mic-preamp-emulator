@@ -72,6 +72,7 @@ private:
 
     MicPreampEmulatorProcessor& processor;
     Theme theme;
+    std::unique_ptr<juce::Drawable> wordmark;
     juce::TooltipWindow tooltips { this, 600 };
 
     juce::Component content; // laid out at design size, scaled to the window
