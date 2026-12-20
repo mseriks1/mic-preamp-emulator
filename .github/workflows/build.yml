@@ -111,6 +111,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/*.zip --repo "${GITHUB_REPOSITORY}" \
-            --prerelease --title "Mic Preamp Emulator ${GITHUB_REF_NAME}" \
-            --notes "Testbygg fra ${GITHUB_SHA::7}. Ikke signert med Apple Developer ID; se INSTALL.txt i zip-filen."
+          T="${GITHUB_REF_NAME}"
+          gh release view "$T" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1 || \
+            gh release create "$T" --repo "${GITHUB_REPOSITORY}" --prerelease \
+              --title "Mic Preamp Emulator $T" \
+              --notes "Testbygg. Ikke signert med Apple Developer ID; se INSTALL.txt i zip-filen."
+          gh release upload "$T" dist/*.zip --repo "${GITHUB_REPOSITORY}" --clobber
