@@ -1,0 +1,19 @@
+Mic Preamp Emulator (pre-release build, not notarized)
+
+Install
+1. Quit your DAW.
+2. Copy "Mic Preamp Emulator.vst3" to ~/Library/Audio/Plug-Ins/VST3/
+3. Copy "Mic Preamp Emulator.component" to ~/Library/Audio/Plug-Ins/Components/
+4. The standalone app can go anywhere, for example /Applications.
+
+macOS will block the files because this build is not signed with an Apple
+Developer ID. Run this once in Terminal after copying:
+
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"Mic Preamp Emulator.vst3"
+  xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Mic Preamp Emulator.component"
+  xattr -dr com.apple.quarantine /Applications/"Mic Preamp Emulator.app"
+
+Logic Pro: if the AU does not appear, run "killall -9 AudioComponentRegistrar"
+and restart Logic, or rescan in Plug-in Manager.
+
+Universal binary: runs natively on Apple Silicon and Intel Macs.

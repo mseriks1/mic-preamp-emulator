@@ -1,0 +1,5 @@
+Mic Preamp Emulator (pre-release build, not signed)
+
+Copy "Mic Preamp Emulator.vst3" to C:\Program Files\Common Files\VST3\
+The standalone .exe can go anywhere. Windows SmartScreen may warn because the
+build is not signed: choose "More info" and "Run anyway".

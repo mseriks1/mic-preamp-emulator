@@ -4,6 +4,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include <atomic>
+
 class MicPreampEmulatorProcessor final : public juce::AudioProcessor
 {
 public:
@@ -34,6 +36,9 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     juce::AudioProcessorValueTreeState state;
+
+    // Peak levels since the editor last read them (for the meters).
+    std::atomic<float> inputPeak { 0.0f }, outputPeak { 0.0f };
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();

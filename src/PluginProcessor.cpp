@@ -1,4 +1,5 @@
 #include "PluginProcessor.h"
+#include "ui/PluginEditor.h"
 
 namespace ids
 {
@@ -111,14 +112,23 @@ void MicPreampEmulatorProcessor::processBlock (juce::AudioBuffer<float>& buffer,
 
     engine.setSettings (readSettings());
 
+    auto storeMax = [] (std::atomic<float>& peak, float v)
+    {
+        auto prev = peak.load();
+        while (v > prev && ! peak.compare_exchange_weak (prev, v)) {}
+    };
+    const int n = buffer.getNumSamples();
+    storeMax (inputPeak, buffer.getMagnitude (0, n));
+
     juce::dsp::AudioBlock<float> block (buffer);
     engine.process (block);
+
+    storeMax (outputPeak, buffer.getMagnitude (0, n));
 }
 
 juce::AudioProcessorEditor* MicPreampEmulatorProcessor::createEditor()
 {
-    // Prototype: standard parameterpanel. Eget grensesnitt kommer senere.
-    return new juce::GenericAudioProcessorEditor (*this);
+    return new mpe::ui::Editor (*this);
 }
 
 void MicPreampEmulatorProcessor::getStateInformation (juce::MemoryBlock& destData)

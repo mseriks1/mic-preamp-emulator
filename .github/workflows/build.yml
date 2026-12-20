@@ -3,6 +3,7 @@ name: Bygg og test
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
   workflow_dispatch:
 
@@ -31,6 +32,8 @@ jobs:
             name: Linux
     runs-on: ${{ matrix.os }}
     name: ${{ matrix.name }}
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -60,3 +63,54 @@ jobs:
             build/MicPreampEmulator_artefacts/Release/AU
             build/MicPreampEmulator_artefacts/Release/Standalone
           if-no-files-found: warn
+
+      - name: Pakk zip (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          A=build/MicPreampEmulator_artefacts/Release
+          D="dist/Mic Preamp Emulator"
+          mkdir -p "$D"
+          cp -R "$A/VST3/Mic Preamp Emulator.vst3" "$A/AU/Mic Preamp Emulator.component" \
+                "$A/Standalone/Mic Preamp Emulator.app" "$D/"
+          for b in "$D"/*; do codesign --force --deep --sign - "$b"; done
+          cp packaging/INSTALL-macOS.txt "$D/INSTALL.txt"
+          ditto -c -k --sequesterRsrc --keepParent "$D" "dist/MicPreampEmulator-macOS.zip"
+
+      - name: Pakk zip (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $A = "build/MicPreampEmulator_artefacts/Release"
+          $D = "dist/Mic Preamp Emulator"
+          New-Item -ItemType Directory -Force -Path $D | Out-Null
+          Copy-Item -Recurse "$A/VST3/Mic Preamp Emulator.vst3" $D
+          Copy-Item "$A/Standalone/Mic Preamp Emulator.exe" $D
+          Copy-Item packaging/INSTALL-Windows.txt "$D/INSTALL.txt"
+          Compress-Archive -Path $D -DestinationPath "dist/MicPreampEmulator-Windows.zip"
+
+      - name: Last opp zip
+        if: runner.os != 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: zip-${{ matrix.name }}
+          path: dist/*.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, measure-tools]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: zip-*
+          merge-multiple: true
+          path: dist
+      - name: Lag GitHub-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.zip --repo "${GITHUB_REPOSITORY}" \
+            --prerelease --title "Mic Preamp Emulator ${GITHUB_REF_NAME}" \
+            --notes "Testbygg fra ${GITHUB_SHA::7}. Ikke signert med Apple Developer ID; se INSTALL.txt i zip-filen."
