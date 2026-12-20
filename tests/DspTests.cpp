@@ -413,6 +413,68 @@ void testC12FixedBias()
     check (c12 > e251 + 1.0, "LD-12 Tube (fast forspenning) gir mer 2. harmonisk enn LD-251 Tube over maks-nivå (dB)", c12 - e251);
 }
 
+namespace
+{
+    double harmonicAtMax (const char* mic, double overMaxDb, int h, double freq = 1000.0)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        const auto& m = mpe::targetMics()[(size_t) s.targetMic];
+        s.sourceSplDb = m.maxSplDb + overMaxDb;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
+        const auto out = render (s, freq, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, h * freq) / toneAmplitude (out, freq));
+    }
+}
+
+void testC800Pentode()
+{
+    // 6AU6A er en pentode: mer symmetrisk kurve enn triodene, så 3. harmonisk
+    // ligger nærmere 2. harmonisk enn i LD-67 Tube.
+    const double c800 = harmonicAtMax ("LD-800 Tube", 2.0, 3) - harmonicAtMax ("LD-800 Tube", 2.0, 2);
+    const double u67 = harmonicAtMax ("LD-67 Tube", 2.0, 3) - harmonicAtMax ("LD-67 Tube", 2.0, 2);
+    check (c800 > u67 + 6.0, "LD-800 Tube (pentode): H3 i forhold til H2 høyere enn LD-67 Tube (dB)", c800 - u67);
+
+    // Peltier-kjølt rør: forspenningen står stille, så H2 vokser lite når nivået går over maks.
+    const double d800 = harmonicAtMax ("LD-800 Tube", 6.0, 2) - harmonicAtMax ("LD-800 Tube", 0.0, 2);
+    const double d12 = harmonicAtMax ("LD-12 Tube", 6.0, 2) - harmonicAtMax ("LD-12 Tube", 0.0, 2);
+    check (d800 < d12, "LD-800 Tube: stabil forspenning, H2 vokser mindre enn i LD-12 Tube (dB)", d12 - d800);
+}
+
+void testManleyRc()
+{
+    const auto& m = mpe::targetMics()[(size_t) mpe::findMic (mpe::targetMics(), "LD-RC Tube")];
+    check (std::abs (m.selfNoiseDbA - 28.0) < 0.6, "LD-RC Tube: egenstøy fra -101 dBV ved 17 mV/Pa", m.selfNoiseDbA);
+
+    // Tilbakekoblet 12AX7: ved vanlig vokalnivå (100 dB SPL) lavere forvrengning enn LD-67 Tube.
+    auto h2At = [] (const char* mic, double spl)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        s.sourceSplDb = spl;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, 1000.0, fs) / 20.0);
+        const auto out = render (s, 1000.0, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 2000.0) / toneAmplitude (out, 1000.0) + 1e-12);
+    };
+    const double rc = h2At ("LD-RC Tube", 110.0), u67 = h2At ("LD-67 Tube", 110.0);
+    check (rc < u67 - 6.0, "LD-RC Tube: tilbakekobling gir mindre H2 enn LD-67 Tube ved 110 dB SPL (dB)", u67 - rc);
+
+    // 7227-trafoen metter i bassen: 50 Hz forvrenger mer enn 1 kHz ved samme nivå over trafoens grense.
+    auto h3At = [] (double freq)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), "LD-RC Tube");
+        s.sourceSplDb = 132.0;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0);
+        const auto out = render (s, freq, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 3.0 * freq) / toneAmplitude (out, freq) + 1e-12);
+    };
+    check (h3At (50.0) > h3At (1000.0) + 6.0, "LD-RC Tube: trafoen metter i bassen (dB mer H3 ved 50 Hz)", h3At (50.0) - h3At (1000.0));
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -589,6 +651,8 @@ int main()
     testM49CircuitModel();
     testEla251Shape();
     testC12FixedBias();
+    testC800Pentode();
+    testManleyRc();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

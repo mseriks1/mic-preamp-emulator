@@ -3,12 +3,12 @@
   "kind": "target",
   "name": "LD-800 Tube",
   "inspiredBy": "Sony C-800G",
-  "description": "Tube condenser: very bright and forward, modern pop vocal",
+  "description": "Tube condenser: bright, glossy and forward with strong presence and air, very clean and quiet (cooled pentode), modern pop and hip-hop vocal",
   "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,
-  "ampAsymmetry": 0.1,
+  "ampAsymmetry": 0.04,
   "electronics": {
     "amp": "tube",
     "transformer": false,
@@ -18,9 +18,9 @@
     "reference": "Computed from S/N 76 dB (re 94 dB SPL) and dynamic range 113 dB at https://pro.sony/en_CA/products/studio-microphones/c-800g"
   },
   "voicing": {
-    "harmonicsDb": -48,
-    "compressionDb": 1.5,
-    "soften": 0.2,
+    "harmonicsDb": -50,
+    "compressionDb": 1.0,
+    "soften": 0.15,
     "basis": "estimate"
   },
   "bands": [
@@ -32,15 +32,39 @@
     },
     {
       "type": "peak",
-      "freq": 3000,
-      "gain": 2,
-      "q": 0.9
+      "freq": 3500,
+      "gain": 2.0,
+      "q": 1.0
+    },
+    {
+      "type": "peak",
+      "freq": 7000,
+      "gain": 1.5,
+      "q": 1.2
+    },
+    {
+      "type": "peak",
+      "freq": 11000,
+      "gain": 4.5,
+      "q": 1.3
     },
     {
       "type": "highshelf",
-      "freq": 7500,
-      "gain": 4.5,
-      "q": 0.6
+      "freq": 17000,
+      "gain": -4.0,
+      "q": 0.7
     }
-  ]
+  ],
+  "model": {
+    "preEmphasis": [],
+    "gridThreshold": 0.6,
+    "gridLoadLfDb": 0.2,
+    "biasShift": 0.02,
+    "biasShiftMs": 80,
+    "psuSagDb": 0.4,
+    "psuMs": 180,
+    "basis": "estimate",
+    "notes": "Dual large-diaphragm capsule (omni/cardioid), 6AU6A PENTODE instead of the usual triode, so the curve is more symmetric and the overtones lean towards odd harmonics. A Peltier element cools the tube, which keeps bias and noise steady: the operating point barely moves on loud peaks (tiny bias shift). The supply uses a valve, so there is some sag. No output transformer is documented. Range 20 Hz-18 kHz, so the top rolls off above that. Amounts are estimates.",
+    "reference": "6AU6A, Peltier cooling, dual diaphragm, -32 dB/Pa, S/N 76 dB, 113 dB dynamic range, 20 Hz-18 kHz: https://pro.sony/en_CA/products/studio-microphones/c-800g ; character and valve supply: https://www.soundonsound.com/reviews/golden-age-premier-ga-800g (review comparing with the C-800G)"
+  }
 }

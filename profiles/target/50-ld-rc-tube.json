@@ -3,23 +3,25 @@
   "kind": "target",
   "name": "LD-RC Tube",
   "inspiredBy": "Manley Reference Cardioid",
-  "description": "Tube condenser: full low end, lifted presence and top",
+  "description": "Tube condenser: open, extended top and full low end, very low distortion from a feedback 12AX7 stage, nickel output transformer",
   "basis": "estimate",
   "measured": false,
   "gradientFactor": 0.5,
   "hasTube": true,
-  "ampAsymmetry": 0.16,
+  "ampAsymmetry": 0.08,
   "electronics": {
     "amp": "tube",
     "transformer": true,
-    "maxSplDb": 125,
-    "selfNoiseDbA": 18,
-    "basis": "estimate"
+    "maxSplDb": 135,
+    "selfNoiseDbA": 28,
+    "transformerSatDb": 128,
+    "basis": "published",
+    "reference": "Self-noise computed from -101 dBV A-weighted at 17 mV/Pa (Manley owner's manual, https://c3.zzounds.com/media/Manley_Reference_Tube_Microphones_Manual-541d9ab93da1ff5b1e50e481ab856799.pdf). The manual gives 150 dB SPL at the capsule; the 1 % point of the electronics is not given, so maxSplDb is an estimate below that."
   },
   "voicing": {
-    "harmonicsDb": -40,
-    "compressionDb": 2.0,
-    "soften": 0.5,
+    "harmonicsDb": -46,
+    "compressionDb": 1.2,
+    "soften": 0.25,
     "basis": "estimate"
   },
   "bands": [
@@ -31,15 +33,39 @@
     },
     {
       "type": "peak",
+      "freq": 350,
+      "gain": -0.5,
+      "q": 0.8
+    },
+    {
+      "type": "peak",
       "freq": 5000,
       "gain": 2.5,
       "q": 0.8
     },
     {
+      "type": "peak",
+      "freq": 10000,
+      "gain": 1.5,
+      "q": 1.2
+    },
+    {
       "type": "highshelf",
-      "freq": 12000,
-      "gain": 2,
+      "freq": 14000,
+      "gain": 2.0,
       "q": 0.7
     }
-  ]
+  ],
+  "model": {
+    "preEmphasis": [],
+    "gridThreshold": 0.7,
+    "gridLoadLfDb": 0.1,
+    "biasShift": 0.03,
+    "biasShiftMs": 100,
+    "psuSagDb": 0.2,
+    "psuMs": 150,
+    "basis": "estimate",
+    "notes": "Centre-fixed, single-sided active 1 inch capsule with 6 micron film, 12AX7 dual triode wired as one gain block with negative feedback (the pad changes the feedback), so distortion stays very low until the stage runs out of headroom and the curve is nearly symmetric. Manley 7227 output transformer (nickel core, bifilar, mu-metal shield) saturates gently in the bass at high levels. Linear PSU1 supply, well regulated, so little sag. 10 Hz-30 kHz. Amounts are estimates.",
+    "reference": "Owner's manual: 12AX7, feedback pad, Manley 7227 transformer, 10 Hz-30 kHz, 17 mV/Pa, -101 dBV A, THD <0.05 % at -40 dBV: https://c3.zzounds.com/media/Manley_Reference_Tube_Microphones_Manual-541d9ab93da1ff5b1e50e481ab856799.pdf ; product page https://www.manley.com/pro/refcard"
+  }
 }

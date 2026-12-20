@@ -102,8 +102,8 @@ Resultatet blir aldri bedre enn den svakeste av de to profilene, så se på `bas
 | LD-414 XL2 | FET condenser: bright presence and air, vocal-forward | AKG C414 XLII | estimate |
 | LD-414 XLS | FET condenser: neutral with gentle air | AKG C414 XLS | estimate |
 | LD-251 Tube | Tube condenser: warm low end, open upper mids | Telefunken ELA M 251 | estimate |
-| LD-800 Tube | Tube condenser: very bright and forward, modern pop vocal | Sony C-800G | estimate |
-| LD-RC Tube | Tube condenser: full low end, lifted presence and top | Manley Reference Cardioid | estimate |
+| LD-800 Tube | Tube condenser: bright, glossy and forward with strong presence and air, very clean and quiet (cooled pentode), modern pop and hip-hop vocal | Sony C-800G | estimate |
+| LD-RC Tube | Tube condenser: open, extended top and full low end, very low distortion from a feedback 12AX7 stage, nickel output transformer | Manley Reference Cardioid | estimate |
 | SD-451 | Small-diaphragm condenser: crisp and bright, lean lows | AKG C451 B | estimate |
 | SD-84 | Small-diaphragm FET condenser: natural, slight top lift | Neumann KM 84 | estimate |
 | SD-184 | Small-diaphragm condenser: clean with a bright treble lift | Neumann KM 184 | estimate |
@@ -208,8 +208,8 @@ THD ved 1 kHz når en tone ved 0 dBFS svarer til gitt lydtrykk (fra `DspTests`):
 | LD-414 XL2 | 0,00 | 0,01 | 0,05 |
 | LD-414 XLS | 0,00 | 0,01 | 0,04 |
 | LD-251 Tube | 0,16 | 0,50 | 1,58 |
-| LD-800 Tube | 0,04 | 0,14 | 0,45 |
-| LD-RC Tube | 0,09 | 0,28 | 0,89 |
+| LD-800 Tube | 0,04 | 0,11 | 0,49 |
+| LD-RC Tube | 0,03 | 0,09 | 0,28 |
 | SD-451 | 0,00 | 0,01 | 0,04 |
 | SD-84 | 0,01 | 0,06 | 0,50 |
 | SD-184 | 0,00 | 0,01 | 0,06 |
@@ -314,7 +314,37 @@ Test: kurven har topp rundt 5 kHz og en større rundt 12 kHz. Lytteeksempler lig
 Test: like over hvert sitt maks-nivå gir LD-12 Tube ca. 3 dB mer 2. harmonisk enn LD-251 Tube.
 Lytteeksempler ligger i `lytteeksempler-c12/`, med emulert ELA M 251 til sammenligning.
 
-**Neste mikrofoner**: Sony C-800G og Manley Reference Cardioid, deretter FET- og båndmikrofonene.
+**Sony C-800G (LD-800 Tube), ferdig som nummer seks.** Ingen ekte opptak å sammenligne med.
+Elektronikktallene er regnet fra Sonys spesifikasjoner, resten er anslag.
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Dobbel stormembran | Lys og fremoverlent: nærvær rundt 3,5 kHz, mer ved 7 kHz og en tydelig topp rundt 11 kHz (dB-tallene er anslag); avrulling over 17 kHz fordi spesifikasjonen stopper på 18 kHz | [Sony](https://pro.sony/en_CA/products/studio-microphones/c-800g), [Sound On Sound](https://www.soundonsound.com/reviews/golden-age-premier-ga-800g) |
+| 6AU6A-pentode | Pentode i stedet for triode: mer symmetrisk kurve, så 3. harmonisk ligger mye nærmere 2. enn i triodemikrofonene. 0,5 % THD ved 131 dB SPL og egenstøy 18 dB-A, regnet fra 76 dB S/N og 113 dB dynamikk | Sony |
+| Peltier-kjøling | Røret holdes på fast temperatur: forspenningen flytter seg nesten ikke på topper (lite «pust») | Sony |
+| Rørdrevet strømforsyning | Litt sag (0,4 dB, 180 ms) | Sound On Sound; mengden er anslag |
+| Ingen utgangstrafo dokumentert | Ingen trafometning | Sony |
+
+Test: LD-800 Tube har ca. 19 dB mer 3. harmonisk i forhold til 2. enn LD-67 Tube, og 2. harmonisk
+vokser mindre over maks-nivået enn i LD-12 Tube. Lytteeksempler ligger i `lytteeksempler-c800g/`,
+med emulert C12 til sammenligning.
+
+**Manley Reference Cardioid (LD-RC Tube), ferdig som nummer sju.** Ingen ekte opptak å sammenligne
+med. Egenstøyen er regnet fra brukermanualen, resten er anslag.
+
+| Trinn | I modellen | Grunnlag |
+| --- | --- | --- |
+| Senterfestet 1"-kapsel, 6 µm, enkeltsidig aktiv | Åpen og utstrakt topp (nærvær 5 kHz, luft over 10 kHz), fyldig bunn; 10 Hz–30 kHz | [Manual](https://c3.zzounds.com/media/Manley_Reference_Tube_Microphones_Manual-541d9ab93da1ff5b1e50e481ab856799.pdf) |
+| 12AX7 med negativ tilbakekobling | Begge triodene som ett forsterkertrinn med tilbakekobling (paden endrer tilbakekoblingen): svært lav og nesten symmetrisk forvrengning ved vanlige nivåer. Maks-nivå anslått til 135 dB SPL (manualen oppgir 150 dB for kapselen) | Manual (THD <0,05 % ved -40 dBV) |
+| Manley 7227-utgangstrafo | Nikkelkjerne, bifilar, mu-metall: mild bassmetning fra ca. 128 dB SPL | Manual; nivået er anslag |
+| Lineær PSU1 | Godt regulert, lite sag (0,2 dB) | Manual |
+| Egenstøy | -101 dBV A-veid ved 17 mV/Pa gir 28 dB-A | Manual |
+
+Test: ved 110 dB SPL har LD-RC Tube ca. 22 dB mindre 2. harmonisk enn LD-67 Tube, og trafoen gir
+mye mer forvrengning ved 50 Hz enn ved 1 kHz når den drives hardt. Lytteeksempler ligger i
+`lytteeksempler-manley-rc/`, med emulert C-800G til sammenligning.
+
+**Neste mikrofoner**: FET-mikrofonene (U 47 fet, U 87, KM 84 m.fl.), deretter båndmikrofonene.
 
 ### Hva opptakene kunne vise, og ikke
 
