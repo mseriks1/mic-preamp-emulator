@@ -14,7 +14,7 @@
     "transformer": true,
     "transformerSatDb": 130,
     "basis": "estimate",
-    "reference": "Passive ribbon; output transformer saturates at very high SPL"
+    "reference": "Passive ribbon with output transformer; AEA R44 recreation: 270 ohm, 2.25 mV/Pa, 165 dB above 1 kHz for 1 % H3: https://cf3.zzounds.com/media/Spec_Sheet-b76ce3661fa994ca7a8e7b0cd268a956.pdf"
   },
   "voicing": {
     "harmonicsDb": -50,
@@ -35,5 +35,12 @@
       "gain": -8,
       "q": 0.6
     }
-  ]
+  ],
+  "model": {
+    "ribbonExcursionDb": 137,
+    "ribbonResonanceHz": 18,
+    "basis": "derived",
+    "notes": "Large corrugated aluminium ribbon with the lowest resonance of common ribbon mics, output transformer. The AEA R44 recreation is rated 165 dB SPL above 1 kHz for 1 % third harmonic; with excursion growing as 1/f that is about 137 dB at 40 Hz, used here. Resonance frequency is an estimate.",
+    "reference": "https://cf3.zzounds.com/media/Spec_Sheet-b76ce3661fa994ca7a8e7b0cd268a956.pdf"
+  }
 }

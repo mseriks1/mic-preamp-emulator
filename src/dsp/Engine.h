@@ -113,6 +113,7 @@ public:
         micVoicing.prepare (sampleRate, numChannels);
         preVoicing.prepare (sampleRate, numChannels);
         trafoLowpass.assign (static_cast<size_t> (numChannels), {});
+        ribbonState.assign (static_cast<size_t> (numChannels), 0.0f);
         preEmph.assign (static_cast<size_t> (numChannels), {});
         deEmph.assign (static_cast<size_t> (numChannels), {});
         micState.assign (static_cast<size_t> (numChannels), {});
@@ -146,6 +147,7 @@ public:
         linear.reset();
         micDcBlock.reset();
         for (auto& f : trafoLowpass) f.reset();
+        std::fill (ribbonState.begin(), ribbonState.end(), 0.0f);
         for (auto& ch : preEmph) for (auto& f : ch) f.reset();
         for (auto& ch : deEmph) for (auto& f : ch) f.reset();
         for (auto& st : micState) st = {};
@@ -179,6 +181,15 @@ public:
         micScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.maxSplDb));
         micTransformer = target.transformer;
         trafoScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.transformerSatDb));
+        ribbonOn = target.ribbonExcursionDb > 0.0;
+        if (ribbonOn)
+        {
+            // Utsvinget: énpols lavpass ved resonansen (1/f over den), normert til 1 ved 40 Hz.
+            const double fc = target.ribbonResonanceHz;
+            ribbonCoef = (float) (1.0 - std::exp (-2.0 * juce::MathConstants<double>::pi * fc / (sampleRate * 2.0)));
+            ribbonNorm = (float) std::sqrt (1.0 + std::pow (40.0 / fc, 2.0));
+            ribbonScale = juce::Decibels::decibelsToGain ((float) (s.sourceSplDb - target.ribbonExcursionDb));
+        }
         // Trafoens metning følger fluksen, som er størst i bassen: bare innholdet under
         // ca. 120 Hz går gjennom kurven (regnet på 2x samplerate).
         const auto lp = BiquadCoeffs::make ({ EqBand::Type::LowPass, 120.0, 0.0, 0.707 }, sampleRate * 2.0);
@@ -343,7 +354,7 @@ private:
 
         const bool useAmp = micAmp != electronics::Amp::Passive;
         const bool useVoicing = voicingK > 1.0e-6f;
-        if (useAmp || micTransformer || useVoicing)
+        if (useAmp || micTransformer || useVoicing || ribbonOn)
         {
             // Signalet skaleres slik at 1.0 tilsvarer mikrofonens maxSplDb. Der gir
             // forsterkeren 0,5 % THD, som i produsentens data.
@@ -413,6 +424,14 @@ private:
                         const float low = (float) lp.process (x) * tScale;
                         x += (electronics::transformerShape (kt * low) * invKt - low) * invTScale;
                     }
+                    // 5. Båndets utsving (båndmikrofoner): mest i bassen, som 1/f.
+                    if (ribbonOn)
+                    {
+                        auto& rs = ribbonState[c];
+                        rs += ribbonCoef * (x - rs);
+                        const float disp = rs * ribbonNorm * ribbonScale;
+                        x += (electronics::transformerShape (kt * disp) * invKt - disp) / ribbonScale;
+                    }
                     d[s] = x;
                 }
             }
@@ -476,6 +495,9 @@ private:
     float micAsym = 0.0f, micAmpGain = 1.0f, micScale = 1.0f, trafoScale = 1.0f, noiseRms = 0.0f;
     bool micTransformer = false;
     float trafoGain = 1.0f, voicingK = 0.0f;
+    bool ribbonOn = false;
+    float ribbonCoef = 0.0f, ribbonNorm = 1.0f, ribbonScale = 1.0f;
+    std::vector<float> ribbonState;
     static constexpr size_t maxEmph = 4;
     std::vector<std::array<Biquad, maxEmph>> preEmph, deEmph;
     size_t numEmph = 0;

@@ -107,7 +107,7 @@ Resultatet blir aldri bedre enn den svakeste av de to profilene, så se på `bas
 | SD-451 | Small-diaphragm condenser: crisp and bright, lean lows | AKG C451 B | estimate |
 | SD-84 | Small-diaphragm FET condenser: natural, slight top lift | Neumann KM 84 | estimate |
 | SD-184 | Small-diaphragm condenser: clean with a bright treble lift | Neumann KM 184 | estimate |
-| RB-121 Ribbon | Ribbon, figure-8: smooth, dark top, natural low end | Royer R-121 | estimate |
+| RB-121 Ribbon | Ribbon, figure-8: smooth, slight presence bulge, rolled-off top octave, natural low end; bass distorts first at very high levels | Royer R-121 | estimate |
 | RB-44 Ribbon | Vintage ribbon, figure-8: big low end, very dark top | RCA 44-BX | estimate |
 | RB-4038 Ribbon | Ribbon, figure-8: smooth mids, rolled-off top | Coles 4038 | estimate |
 | DN-421 | Dynamic: punchy presence, tight low end | Sennheiser MD 421 | estimate |
@@ -405,7 +405,25 @@ LD-47 Tube, LD-49 Tube, LD-67 Vintage Tube, LD-149 Tube, LD-47 FET og LD-49 FET.
 32 ledd, og en test sjekker at alle kombinasjoner får plass. Tallene og lytteeksemplene over er laget
 på nytt etter rettingen.
 
-**Neste**: båndmikrofonene, deretter preampene én om gangen med hele kretsen.
+**Båndmikrofonene R-121, RCA 44 og Coles 4038.** Nytt i modellen: båndets utsving
+(`model.ribbonExcursionDb`, `model.ribbonResonanceHz`). Over grunnresonansen går utsvinget som 1/f,
+så bassen forvrenger lenge før diskanten. AEA oppgir for R44 (gjenskaping av RCA 44) 165 dB SPL for
+1 % 3. harmonisk over 1 kHz; med 1/f blir det ca. 137 dB ved 40 Hz, som er tallet modellen bruker.
+Utgangstrafoen ligger i tillegg, som før.
+
+| Mikrofon | I modellen | Grunnlag |
+| --- | --- | --- |
+| Royer R-121 (RB-121 Ribbon) | 2,5 µm aluminiumsbånd, passiv, liten opptrappingstrafo (300 Ω, 2 mV/Pa). Flat 80 Hz–1 kHz, ca. 1 dB nærværsbule 1,5–7 kHz, myk avrulling i øverste oktav. Utsving 1 % ved ca. 137 dB / 40 Hz (Royer: 135 dB over 30 Hz) | [Sound On Sound](https://www.soundonsound.com/reviews/royer-r121) |
+| RCA 44-BX (RB-44 Ribbon) | Stort korrugert bånd med lavest resonans (anslått 18 Hz), utgangstrafo. Utsving 1 % ved 137 dB / 40 Hz, avledet fra AEA R44 | [AEA R44-datablad](https://cf3.zzounds.com/media/Spec_Sheet-b76ce3661fa994ca7a8e7b0cd268a956.pdf) |
+| Coles 4038 (RB-4038 Ribbon) | BBC-konstruksjon fra 1953, 300 Ω, -65 dBV/Pa, flat ca. 30 Hz–15 kHz med dempet diskant. Utsving og resonans er anslag | [Wikipedia](https://en.wikipedia.org/wiki/Coles_4038) |
+
+Test: ved 137 dB SPL gir RB-44 tydelig 3. harmonisk ved 40 Hz (bånd og trafo til sammen), mens 1 kHz
+er nesten ren. Ingen ekte båndopptak å sammenligne med. Lytteeksempler i `lytteeksempler-baand/`.
+
+Ikke med ennå: at bånd- og dynamiske mikrofoner taper bass og diskant mot preamper med lav
+inngangsimpedans. Det kommer med preampene, siden det avhenger av begge.
+
+**Neste**: preampene én om gangen med hele kretsen.
 
 ### Hva opptakene kunne vise, og ikke
 

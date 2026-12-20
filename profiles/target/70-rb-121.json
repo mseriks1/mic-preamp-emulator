@@ -3,7 +3,7 @@
   "kind": "target",
   "name": "RB-121 Ribbon",
   "inspiredBy": "Royer R-121",
-  "description": "Ribbon, figure-8: smooth, dark top, natural low end",
+  "description": "Ribbon, figure-8: smooth, slight presence bulge, rolled-off top octave, natural low end; bass distorts first at very high levels",
   "basis": "estimate",
   "measured": false,
   "gradientFactor": 1.0,
@@ -14,7 +14,7 @@
     "transformer": true,
     "transformerSatDb": 135,
     "basis": "estimate",
-    "reference": "Passive ribbon; output transformer saturates at very high SPL"
+    "reference": "Passive ribbon with step-up transformer, 300 ohm, 2 mV/Pa: https://www.soundonsound.com/reviews/royer-r121"
   },
   "voicing": {
     "harmonicsDb": -56,
@@ -30,10 +30,23 @@
       "q": 0.7
     },
     {
+      "type": "peak",
+      "freq": 3500,
+      "gain": 1.0,
+      "q": 0.5
+    },
+    {
       "type": "highshelf",
-      "freq": 8000,
+      "freq": 10000,
       "gain": -6,
       "q": 0.6
     }
-  ]
+  ],
+  "model": {
+    "ribbonExcursionDb": 137,
+    "ribbonResonanceHz": 25,
+    "basis": "estimate",
+    "notes": "2.5 micron pure aluminium ribbon, passive, miniature step-up transformer that also isolates the ribbon from phantom power, 300 ohm output, -54 dBV/Pa. Reviewer measurement: flat 80 Hz-1 kHz, about 1 dB presence bulge 1.5-7 kHz, smooth roll-off in the top octave. Ribbon excursion grows as 1/f, so low frequencies limit max SPL (Royer quotes 135 dB at >30 Hz); excursion level at 40 Hz and resonance are estimates from that.",
+    "reference": "https://www.soundonsound.com/reviews/royer-r121"
+  }
 }

@@ -59,7 +59,13 @@ struct MicProfile
     double gridThreshold = 0.5;
     double gridLoadLfDb = 0.0;
     double psuSagDb = 0.0;
-    double feedbackDb = 0.0;        // negativ tilbakekobling rundt trinnet (0 = ingen)
+    double feedbackDb = 0.0;
+    //  ribbonExcursionDb  båndmikrofoner: lydtrykk der båndets utsving gir ca. 1 % THD ved 40 Hz
+    //                     (0 = ingen). Utsvinget går som 1/f over båndresonansen, så bassen
+    //                     forvrenger lenge før diskanten.
+    //  ribbonResonanceHz  båndets grunnresonans; under den er utsvinget flatt.
+    double ribbonExcursionDb = 0.0;
+    double ribbonResonanceHz = 25.0;        // negativ tilbakekobling rundt trinnet (0 = ingen)
     double psuMs = 120.0;
     std::string modelBasis = "estimate";
     std::string modelReference;

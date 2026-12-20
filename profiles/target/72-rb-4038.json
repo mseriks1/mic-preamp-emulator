@@ -14,7 +14,7 @@
     "transformer": true,
     "transformerSatDb": 132,
     "basis": "estimate",
-    "reference": "Passive ribbon; output transformer saturates at very high SPL"
+    "reference": "Passive ribbon, 300 ohm, -65 dBV/Pa: https://en.wikipedia.org/wiki/Coles_4038"
   },
   "voicing": {
     "harmonicsDb": -54,
@@ -41,5 +41,12 @@
       "gain": -7,
       "q": 0.7
     }
-  ]
+  ],
+  "model": {
+    "ribbonExcursionDb": 135,
+    "ribbonResonanceHz": 30,
+    "basis": "estimate",
+    "notes": "BBC design from 1953 (PGS/1), made by STC and later Coles. 300 ohm, -65 dBV/Pa (about 1 dB less than the R-121), flat about 30 Hz-15 kHz with high-frequency attenuation that softens sibilance. Excursion level and resonance are estimates.",
+    "reference": "https://en.wikipedia.org/wiki/Coles_4038"
+  }
 }

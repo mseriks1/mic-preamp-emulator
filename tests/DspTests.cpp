@@ -550,6 +550,26 @@ void testAllCombinationsFitFilterChain()
     check (worst <= mpe::FilterChain::maxBands, "Alle kilde/mål-kombinasjoner får plass i EQ-kaskaden (ledd)", (double) worst);
 }
 
+void testRibbonExcursion()
+{
+    // AEA R44 (RCA 44-gjenskaping): 1 % 3. harmonisk ved 165 dB over 1 kHz. Utsvinget går som 1/f,
+    // så ved 137 dB SPL skal 40 Hz forvrenge tydelig mens 1 kHz er nesten ren.
+    auto h3 = [] (double freq, double spl)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), "RB-44 Ribbon");
+        s.sourceSplDb = spl;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, freq, fs) / 20.0) * 0.5;
+        const auto out = render (s, freq, atAmp, 2);
+        return 100.0 * toneAmplitude (out, 3.0 * freq) / toneAmplitude (out, freq);
+    };
+    const double low = h3 (40.0, 143.0), high = h3 (1000.0, 143.0);
+    // Utsvinget alene gir ca. 1 %; trafoen (metter fra 130 dB) legger mer til i bassen.
+    check (low > 0.7 && low < 8.0, "RB-44 Ribbon: tydelig H3 ved 40 Hz ved 137 dB SPL (bånd + trafo, %)", low);
+    check (high < low / 20.0, "RB-44 Ribbon: 1 kHz nesten ren ved samme nivå (% H3)", high);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -731,6 +751,7 @@ int main()
     testFetFamily();
     testTubeLikeFets();
     testAllCombinationsFitFilterChain();
+    testRibbonExcursion();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

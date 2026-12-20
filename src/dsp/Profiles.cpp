@@ -154,6 +154,8 @@ namespace
             const auto knee = electronics::feedbackKnee (p.feedbackDb);
             p.ampGain = electronics::gainForThd ([amp, asym, knee] (float x) { return electronics::ampShape (amp, x, asym, knee); }, 0.005);
         }
+        p.ribbonExcursionDb = std::clamp ((double) m.getProperty ("ribbonExcursionDb", 0.0), 0.0, 170.0);
+        p.ribbonResonanceHz = std::clamp ((double) m.getProperty ("ribbonResonanceHz", 25.0), 5.0, 200.0);
         p.modelBasis  = m.getProperty ("basis", "estimate").toString().toStdString();
         p.modelReference = m.getProperty ("reference", "").toString().toStdString();
         return true;
