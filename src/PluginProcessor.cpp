@@ -13,6 +13,7 @@ namespace ids
     static const juce::ParameterID preamp         { "preamp", 1 };
     static const juce::ParameterID preampGain     { "preampGain", 1 };
     static const juce::ParameterID output         { "output", 1 };
+    static const juce::ParameterID autoGain       { "autoGain", 1 };
 }
 
 namespace
@@ -50,9 +51,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout MicPreampEmulatorProcessor::
 
     return {
         std::make_unique<AudioParameterChoice> (ids::sourceMic, "Source mic", namesOf (mpe::sourceMics()), 0),
-        std::make_unique<AudioParameterFloat>  (ids::sourceDistance, "Source distance", distanceRange(), 10.0f, cm),
+        std::make_unique<AudioParameterFloat>  (ids::sourceDistance, "Source distance", distanceRange(), 15.0f, cm),
         std::make_unique<AudioParameterChoice> (ids::targetMic, "Target mic", namesOf (mpe::targetMics()), 1),
-        std::make_unique<AudioParameterFloat>  (ids::targetDistance, "Target distance", distanceRange(), 20.0f, cm),
+        std::make_unique<AudioParameterFloat>  (ids::targetDistance, "Target distance", distanceRange(), 15.0f, cm),
         // Lydtrykket ved mikrofonen som 0 dBFS svarer til. Høyere = mikrofonens elektronikk drives hardere.
         std::make_unique<AudioParameterFloat>  (ids::sourceLevel, "Source level", NormalisableRange<float> { 90.0f, 140.0f, 0.5f }, 110.0f,
                                                 AudioParameterFloatAttributes().withLabel ("dB SPL at 0 dBFS")),
@@ -63,6 +64,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout MicPreampEmulatorProcessor::
         std::make_unique<AudioParameterChoice> (ids::preamp, "Preamp", namesOf (mpe::preamps()), 1),
         std::make_unique<AudioParameterFloat>  (ids::preampGain, "Preamp gain", NormalisableRange<float> { 0.0f, 30.0f, 0.1f }, 10.0f, db),
         std::make_unique<AudioParameterFloat>  (ids::output, "Output", NormalisableRange<float> { -24.0f, 12.0f, 0.1f }, 0.0f, db),
+        std::make_unique<AudioParameterBool>   (ids::autoGain, "Auto gain", true),
     };
 }
 
@@ -93,6 +95,10 @@ void MicPreampEmulatorProcessor::prepareToPlay (double sampleRate, int samplesPe
     engine.setSettings (readSettings());
     engine.prepare (sampleRate, samplesPerBlock, channels);
     setLatencySamples (juce::roundToInt (engine.getLatencySamples()));
+
+    levelMatch.prepare (sampleRate);
+    outputGain.reset (sampleRate, 0.02);
+    outputGain.setCurrentAndTargetValue (juce::Decibels::decibelsToGain ((float) readSettings().outputDb));
 }
 
 bool MicPreampEmulatorProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -110,7 +116,12 @@ void MicPreampEmulatorProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     for (auto i = getTotalNumInputChannels(); i < getTotalNumOutputChannels(); ++i)
         buffer.clear (i, 0, buffer.getNumSamples());
 
-    engine.setSettings (readSettings());
+    // The engine runs at unity output; auto gain and the Output knob are applied here,
+    // so the level match never undoes the Output setting.
+    auto settings = readSettings();
+    outputGain.setTargetValue (juce::Decibels::decibelsToGain ((float) settings.outputDb));
+    settings.outputDb = 0.0;
+    engine.setSettings (settings);
 
     auto storeMax = [] (std::atomic<float>& peak, float v)
     {
@@ -118,12 +129,30 @@ void MicPreampEmulatorProcessor::processBlock (juce::AudioBuffer<float>& buffer,
         while (v > prev && ! peak.compare_exchange_weak (prev, v)) {}
     };
     const int n = buffer.getNumSamples();
+    auto rms = [&buffer, n]
+    {
+        float sum = 0.0f;
+        for (int c = 0; c < buffer.getNumChannels(); ++c)
+            sum += buffer.getRMSLevel (c, 0, n);
+        return buffer.getNumChannels() > 0 ? sum / (float) buffer.getNumChannels() : 0.0f;
+    };
     storeMax (inputPeak, buffer.getMagnitude (0, n));
+    storeMax (inputRms, rms());
 
+    const auto inPower = meanSquare (buffer);
     juce::dsp::AudioBlock<float> block (buffer);
     engine.process (block);
+    levelMatch.update (inPower, meanSquare (buffer), n, state.getRawParameterValue (ids::autoGain.getParamID())->load() > 0.5f);
+
+    for (int i = 0; i < n; ++i)
+    {
+        const float g = outputGain.getNextValue() * levelMatch.nextGain();
+        for (int c = 0; c < buffer.getNumChannels(); ++c)
+            buffer.getWritePointer (c)[i] *= g;
+    }
 
     storeMax (outputPeak, buffer.getMagnitude (0, n));
+    storeMax (outputRms, rms());
 }
 
 juce::AudioProcessorEditor* MicPreampEmulatorProcessor::createEditor()

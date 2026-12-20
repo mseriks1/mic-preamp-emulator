@@ -318,10 +318,15 @@ public:
                 bands.push_back (b.inverted (s.maxInverseBoostDb));
 
         // 2. Fjern kildens nærhetseffekt, legg på målets for ønsket avstand.
-        if (source.gradientFactor > 0.0)
-            bands.push_back (proximity::filter (s.sourceDistanceCm, source.gradientFactor, -1.0));
-        if (target.gradientFactor > 0.0)
-            bands.push_back (proximity::filter (s.targetDistanceCm, target.gradientFactor, +1.0));
+        //    Er den ene siden «None», brukes den andre sidens polarmønster for begge avstandene,
+        //    slik at opptakets egen nærhetseffekt beholdes og bare avstandsforskjellen endres.
+        //    (Tidligere ble målets nærhetseffekt lagt oppå et opptak som allerede hadde sin.)
+        const double sourceGf = source.neutral ? target.gradientFactor : source.gradientFactor;
+        const double targetGf = target.neutral ? source.gradientFactor : target.gradientFactor;
+        if (sourceGf > 0.0)
+            bands.push_back (proximity::filter (s.sourceDistanceCm, sourceGf, -1.0));
+        if (targetGf > 0.0)
+            bands.push_back (proximity::filter (s.targetDistanceCm, targetGf, +1.0));
 
         // 3. Legg på målmikrofonens farge, skalert med «Character».
         const double ch = std::clamp (s.character, 0.0, 2.0);
@@ -341,7 +346,7 @@ public:
     // impedansene.
     static std::vector<EqBand> loadingBands (const MicProfile& mic, const PreampProfile& pre)
     {
-        if (pre.inputImpedanceOhm <= 0.0)
+        if (pre.inputImpedanceOhm <= 0.0 || mic.neutral)
             return {};
         const bool passive = mic.amp == electronics::Amp::Passive;
         const bool ribbon = mic.ribbonExcursionDb > 0.0;

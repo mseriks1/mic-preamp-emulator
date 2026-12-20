@@ -1,11 +1,11 @@
 # Neumann M 149 (derived)
-# Derived from 2 recording pair(s) against an anchor mic with a known curve: tools/measure/published/neumann-u87ai-cardioid.csv
+# Derived from 2 recording pair(s) against an anchor mic with a known curve: published/neumann-u87ai-cardioid.csv
 # anchor Neumann U 87 Ai (cardioid)
 # anchor Published frequency response, manufacturer product page: https://www.neumann.com/en-gb/products/microphones/u-87-ai/
 # anchor Chart: https://assets.sennheiser.com/assets/Frequency-diagram-U-87-Ai-cardioid.svg/Zz1hNGJlMTNlMGRjMjAxMWYwODZlZjdlYzU3ZTZkYjAwMw==
-# Recordings: VK Neumann Mic Comparison (female and male vocal, separate takes per mic), supplied by the project owner for calibration
-# Trusted band 150-14000 Hz; outside it the anchor's response is used.
-# Spread between takes: 0.82 dB RMS (uncertainty of this curve is of that order).
+# Recordings: Recordings: VK Neumann Mic Comparison (female and male vocal, separate takes per mic), supplied by the project owner for calibration
+# Trusted band 300-14000 Hz; outside it the anchor's response is used.
+# Spread between takes: 0.86 dB RMS (uncertainty of this curve is of that order).
 freq_hz,db
 20.0,-7.57
 21.2,-7.57
@@ -30,30 +30,30 @@ freq_hz,db
 63.2,-0.43
 67.0,-0.24
 71.0,-0.09
-75.2,0.03
-79.6,0.10
-84.3,0.08
-89.3,-0.10
-94.6,-0.33
-100.2,-0.54
-106.2,-0.57
-112.5,-0.43
-119.1,-0.34
-126.2,-0.33
-133.7,-0.55
-141.6,-1.13
-150.0,-1.42
-158.9,-1.12
-168.3,-1.07
-178.3,-1.25
-188.8,-0.86
-200.0,-0.66
-211.9,-0.47
-224.4,-0.24
-237.7,0.09
+75.2,0.02
+79.6,0.04
+84.3,0.04
+89.3,0.03
+94.6,0.03
+100.2,0.03
+106.2,0.03
+112.5,0.03
+119.1,0.03
+126.2,0.03
+133.7,0.03
+141.6,0.03
+150.0,0.02
+158.9,-0.07
+168.3,-0.16
+178.3,-0.29
+188.8,-0.27
+200.0,-0.26
+211.9,-0.22
+224.4,-0.13
+237.7,0.07
 251.8,0.02
-266.7,-0.07
-282.5,-0.36
+266.7,-0.06
+282.5,-0.33
 299.2,-0.50
 317.0,-0.14
 335.8,-0.03

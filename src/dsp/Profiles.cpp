@@ -216,6 +216,7 @@ namespace
         p.name = name;
         p.description = description;
         p.gradientFactor = 0.0;
+        p.neutral = true;
         p.amp = electronics::Amp::Passive;
         p.transformer = false;
         p.selfNoiseDbA = -10.0;

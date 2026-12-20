@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Illustrations.h"
 #include "Theme.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -13,46 +14,93 @@ class Knob final : public juce::Component
 {
 public:
     Knob (juce::AudioProcessorValueTreeState& state, const juce::String& paramId, const juce::String& title,
-          std::function<juce::String (double)> format, const juce::String& tooltip, bool bipolar = false);
+          std::function<juce::String (double)> format, const juce::String& tooltip,
+          bool bipolar = false, bool metal = false);
 
     void resized() override;
 
-private:
     juce::Label title;
     juce::Slider slider { juce::Slider::RotaryHorizontalVerticalDrag, juce::Slider::TextBoxBelow };
+
+private:
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
 };
 
-// Horizontal peak meter with hold.
-class Meter final : public juce::Component
+// The selected mic, drawn.
+class MicArt final : public juce::Component
 {
 public:
-    explicit Meter (juce::String name) : label (std::move (name)) {}
-    void setLevel (float linearPeak);
-    void paint (juce::Graphics&) override;
+    explicit MicArt (bool litWhenShown) : lit (litWhenShown) { setInterceptsMouseClicks (false, false); }
+    void setKind (art::MicKind k) { if (k != kind) { kind = k; repaint(); } }
+    void paint (juce::Graphics& g) override { art::drawMic (g, getLocalBounds().toFloat(), kind, lit, colours::accent); }
 
 private:
-    juce::String label;
-    float levelDb = -100.0f, holdDb = -100.0f;
-    int holdFrames = 0;
+    art::MicKind kind = art::MicKind::ModernCondenser;
+    bool lit;
 };
 
-// One step in the chain: number, title, menu, knobs and a description.
-class Card final : public juce::Component
+// A mic column: heading, drawing, menu, description and knobs.
+class MicPanel final : public juce::Component
 {
 public:
-    Card (int step, juce::String title, juce::String subtitle);
+    MicPanel (juce::String heading, juce::String subheading, bool isTarget);
 
     void paint (juce::Graphics&) override;
     void resized() override;
 
     juce::ComboBox menu;
     juce::Label description;
+    MicArt art;
     std::vector<std::unique_ptr<Knob>> knobs;
 
 private:
-    int step;
-    juce::String title, subtitle;
+    juce::String heading, subheading;
+    bool isTarget;
+};
+
+// How the tone changes from your mic to the target mic.
+class ToneCurve final : public juce::Component
+{
+public:
+    void setCurve (std::vector<float> db, juce::String from, juce::String to);
+    void paint (juce::Graphics&) override;
+
+    static constexpr int points = 160;
+    static double frequencyAt (int i) { return 20.0 * std::pow (1000.0, (double) i / (points - 1)); }
+
+private:
+    std::vector<float> curve;
+    juce::String fromName, toName;
+};
+
+// Analogue VU meter: cream face, printed scale, needle with VU ballistics.
+class VuMeter final : public juce::Component
+{
+public:
+    explicit VuMeter (juce::String name) : label (std::move (name)) {}
+    void push (float rms, float peak);
+    void paint (juce::Graphics&) override;
+
+private:
+    juce::String label;
+    float vu = -40.0f;   // 0 VU = -18 dBFS RMS
+    float peakHold = 0.0f;
+    int peakFrames = 0;
+};
+
+// The preamp as a 19-inch rack unit.
+class RackUnit final : public juce::Component
+{
+public:
+    RackUnit();
+    void paint (juce::Graphics&) override;
+    void resized() override;
+
+    juce::ComboBox menu;
+    juce::Label description;
+    juce::ToggleButton selfNoise { "Mic self-noise" }, autoGain { "Auto gain" };
+    std::unique_ptr<Knob> inputLevel, drive, output;
+    VuMeter inMeter { "IN" }, outMeter { "OUT" };
 };
 
 class Editor final : public juce::AudioProcessorEditor, private juce::Timer
@@ -64,30 +112,27 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    static constexpr int designWidth = 1000, designHeight = 620;
+    static constexpr int designWidth = 1120, designHeight = 730;
 
 private:
     void timerCallback() override;
-    void updateDescriptions();
+    void updateSelection();
+    void updateCurve();
 
     MicPreampEmulatorProcessor& processor;
     Theme theme;
-    std::unique_ptr<juce::Drawable> wordmark;
     juce::TooltipWindow tooltips { this, 600 };
+    std::unique_ptr<juce::Drawable> wordmark;
 
     juce::Component content; // laid out at design size, scaled to the window
-    Card source { 1, "Your mic", "What you recorded with" };
-    Card target { 2, "Target mic", "What it should sound like" };
-    Card preamp { 3, "Preamp", "The mic amplifier after it" };
-
-    juce::Component footer;
-    std::unique_ptr<Knob> inputLevel, output;
-    juce::ToggleButton selfNoise { "Self-noise" };
-    juce::Label footerHint;
-    Meter inMeter { "IN" }, outMeter { "OUT" };
+    MicPanel source { "Your mic", "What you recorded with", false };
+    MicPanel target { "Target mic", "What it should sound like", true };
+    ToneCurve curve;
+    RackUnit rack;
 
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> sourceAtt, targetAtt, preampAtt;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> noiseAtt;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> noiseAtt, autoGainAtt;
+    juce::int64 curveKey = 0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Editor)
 };

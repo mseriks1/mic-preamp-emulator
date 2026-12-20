@@ -100,6 +100,27 @@ void testNeutralIsTransparent()
     check (std::abs (diff) < 0.05, "Nøytral kjede endrer ikke nivået ved 1 kHz (dB)", diff);
 }
 
+// «None» som mål skal ikke belaste preampen (ingen diskanttap), og «None» som kilde skal bare
+// endre avstandsforskjellen, ikke legge målets nærhetseffekt oppå opptakets egen.
+void testNoneIsNeutral()
+{
+    auto s = neutral();
+    s.targetMic = 0; // None
+    for (int p = 0; p < (int) mpe::preamps().size(); ++p)
+        check (mpe::Engine::loadingBands (mpe::targetMics()[0], mpe::preamps()[(size_t) p]).empty(),
+               "None som mål gir ingen belastning av preampen");
+
+    s.sourceMic = 0;
+    s.targetMic = mpe::findMic (mpe::targetMics(), "LD-47 Tube");
+    s.character = 0.0;
+    s.sourceDistanceCm = s.targetDistanceCm = 15.0;
+    double worst = 0.0;
+    for (double f : { 30.0, 60.0, 100.0, 200.0 })
+        worst = std::max (worst, std::abs (mpe::Engine::linearResponseDb (s, f, 48000.0)
+                                           - mpe::Engine::linearResponseDb (s, 1000.0, 48000.0)));
+    check (worst < 0.1, "None -> mål på lik avstand gir ingen ekstra nærhetseffekt (maks dB)", worst);
+}
+
 void testInverseCancelsSource()
 {
     // Kilde-EQ etterfulgt av sin egen invers skal bli flat der inversen
@@ -907,6 +928,7 @@ int main()
 {
     testProfilesLoaded();
     testNeutralIsTransparent();
+    testNoneIsNeutral();
     testInverseCancelsSource();
     testInverseBoostIsLimited();
     testResponseIndependentOfSampleRate();

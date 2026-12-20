@@ -26,6 +26,8 @@ struct MicProfile
     // Andel trykkgradient i polarmønsteret: 0 = kule, 0.5 = nyre, 1 = åtte.
     // Styrer hvor sterk nærhetseffekten er.
     double gradientFactor = 0.5;
+    // "None": ingen mikrofon å fjerne eller legge på (ingen nærhetseffekt, ingen belastning).
+    bool neutral = false;
     // Respons på referanseavstanden (1 m), uten nærhetseffekt.
     std::vector<EqBand> response;
     // Mikrofonens eget forsterkertrinn.

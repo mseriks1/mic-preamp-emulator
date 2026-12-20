@@ -603,6 +603,24 @@ Funn:
   rørmikrofonene fra Neumann, Telefunken eller AKG C12. Datasettet har også off-axis-vinkler som
   ikke er brukt ennå. Ingen åpne THD-målinger av preampene ble funnet.
 
+## Lydfiks: hvorfor pluginen lød fattigere enn bypass
+
+Feilsøkt etter at pluginen lød fattigere enn bypass. Målt med VK U 87-opptaket gjennom standardinnstillingene:
+
+- **Dobbel nærhetseffekt.** Med kilde «None» ble målmikrofonens nærhetseffekt lagt oppå et opptak
+  som allerede hadde sin: +7 dB ved 30–60 Hz, altså grumset bass. Nå brukes den andre sidens
+  polarmønster for begge avstandene, så bare avstandsforskjellen endres. Standardavstand er 15 cm
+  på begge sider.
+- **Diskanttap med mål «None».** «None» ble behandlet som en passiv mikrofon og belastet preampen:
+  -2 til -3 dB ved 12–16 kHz (PRE-V76: -10 dB). Rettet; nå -0,6 dB, som er preampens egen kurve.
+- **Bassdipp i seks avledede profiler.** VK-kurvene ble stolt på ned til 150 Hz, men under ca.
+  300 Hz domineres sammenligningen av stemmens grunntone i hvert opptak, ikke mikrofonen. Det ga
+  blant annet -4,7 dB ved 120 Hz på LD-47 Tube. Kurvene er avledet på nytt med pålitelig bånd fra
+  300 Hz (U 87-kurven under), og profilene er tilpasset på nytt. Fra 300 Hz og opp er de som før.
+- **Lavere nivå.** Kjeden var 1–2,5 dB svakere enn inngangen, og i en bypass-sammenligning høres
+  det svakere som fattigere. Ny «Auto gain» (på som standard) holder utnivået likt med innivået
+  (treg, ca. 3 s, maks ±12 dB). Output-knappen virker etter den.
+
 ## Lage profiler: målepipeline
 
 Tre veier til en profil, fra best til svakest. Alle ender i en kurve (CSV med kildehenvisning i

@@ -26,69 +26,68 @@
   "bands": [
     {
       "type": "lowshelf",
-      "freq": 80.4,
-      "gain": 5.19,
+      "freq": 32.7,
+      "gain": -7.31,
       "q": 0.7
     },
     {
       "type": "highshelf",
-      "freq": 2000.0,
-      "gain": 1.87,
+      "freq": 2045.6,
+      "gain": 2.87,
       "q": 0.7
     },
     {
       "type": "peak",
-      "freq": 18000.0,
-      "gain": -4.52,
-      "q": 2.22
+      "freq": 17495.4,
+      "gain": -5.83,
+      "q": 5.481
     },
     {
       "type": "peak",
-      "freq": 40.0,
-      "gain": -5.25,
-      "q": 0.3
+      "freq": 8633.7,
+      "gain": 7.79,
+      "q": 1.559
     },
     {
       "type": "peak",
-      "freq": 40.0,
-      "gain": -5.14,
-      "q": 0.3
+      "freq": 86.4,
+      "gain": 2.39,
+      "q": 0.914
     },
     {
       "type": "peak",
-      "freq": 54.9,
-      "gain": 15.0,
-      "q": 0.412
+      "freq": 6678.5,
+      "gain": -6.35,
+      "q": 0.98
     },
     {
       "type": "peak",
-      "freq": 91.6,
-      "gain": 3.37,
-      "q": 1.551
+      "freq": 4710.6,
+      "gain": 2.42,
+      "q": 2.366
     },
     {
       "type": "peak",
-      "freq": 40.0,
-      "gain": -5.23,
-      "q": 0.3
+      "freq": 12149.9,
+      "gain": -4.08,
+      "q": 2.417
     },
     {
       "type": "peak",
-      "freq": 40.0,
-      "gain": -5.18,
-      "q": 0.3
+      "freq": 1563.0,
+      "gain": 0.73,
+      "q": 2.525
     },
     {
       "type": "peak",
-      "freq": 8821.1,
-      "gain": 3.91,
-      "q": 4.801
+      "freq": 132.9,
+      "gain": -1.16,
+      "q": 0.666
     }
   ],
   "source": {
     "curve": "tools/measure/published/combined-u47-fet.csv",
-    "fitRmsDb": 0.384,
-    "reference": "Average of VK recordings and the University of Surrey impulse response dataset (CC BY 4.0, https://doi.org/10.5281/zenodo.4633508), both anchored to the Neumann U 87 Ai published curve"
+    "fitRmsDb": 0.109
   },
   "model": {
     "preEmphasis": [],

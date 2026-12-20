@@ -69,6 +69,12 @@ public:
         const auto angle = startAngle + pos * (endAngle - startAngle);
         const bool enabled = slider.isEnabled();
 
+        if (slider.getProperties().getWithDefault ("metal", false))
+        {
+            drawMetalKnob (g, centre, radius, pos, startAngle, endAngle, angle);
+            return;
+        }
+
         juce::Path trackArc;
         trackArc.addCentredArc (centre.x, centre.y, arcR, arcR, 0.0f, startAngle, endAngle, true);
         g.setColour (track);
@@ -97,6 +103,53 @@ public:
         const auto base = centre.getPointOnCircumference (knobR * 0.30f, angle);
         g.setColour (enabled ? text : textDim);
         g.drawLine ({ base, tip }, juce::jmax (2.0f, lineW * 0.6f));
+    }
+
+    // Hardware-style knob for the preamp faceplate: printed scale, knurled skirt, silver cap.
+    static void drawMetalKnob (juce::Graphics& g, juce::Point<float> centre, float radius, float pos,
+                               float startAngle, float endAngle, float angle)
+    {
+        using namespace colours;
+        constexpr int ticks = 11;
+        for (int i = 0; i < ticks; ++i)
+        {
+            const auto t = (float) i / (float) (ticks - 1);
+            const auto a = startAngle + t * (endAngle - startAngle);
+            const bool on = t <= pos + 0.001f;
+            const auto major = i % 5 == 0;
+            g.setColour (on ? accent : juce::Colour (0xff8a8577));
+            g.drawLine ({ centre.getPointOnCircumference (radius * (major ? 0.80f : 0.86f), a),
+                          centre.getPointOnCircumference (radius * 0.97f, a) }, major ? 2.2f : 1.5f);
+        }
+
+        const auto skirtR = radius * 0.72f;
+        const auto skirt = juce::Rectangle<float> (skirtR * 2.0f, skirtR * 2.0f).withCentre (centre);
+        g.setColour (juce::Colours::black.withAlpha (0.45f));
+        g.fillEllipse (skirt.translated (0.0f, 3.0f));
+        g.setGradientFill (juce::ColourGradient (juce::Colour (0xff3b3d42), centre.x, skirt.getY(),
+                                                 juce::Colour (0xff141518), centre.x, skirt.getBottom(), false));
+        g.fillEllipse (skirt);
+        g.setColour (juce::Colour (0xff55585f));
+        for (int i = 0; i < 36; ++i)
+        {
+            const auto a = (float) i / 36.0f * juce::MathConstants<float>::twoPi + angle;
+            g.drawLine ({ centre.getPointOnCircumference (skirtR * 0.86f, a), centre.getPointOnCircumference (skirtR * 0.99f, a) }, 1.0f);
+        }
+
+        const auto capR = skirtR * 0.74f;
+        const auto cap = juce::Rectangle<float> (capR * 2.0f, capR * 2.0f).withCentre (centre);
+        juce::ColourGradient metal (juce::Colour (0xffe9ebee), cap.getX(), cap.getY(),
+                                    juce::Colour (0xff6f737a), cap.getRight(), cap.getBottom(), false);
+        metal.addColour (0.5, juce::Colour (0xffb4b8be));
+        g.setGradientFill (metal);
+        g.fillEllipse (cap);
+        g.setColour (juce::Colours::white.withAlpha (0.5f));
+        g.drawEllipse (cap.reduced (0.5f), 1.0f);
+
+        g.setColour (juce::Colour (0xff1a1b1e));
+        g.drawLine ({ centre.getPointOnCircumference (capR * 0.25f, angle), centre.getPointOnCircumference (skirtR * 0.97f, angle) }, 3.0f);
+        g.setColour (accent);
+        g.fillEllipse (juce::Rectangle<float> (4.0f, 4.0f).withCentre (centre.getPointOnCircumference (skirtR * 0.88f, angle)));
     }
 
     void drawToggleButton (juce::Graphics& g, juce::ToggleButton& button, bool highlighted, bool) override
