@@ -39,7 +39,8 @@ struct Settings
 class FilterChain
 {
 public:
-    static constexpr size_t maxBands = 16;
+    // Kilde-invers + nærhet + mål. Testen AllCombinationsFitFilterChain sjekker at det holder.
+    static constexpr size_t maxBands = 32;
 
     void prepare (int numChannels)
     {
@@ -213,7 +214,8 @@ public:
             v.soften = std::min (1.0, v.soften * ch);
             micVoicing.setParams (v);
             // Tube-kurven gir THD omtrent proporsjonal med k, FET/trafo omtrent med k².
-            const double scale = target.amp == electronics::Amp::Tube ? ch : std::sqrt (ch);
+            const bool tubeLike = target.amp == electronics::Amp::Tube || target.amp == electronics::Amp::FetSoft;
+            const double scale = tubeLike ? ch : std::sqrt (ch);
             voicingK = (float) (target.voicingGain * scale);
         }
         noiseRms = s.selfNoise && target.amp != electronics::Amp::Passive && targetIndexValid (s)

@@ -501,6 +501,55 @@ void testFetFamily()
     check (t87 > t103 + 10.0, "LD-87 FET: trafoen gir bass-forvrengning som den trafoløse LD-103 ikke har (dB)", t87 - t103);
 }
 
+void testTubeLikeFets()
+{
+    // TLM 67 og TLM 49 er laget for å mette som rør: Neumann oppgir 5 % THD ved 125 og 129 dB SPL.
+    auto thdAt = [] (const char* mic, double spl)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        s.sourceSplDb = spl;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, 1000.0, fs) / 20.0);
+        const auto out = render (s, 1000.0, atAmp, 1);
+        double sum = 0.0;
+        for (int h = 2; h <= 7; ++h)
+            sum += std::pow (toneAmplitude (out, 1000.0 * h), 2.0);
+        return 100.0 * std::sqrt (sum) / toneAmplitude (out, 1000.0);
+    };
+    const double t67 = thdAt ("LD-67 FET", 125.0), t49 = thdAt ("LD-49 FET", 129.0);
+    check (t67 > 3.0 && t67 < 8.0, "LD-67 FET: ca. 5 % THD ved 125 dB SPL (%)", t67);
+    check (t49 > 3.0 && t49 < 8.0, "LD-49 FET: ca. 5 % THD ved 129 dB SPL (%)", t49);
+
+    // KM 84 har utgangstrafo, KM 184 ikke.
+    auto h3At50 = [] (const char* mic)
+    {
+        auto s = neutral();
+        s.targetMic = mpe::findMic (mpe::targetMics(), mic);
+        s.sourceSplDb = 128.0;
+        s.character = 0.0;
+        const double atAmp = std::pow (10.0, -mpe::Engine::linearResponseDb (s, 50.0, fs) / 20.0) * 0.5;
+        const auto out = render (s, 50.0, atAmp, 2);
+        return 20.0 * std::log10 (toneAmplitude (out, 150.0) / toneAmplitude (out, 50.0) + 1e-12);
+    };
+    check (h3At50 ("SD-84") > h3At50 ("SD-184") + 10.0, "SD-84: trafoen gir bass-forvrengning som SD-184 ikke har (dB)", h3At50 ("SD-84") - h3At50 ("SD-184"));
+}
+
+void testAllCombinationsFitFilterChain()
+{
+    // Kaskaden har plass til et fast antall ledd; ledd utover det ville blitt kuttet stille.
+    size_t worst = 0;
+    for (int src = 0; src < (int) mpe::sourceMics().size(); ++src)
+        for (int tgt = 0; tgt < (int) mpe::targetMics().size(); ++tgt)
+        {
+            mpe::Settings s;
+            s.sourceMic = src;
+            s.targetMic = tgt;
+            worst = std::max (worst, mpe::Engine::linearBands (s).size());
+        }
+    check (worst <= mpe::FilterChain::maxBands, "Alle kilde/mål-kombinasjoner får plass i EQ-kaskaden (ledd)", (double) worst);
+}
+
 void testSelfNoise()
 {
     auto s = neutral();
@@ -680,6 +729,8 @@ int main()
     testC800Pentode();
     testManleyRc();
     testFetFamily();
+    testTubeLikeFets();
+    testAllCombinationsFitFilterChain();
     testExtremeSettingsStayFinite();
     testLatencyIsConstant();
     testHighEndToHighEnd();

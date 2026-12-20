@@ -42,5 +42,14 @@
       "gain": 3.5,
       "q": 1.2
     }
-  ]
+  ],
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "feedbackDb": 14,
+    "psuSagDb": 0.05,
+    "psuMs": 80,
+    "notes": "Dual-diaphragm edge-terminated capsule in the CK12 tradition with nine patterns and three pads, transformerless output, 140 dB for 0.5 % THD and 6 dB-A. The XLII has a presence lift for vocals. Feedback amount is an estimate.",
+    "reference": "AKG C414 XLII/XLS specifications: https://www.zzounds.com/item--AKGC414XLII"
+  }
 }

@@ -13,8 +13,10 @@
     "amp": "fet",
     "transformer": true,
     "maxSplDb": 130,
-    "selfNoiseDbA": 16,
-    "basis": "estimate"
+    "selfNoiseDbA": 17,
+    "basis": "published",
+    "transformerSatDb": 126,
+    "reference": "130 dB max SPL, 17 dB-A: https://recordinghacks.com/microphones/Neumann/KM-84 ; transformer saturation level is an estimate"
   },
   "voicing": {
     "harmonicsDb": -56,
@@ -35,5 +37,14 @@
       "gain": 1,
       "q": 1.0
     }
-  ]
+  ],
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "psuSagDb": 0.2,
+    "psuMs": 100,
+    "biasShift": 0.02,
+    "notes": "KK 84 capsule (20 mm, crossed-slit backplate from 1964) on fet 80 electronics (1966-1992): FET impedance converter and output transformer on 48 V phantom, -10 dB pad. The transformer adds bass weight at high levels; the KM 184 that replaced it is transformerless and sounds noticeably different.",
+    "reference": "https://recordinghacks.com/microphones/Neumann/KM-84 ; fet 80 series: https://gammaelectronics.xyz/audio_01-1978_neumann.html"
+  }
 }

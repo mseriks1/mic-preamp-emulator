@@ -30,5 +30,14 @@
       "gain": 2.5,
       "q": 1.0
     }
-  ]
+  ],
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "feedbackDb": 12,
+    "psuSagDb": 0.05,
+    "psuMs": 80,
+    "notes": "KK 184 capsule on transformerless electronics, 138 dB and 13 dB-A. Very clean until clipping, no transformer saturation. Feedback amount is an estimate.",
+    "reference": "https://www.neumann.com/en-us/products/microphones/km-184-series-180"
+  }
 }

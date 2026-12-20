@@ -77,5 +77,14 @@
     "curve": "tools/measure/published/neumann-tlm107-cardioid.csv",
     "fitRmsDb": 0.095,
     "reference": "Neumann TLM 107 product page, cardioid chart"
+  },
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "feedbackDb": 16,
+    "psuSagDb": 0.05,
+    "psuMs": 80,
+    "notes": "Modern dual-diaphragm capsule with five patterns, transformerless output and very high headroom (141 dB, 153 dB padded). Clean until the stage clips; feedback amount is an estimate.",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-107/"
   }
 }

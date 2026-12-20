@@ -96,10 +96,11 @@ namespace
             const auto amp = e.getProperty ("amp", p.hasTube ? "tube" : "fet").toString();
             if      (amp == "tube")    p.amp = Amp::Tube;
             else if (amp == "fet")     p.amp = Amp::Fet;
+            else if (amp == "fet-soft") p.amp = Amp::FetSoft;
             else if (amp == "passive") p.amp = Amp::Passive;
             else
             {
-                error = "electronics.amp must be 'tube', 'fet' or 'passive'";
+                error = "electronics.amp must be 'tube', 'fet', 'fet-soft' or 'passive'";
                 return false;
             }
             p.transformer  = (bool) e.getProperty ("transformer", p.transformer);

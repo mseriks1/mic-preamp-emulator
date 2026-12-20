@@ -58,14 +58,14 @@
     }
   ],
   "hasTube": false,
-  "ampAsymmetry": 0.05,
+  "ampAsymmetry": 0.12,
   "electronics": {
-    "amp": "fet",
+    "amp": "fet-soft",
     "transformer": false,
     "maxSplDb": 110,
     "selfNoiseDbA": 12,
     "basis": "published",
-    "reference": "https://www.neumann.com/en-us/products/microphones/tlm-49-set"
+    "reference": "0.5 % THD at 110 dB, rising slowly to 5 % at 129 dB SPL, 12 dB-A: https://www.neumann.com/en-us/products/microphones/tlm-49-set"
   },
   "voicing": {
     "harmonicsDb": -44,
@@ -77,5 +77,13 @@
     "curve": "tools/measure/published/vk-tlm49.csv",
     "fitRmsDb": 0.297,
     "reference": "Derived from VK Neumann Mic Comparison recordings (separate takes) vs U 87 Ai published curve; take spread 0.8-1.0 dB RMS"
+  },
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "psuSagDb": 0.1,
+    "psuMs": 100,
+    "notes": "K 47 capsule as in the U 47 and M 49, fixed cardioid. Transformerless FET head amplifier with a sound design that copies tube circuits and saturates softly on purpose (0.5 % at 110 dB, 5 % at 129 dB SPL), modelled with the soft tube-like curve (fet-soft).",
+    "reference": "https://www.neumann.com/en-us/products/microphones/tlm-49-set"
   }
 }

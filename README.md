@@ -198,21 +198,21 @@ THD ved 1 kHz når en tone ved 0 dBFS svarer til gitt lydtrykk (fra `DspTests`):
 | LD-67 Tube | 0,32 | 1,01 | 3,51 |
 | LD-87 FET | 0,10 | 1,24 | 11,40 |
 | LD-103 | 0,00 | 0,00 | 0,01 |
-| LD-67 FET | 1,78 | 14,01 | 32,30 |
+| LD-67 FET | 0,91 | 3,15 | 13,08 |
 | LD-147 Tube | 0,32 | 1,00 | 3,29 |
-| LD-107 | 0,00 | 0,00 | 0,03 |
-| LD-49 FET | 0,50 | 5,78 | 24,06 |
+| LD-107 | 0,00 | 0,00 | 0,00 |
+| LD-49 FET | 0,50 | 1,67 | 6,36 |
 | LD-149 Tube | 0,16 | 0,50 | 1,63 |
 | LD-67 Vintage Tube | 0,32 | 1,00 | 3,23 |
 | LD-12 Tube | 0,09 | 0,28 | 0,90 |
-| LD-414 XL2 | 0,00 | 0,01 | 0,05 |
-| LD-414 XLS | 0,00 | 0,01 | 0,04 |
+| LD-414 XL2 | 0,00 | 0,00 | 0,00 |
+| LD-414 XLS | 0,00 | 0,00 | 0,00 |
 | LD-251 Tube | 0,16 | 0,50 | 1,58 |
 | LD-800 Tube | 0,04 | 0,11 | 0,49 |
 | LD-RC Tube | 0,00 | 0,00 | 0,02 |
-| SD-451 | 0,00 | 0,01 | 0,04 |
-| SD-84 | 0,01 | 0,06 | 0,50 |
-| SD-184 | 0,00 | 0,01 | 0,06 |
+| SD-451 | 0,00 | 0,00 | 0,04 |
+| SD-84 | 0,01 | 0,06 | 0,54 |
+| SD-184 | 0,00 | 0,00 | 0,01 |
 
 Ikke med ennå:
 
@@ -267,8 +267,8 @@ vintage, og U 87-opptaket gjennom LD-67 Vintage Tube med Character 100 %, 200 % 
 Tester: 2. harmonisk ligger 40 dB over 3., LD-47 Tube forvrenger 9 dB mer enn LD-67 Tube ved 112 dB
 SPL, og kraftig bass mister ca. 0,6 dB i forhold til mellomtonen.
 
-Mot de ekte opptakene (tonal balanse, U 87-opptaket gjennom LD-47 Tube): kvinnevokal 1,10 dB RMS
-fra ekte U 47 (U 87 uendret: 1,25), mannsvokal 2,89 dB (U 87 uendret: 3,70). Lytteeksempler ligger
+Mot de ekte opptakene (tonal balanse, U 87-opptaket gjennom LD-47 Tube): kvinnevokal 1,18 dB RMS
+fra ekte U 47 (U 87 uendret: 1,25), mannsvokal 2,96 dB (U 87 uendret: 3,70). Lytteeksempler ligger
 i `lytteeksempler-u47/`.
 
 **M 49 (LD-49 Tube), ferdig som nummer tre:**
@@ -285,8 +285,8 @@ i `lytteeksempler-u47/`.
 
 Test: ved fullt nivå synker forsterkningen ca. 0,3 dB mer enn i LD-67 Tube.
 
-Mot de ekte opptakene: kvinnevokal 2,45 dB RMS fra ekte M 49 (U 87 uendret: 3,30), mannsvokal
-2,96 dB (U 87 uendret: 3,15). Lytteeksempler ligger i `lytteeksempler-m49/`.
+Mot de ekte opptakene: kvinnevokal 2,43 dB RMS fra ekte M 49 (U 87 uendret: 3,30), mannsvokal
+2,81 dB (U 87 uendret: 3,15). Lytteeksempler ligger i `lytteeksempler-m49/`.
 
 **ELA M 251 (LD-251 Tube), ferdig som nummer fire.** Her finnes ingen ekte opptak å sammenligne
 med, så profilen bygger på dokumentasjon alene og er merket som anslag.
@@ -364,13 +364,48 @@ Sjekk mot VK-opptakene (tonal forskjell til ekte mikrofon, uendret U 87 Ai → e
 | Mål | Kvinne | Mann |
 | --- | --- | --- |
 | TLM 103 | 1,80 → 1,57 dB | 2,69 → 2,59 dB |
-| U 47 fet | 2,01 → 1,87 dB | 1,45 → 1,17 dB |
+| U 47 fet | 2,01 → 1,85 dB | 1,45 → 1,16 dB |
 
 Begge går riktig vei, men forbedringen er liten. Det meste av restavviket er forskjell mellom
 opptakene (ulike tagninger), og U 47 fet-kurven er avledet fra de samme opptakene, så den sjekken er
 ikke uavhengig. Lytteeksempler i `lytteeksempler-fet/`, med ekte og emulert side om side.
 
-**Neste mikrofoner**: de øvrige FET-mikrofonene (TLM 67, TLM 49, U 87-forløperne, 414, KM 84/184, 451), deretter båndmikrofonene.
+**Resten av FET-mikrofonene.** Nytt i modellen: `fet-soft`, FET-elektronikk med bevisst rørlik
+lydkrets. Neumann oppgir for TLM 67 0,5 % THD ved 105 dB og 5 % ved 125 dB SPL, og for TLM 49
+0,5 % ved 110 og 5 % ved 129 dB: THD stiger omtrent proporsjonalt med nivået, som i et rør, ikke
+med kvadratet som i en vanlig FET. Modellen treffer 5 % innenfor testens grenser (3–8 %).
+
+| Mikrofon | I modellen | Grunnlag |
+| --- | --- | --- |
+| TLM 67 (LD-67 FET) | K 67-kapsel som U 67/U 87 Ai, trafoløs FET med rørlik metning (fet-soft), mest 2. harmonisk | [Neumann](https://www.neumann.com/en-gb/products/microphones/tlm-67/) |
+| TLM 49 (LD-49 FET) | K 47-kapsel som U 47/M 49, trafoløs FET med bevisst myk metning (fet-soft) | [Neumann](https://www.neumann.com/en-us/products/microphones/tlm-49-set) |
+| TLM 107 (LD-107) | Moderne dobbelmembran, fem mønstre, trafoløs, 141 dB; ren til klipp (tilbakekobling 16 dB, anslag) | [Neumann](https://www.neumann.com/en-gb/products/microphones/tlm-107/) |
+| C414 XLII / XLS (LD-414 XL2/XLS) | Dobbelmembran i CK12-tradisjonen, ni mønstre, trafoløs, 140 dB / 6 dB-A; XLII med nærværsløft | AKG-spesifikasjoner |
+| C451 B (SD-451) | Samme akustikk som CK 1 fra C 451 E (1969), trafoløs; 0,5 % THD ved 135 dB, 18 dB-A. Headroom avhenger av phantom-spenningen, så litt sag | [AKG-datablad](https://cf3.zzounds.com/media/c451b-2df92a135114fd72357fc3647e86a8ee.pdf) |
+| KM 84 (SD-84) | KK 84-kapsel (20 mm, krysset slisse), fet 80-elektronikk med utgangstrafo (1966–1992), 130 dB / 17 dB-A; trafometning fra ca. 126 dB (anslag) | [recordinghacks](https://recordinghacks.com/microphones/Neumann/KM-84) |
+| KM 184 (SD-184) | Trafoløs etterfølger, 138 dB / 13 dB-A, ren til klipp | [Neumann](https://www.neumann.com/en-us/products/microphones/km-184-series-180) |
+
+Tester: TLM 67 gir ca. 6 % THD ved 125 dB og TLM 49 ca. 5 % ved 129 dB; KM 84 har trafoforvrengning
+i bassen som KM 184 ikke har.
+
+Sjekk mot VK-opptakene:
+
+| Mål | Kvinne | Mann |
+| --- | --- | --- |
+| TLM 49 | 1,81 → 1,64 dB | 2,27 → 1,99 dB |
+| TLM 67 | 2,89 → 2,95 dB | 1,26 → 1,50 dB |
+
+TLM 49 går riktig vei. TLM 67 blir litt verre enn uendret U 87; TLM 67 og U 87 Ai har samme kapsel,
+så forskjellen er liten i utgangspunktet, og tagningene skiller mer enn mikrofonene. Lytteeksempler i
+`lytteeksempler-tlm67-tlm49/`.
+
+**Feilretting**: EQ-kaskaden hadde plass til 16 ledd, og når kilde-inversen og målkurven til sammen
+hadde flere, ble de siste leddene kuttet uten varsel. Det rammet blant annet LD-87 FET som kilde mot
+LD-47 Tube, LD-49 Tube, LD-67 Vintage Tube, LD-149 Tube, LD-47 FET og LD-49 FET. Kaskaden har nå
+32 ledd, og en test sjekker at alle kombinasjoner får plass. Tallene og lytteeksemplene over er laget
+på nytt etter rettingen.
+
+**Neste**: båndmikrofonene, deretter preampene én om gangen med hele kretsen.
 
 ### Hva opptakene kunne vise, og ikke
 

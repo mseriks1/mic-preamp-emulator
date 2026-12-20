@@ -46,14 +46,14 @@
     }
   ],
   "hasTube": false,
-  "ampAsymmetry": 0.05,
+  "ampAsymmetry": 0.12,
   "electronics": {
-    "amp": "fet",
+    "amp": "fet-soft",
     "transformer": false,
     "maxSplDb": 105,
     "selfNoiseDbA": 11,
     "basis": "published",
-    "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-67/"
+    "reference": "0.5 % THD at 105 dB and 5 % at 125 dB SPL (cardioid), 11 dB-A: https://www.neumann.com/en-gb/products/microphones/tlm-67/"
   },
   "voicing": {
     "harmonicsDb": -42,
@@ -65,5 +65,13 @@
     "curve": "tools/measure/published/neumann-tlm67-cardioid.csv",
     "fitRmsDb": 0.057,
     "reference": "Neumann TLM 67 product page, cardioid chart"
+  },
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "psuSagDb": 0.1,
+    "psuMs": 100,
+    "notes": "K 67 capsule as in the U 67 and U 87 Ai. Transformerless FET head amplifier with a sound design that copies the tube overload of the U 67: distortion rises slowly, 0.5 % at 105 dB to 5 % at 125 dB SPL, so it is modelled with the soft tube-like curve (fet-soft), mostly 2nd harmonic. Asymmetry is an estimate.",
+    "reference": "https://www.neumann.com/en-gb/products/microphones/tlm-67/"
   }
 }

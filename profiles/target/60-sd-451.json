@@ -12,9 +12,10 @@
   "electronics": {
     "amp": "fet",
     "transformer": false,
-    "maxSplDb": 140,
+    "maxSplDb": 135,
     "selfNoiseDbA": 18,
-    "basis": "estimate"
+    "basis": "published",
+    "reference": "0.5 % THD at 135 dB (0 dB pad), 18 dB-A, transformerless: https://cf3.zzounds.com/media/c451b-2df92a135114fd72357fc3647e86a8ee.pdf"
   },
   "voicing": {
     "harmonicsDb": -120,
@@ -41,5 +42,14 @@
       "gain": 2,
       "q": 0.7
     }
-  ]
+  ],
+  "model": {
+    "preEmphasis": [],
+    "basis": "estimate",
+    "feedbackDb": 10,
+    "psuSagDb": 0.15,
+    "psuMs": 80,
+    "notes": "C 451 B: same acoustics as the CK 1 capsule of the 1969 C 451 E, fixed to a transformerless output stage. Headroom depends on phantom voltage (2 dB less at 24 V, 8 dB less at 12 V), so the supply is current-limited and sags slightly on peaks.",
+    "reference": "https://cf3.zzounds.com/media/c451b-2df92a135114fd72357fc3647e86a8ee.pdf"
+  }
 }

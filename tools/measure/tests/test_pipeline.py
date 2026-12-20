@@ -111,7 +111,7 @@ TARGETS = sorted((REPO / "profiles" / "target").glob("*.json"))
 def test_target_profiles_describe_their_electronics(path):
     """High-end mics need more than EQ: amp type, transformer, max SPL and self-noise."""
     e = json.loads(path.read_text(encoding="utf-8"))["electronics"]
-    assert e["amp"] in ("tube", "fet", "passive")
+    assert e["amp"] in ("tube", "fet", "fet-soft", "passive")
     assert isinstance(e["transformer"], bool)
     assert e["basis"] in ("estimate", "published", "measured")
     if e["amp"] != "passive":

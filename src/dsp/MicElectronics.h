@@ -12,7 +12,9 @@ namespace mpe::electronics
 // Nivåene er kalibrert mot produsentenes data: "maxSplDb" er lydtrykket der
 // mikrofonen gir 0,5 % THD, "selfNoiseDbA" er ekvivalent støynivå (dB-A).
 
-enum class Amp { Passive, Fet, Tube };
+// FetSoft: FET-elektronikk med bevisst rørlik lydkrets (Neumann TLM 67 og TLM 49):
+// myk, asymmetrisk metning der THD stiger omtrent proporsjonalt med nivået, som et rør.
+enum class Amp { Passive, Fet, Tube, FetSoft };
 
 // Negativ tilbakekobling rundt trinnet: kurven holdes nesten rett til trinnet går tomt,
 // og knekker så brått (kne-skarphet n). Tilbakekoblingen tar også ned asymmetrien, så det
@@ -39,7 +41,8 @@ inline float ampShape (Amp amp, float x, float asym, float knee = 0.0f) noexcept
         return feedbackShape (x, knee, asym * 0.3f);
     switch (amp)
     {
-        case Amp::Tube:    return saturation::asymTanh (x, 1.0f, asym);
+        case Amp::Tube:
+        case Amp::FetSoft: return saturation::asymTanh (x, 1.0f, asym);
         case Amp::Fet:     return saturation::asymSoftClip (x, 2.5f, asym * 0.5f);
         case Amp::Passive: break;
     }
