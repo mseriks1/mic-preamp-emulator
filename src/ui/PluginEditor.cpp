@@ -437,6 +437,24 @@ void RackUnit::paint (juce::Graphics& g)
     g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
     g.drawText ("POWER", juce::Rectangle<float> (left.getRight() - 80.0f, b.getY() + 16.0f, 62.0f, 16.0f), juce::Justification::centredRight);
 
+    // Drive lamp: lights up as the peaks reach the preamp's maximum output (where it saturates).
+    if (drive != nullptr)
+    {
+        const auto d = drive->getBounds().toFloat();
+        const auto led = juce::Rectangle<float> (9.0f, 9.0f).withCentre ({ d.getCentreX() + 40.0f, d.getY() + 9.0f });
+        const auto hot = juce::Colour (0xffff5a36);
+        if (driveGlow > 0.01f)
+        {
+            g.setColour (hot.withAlpha (0.45f * driveGlow));
+            g.fillEllipse (led.expanded (6.0f * driveGlow));
+        }
+        g.setColour (juce::Colour (0xff4a1a12).interpolatedWith (hot, driveGlow));
+        g.fillEllipse (led);
+        g.setColour (juce::Colour (0xff8a8577));
+        g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
+        g.drawText ("SAT", juce::Rectangle<float> (30.0f, 10.0f).withCentre ({ led.getCentreX(), led.getBottom() + 9.0f }), juce::Justification::centred);
+    }
+
     // Divider lines between the sections, like a printed faceplate.
     g.setColour (juce::Colours::black.withAlpha (0.35f));
     for (auto* c : { (juce::Component*) inputLevel.get(), (juce::Component*) &inMeter })
@@ -515,7 +533,9 @@ Editor::Editor (MicPreampEmulatorProcessor& p)
         "The sound pressure that would reach 0 dBFS. Sets how hard the mic's own electronics are driven. "
         "Around 110 dB SPL suits a close vocal.", false, true);
     rack.drive = std::make_unique<Knob> (state, "preampGain", "Drive", formatDb,
-        "How hard the preamp is driven. Higher settings bring out its harmonics and saturation.", false, true);
+        "How hard the preamp is driven. Like the real units it stays clean at normal settings; "
+        "from about 25 dB the amplifier and transformers start to saturate (the SAT lamp lights up). "
+        "Auto gain keeps the level steady, so you hear the colour, not the volume.", false, true);
     rack.output = std::make_unique<Knob> (state, "output", "Output", formatDb, "Output level after the whole chain.", true, true);
     for (auto* k : { rack.inputLevel.get(), rack.drive.get(), rack.output.get() })
     {
@@ -587,7 +607,21 @@ void Editor::updateCurve()
 void Editor::timerCallback()
 {
     updateCurve();
-    rack.inMeter.push (processor.inputRms.exchange (0.0f), processor.inputPeak.exchange (0.0f));
+    const auto inPeak = processor.inputPeak.exchange (0.0f);
+    if (auto* pre = selected (mpe::preamps(), rack.menu.getSelectedItemIndex()))
+    {
+        // Peak output in dBu: -18 dBFS gives 0 dBu at 10 dB drive (same reference as the engine).
+        const auto drive = processor.state.getRawParameterValue ("preampGain")->load();
+        const auto peakDbu = juce::Decibels::gainToDecibels (inPeak, -100.0f) + 8.0f + drive;
+        const auto glow = juce::jlimit (0.0f, 1.0f, (peakDbu - ((float) pre->maxOutputDbu - 8.0f)) / 10.0f);
+        const auto next = glow > rack.driveGlow ? glow : rack.driveGlow * 0.9f;
+        if (std::abs (next - rack.driveGlow) > 0.01f)
+        {
+            rack.driveGlow = next;
+            rack.repaint();
+        }
+    }
+    rack.inMeter.push (processor.inputRms.exchange (0.0f), inPeak);
     rack.outMeter.push (processor.outputRms.exchange (0.0f), processor.outputPeak.exchange (0.0f));
 }
 

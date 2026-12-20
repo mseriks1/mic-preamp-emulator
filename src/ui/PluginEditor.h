@@ -101,6 +101,7 @@ public:
     juce::ToggleButton selfNoise { "Mic self-noise" }, autoGain { "Auto gain" };
     std::unique_ptr<Knob> inputLevel, drive, output;
     VuMeter inMeter { "IN" }, outMeter { "OUT" };
+    float driveGlow = 0.0f; // 0..1, how close the peaks are to the preamp's maximum output
 };
 
 class Editor final : public juce::AudioProcessorEditor, private juce::Timer

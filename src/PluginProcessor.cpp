@@ -62,7 +62,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout MicPreampEmulatorProcessor::
         std::make_unique<AudioParameterFloat>  (ids::character, "Character", NormalisableRange<float> { 0.0f, 200.0f, 1.0f }, 100.0f,
                                                 AudioParameterFloatAttributes().withLabel ("%")),
         std::make_unique<AudioParameterChoice> (ids::preamp, "Preamp", namesOf (mpe::preamps()), 1),
-        std::make_unique<AudioParameterFloat>  (ids::preampGain, "Preamp gain", NormalisableRange<float> { 0.0f, 30.0f, 0.1f }, 10.0f, db),
+        std::make_unique<AudioParameterFloat>  (ids::preampGain, "Preamp gain", NormalisableRange<float> { 0.0f, 40.0f, 0.1f }, 10.0f, db),
         std::make_unique<AudioParameterFloat>  (ids::output, "Output", NormalisableRange<float> { -24.0f, 12.0f, 0.1f }, 0.0f, db),
         std::make_unique<AudioParameterBool>   (ids::autoGain, "Auto gain", true),
     };
