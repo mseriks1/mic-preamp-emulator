@@ -32,17 +32,74 @@ namespace
     }
 }
 
+// CPU benchmark: stereo noise at -18 dBFS through representative and worst-case settings,
+// at common sample rates and buffer sizes. Prints percent of one core per instance.
+static int bench()
+{
+    struct Case { const char* label; const char* source; const char* target; const char* preamp; double drive; bool noise; };
+    const Case cases[] {
+        { "neutral (None -> None, PRE-GR)", "None (neutral source)", "None", "PRE-GR Clean", 10.0, false },
+        { "default (None -> LD-47 Tube, PRE-73)", "None (neutral source)", "LD-47 Tube", "PRE-73 Class A", 10.0, false },
+        { "heavy (LD-87 FET -> LD-67 Tube, PRE-V76, drive 40, noise)", "LD-87 FET", "LD-67 Tube", "PRE-V76 Tube", 40.0, true },
+        { "ribbon (LD-87 FET -> RB-121, PRE-610, drive 40)", "LD-87 FET", "RB-121 Ribbon", "PRE-610 Tube", 40.0, false },
+    };
+    for (const auto& c : cases)
+    {
+        mpe::Settings s;
+        s.sourceMic = mpe::findMic (mpe::sourceMics(), c.source);
+        s.targetMic = mpe::findMic (mpe::targetMics(), c.target);
+        s.preamp = mpe::findPreamp (c.preamp);
+        s.preampGainDb = c.drive;
+        s.selfNoise = c.noise;
+        std::printf ("%s\n", c.label);
+        for (double fs : { 44100.0, 48000.0, 96000.0 })
+        {
+            std::printf ("  %5.1f kHz:", fs / 1000.0);
+            for (int block : { 64, 128, 256, 512 })
+            {
+                mpe::Engine engine;
+                engine.setSettings (s);
+                engine.prepare (fs, block, 2);
+                juce::AudioBuffer<float> buffer (2, block);
+                juce::Random rng (1);
+                const int seconds = 10, blocks = (int) (seconds * fs / block);
+                double busy = 0.0;
+                for (int b = 0; b < blocks; ++b)
+                {
+                    for (int ch = 0; ch < 2; ++ch)
+                        for (int i = 0; i < block; ++i)
+                            buffer.setSample (ch, i, (rng.nextFloat() * 2.0f - 1.0f) * 0.2f);
+                    juce::dsp::AudioBlock<float> ab (buffer);
+                    engine.setSettings (s);
+                    const auto t0 = juce::Time::getHighResolutionTicks();
+                    engine.process (ab);
+                    busy += juce::Time::highResolutionTicksToSeconds (juce::Time::getHighResolutionTicks() - t0);
+                }
+                std::printf ("  %4d: %5.2f %%", block, 100.0 * busy / seconds);
+            }
+            mpe::Engine e;
+            e.setSettings (s);
+            e.prepare (fs, 512, 2);
+            std::printf ("   latency %.1f samples (%.2f ms)\n", e.getLatencySamples(), 1000.0 * e.getLatencySamples() / fs);
+        }
+    }
+    return 0;
+}
+
 int main (int argc, char* argv[])
 {
     std::map<std::string, std::string> args;
     for (int i = 1; i < argc; ++i)
     {
         const std::string key = argv[i];
-        if (key == "--self-noise" || key == "--list")
+        if (key == "--self-noise" || key == "--list" || key == "--bench")
             args[key] = "1";
         else if (i + 1 < argc)
             args[key] = argv[++i];
     }
+
+    if (args.count ("--bench"))
+        return bench();
 
     if (args.count ("--list"))
     {
