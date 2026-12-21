@@ -56,14 +56,6 @@ namespace
         return juce::isPositiveAndBelow (index, (int) list.size()) ? &list[(size_t) index] : nullptr;
     }
 
-    void drawScrew (juce::Graphics& g, juce::Point<float> c, float r)
-    {
-        g.setGradientFill (juce::ColourGradient (juce::Colour (0xffb9bcc2), c.x - r, c.y - r, juce::Colour (0xff4a4d53), c.x + r, c.y + r, false));
-        g.fillEllipse (juce::Rectangle<float> (r * 2.0f, r * 2.0f).withCentre (c));
-        g.setColour (juce::Colour (0xff2a2c30));
-        g.drawLine ({ c.translated (-r * 0.6f, -r * 0.3f), c.translated (r * 0.6f, r * 0.3f) }, 1.6f);
-    }
-
     void panel (juce::Graphics& g, juce::Rectangle<float> b)
     {
         g.setGradientFill (juce::ColourGradient (juce::Colour (0xff1f232a), b.getX(), b.getY(), colours::card, b.getX(), b.getBottom(), false));
@@ -136,7 +128,7 @@ void MicPanel::paint (juce::Graphics& g)
         g.setGradientFill (juce::ColourGradient (colours::accent.withAlpha (0.10f), stage.getCentreX(), stage.getY(),
                                                  colours::accent.withAlpha (0.0f), stage.getCentreX(), stage.getBottom() + 10.0f, false));
         juce::Path cone;
-        cone.startNewSubPath (stage.getCentreX() - 20.0f, b.getY() + 54.0f);
+        cone.startNewSubPath (stage.getCentreX() - 20.0f, b.getY() + 52.0f);
         cone.lineTo (stage.getCentreX() + 20.0f, b.getY() + 54.0f);
         cone.lineTo (stage.getRight() - 10.0f, stage.getBottom());
         cone.lineTo (stage.getX() + 10.0f, stage.getBottom());
@@ -156,11 +148,11 @@ void MicPanel::resized()
 {
     auto b = getLocalBounds().reduced (18, 0);
     b.removeFromTop (58);
-    art.setBounds (b.removeFromTop (140));
-    b.removeFromTop (10);
+    art.setBounds (b.removeFromTop (162));
+    b.removeFromTop (6);
     menu.setBounds (b.removeFromTop (36));
     b.removeFromTop (8);
-    description.setBounds (b.removeFromTop (40));
+    description.setBounds (b.removeFromTop (34));
 
     if (knobs.empty())
         return;
@@ -299,79 +291,7 @@ void VuMeter::push (float rms, float peak)
 
 void VuMeter::paint (juce::Graphics& g)
 {
-    auto b = getLocalBounds().toFloat();
-    // Bezel.
-    g.setColour (juce::Colour (0xff0b0c0e));
-    g.fillRoundedRectangle (b, 8.0f);
-    const auto face = b.reduced (5.0f);
-    juce::ColourGradient cream (juce::Colour (0xfff4e9c8), face.getCentreX(), face.getY(), juce::Colour (0xffd9c79a), face.getCentreX(), face.getBottom(), false);
-    g.setGradientFill (cream);
-    g.fillRoundedRectangle (face, 5.0f);
-
-    constexpr float span = 0.72f; // radians each side of vertical
-    const float r = juce::jmin (face.getHeight() * 0.92f, (face.getWidth() * 0.5f - 16.0f) / (1.02f * std::sin (span)));
-    const juce::Point<float> pivot (face.getCentreX(), face.getY() + 18.0f + r * 1.02f);
-    auto angleFor = [] (float v)
-    {
-        const auto x = std::pow (10.0f, juce::jlimit (-22.0f, 3.5f, v) / 20.0f);
-        const auto t = (x - 0.08f) / (1.413f - 0.08f);
-        return -span + 2.0f * span * juce::jlimit (-0.02f, 1.02f, t);
-    };
-
-    {
-        juce::Graphics::ScopedSaveState save (g);
-        g.reduceClipRegion (face.toNearestInt());
-
-        juce::Path scale, red;
-        scale.addCentredArc (pivot.x, pivot.y, r * 0.86f, r * 0.86f, 0.0f, angleFor (-20.0f), angleFor (0.0f), true);
-        red.addCentredArc (pivot.x, pivot.y, r * 0.86f, r * 0.86f, 0.0f, angleFor (0.0f), angleFor (3.0f), true);
-        g.setColour (juce::Colour (0xff2a2620));
-        g.strokePath (scale, juce::PathStrokeType (1.4f));
-        g.setColour (juce::Colour (0xffc0392b));
-        g.strokePath (red, juce::PathStrokeType (4.0f));
-
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        for (float v : { -20.0f, -10.0f, -7.0f, -5.0f, -3.0f, -2.0f, -1.0f, 0.0f, 1.0f, 2.0f, 3.0f })
-        {
-            const auto a = angleFor (v);
-            const auto iv = juce::roundToInt (v);
-            const bool major = iv == -20 || iv == -10 || iv == -5 || iv == -3 || iv == 0 || iv == 3;
-            g.setColour (v > 0.0f ? juce::Colour (0xffc0392b) : juce::Colour (0xff2a2620));
-            g.drawLine ({ pivot.getPointOnCircumference (r * 0.86f, a), pivot.getPointOnCircumference (r * (major ? 0.94f : 0.91f), a) }, 1.3f);
-            if (major)
-                g.drawText (v > 0.0f ? "+" + juce::String ((int) v) : juce::String ((int) v),
-                            juce::Rectangle<float> (24.0f, 12.0f).withCentre (pivot.getPointOnCircumference (r * 1.02f, a)),
-                            juce::Justification::centred);
-        }
-
-        g.setColour (juce::Colour (0xff2a2620));
-        g.setFont (juce::FontOptions (15.0f, juce::Font::bold));
-        g.drawText ("VU", juce::Rectangle<float> (face.getX(), face.getBottom() - 30.0f, face.getWidth(), 18.0f), juce::Justification::centred);
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.drawText (label, face.reduced (8.0f, 6.0f), juce::Justification::bottomLeft);
-
-        // Needle.
-        const auto a = angleFor (vu);
-        g.setColour (juce::Colours::black.withAlpha (0.18f));
-        g.drawLine ({ pivot.translated (3.0f, 2.0f), pivot.getPointOnCircumference (r * 0.97f, a).translated (3.0f, 2.0f) }, 1.6f);
-        g.setColour (juce::Colour (0xff141210));
-        g.drawLine ({ pivot, pivot.getPointOnCircumference (r * 0.97f, a) }, 1.5f);
-    }
-
-    // Glass reflection.
-    g.setGradientFill (juce::ColourGradient (juce::Colours::white.withAlpha (0.20f), face.getX(), face.getY(),
-                                             juce::Colours::transparentWhite, face.getX(), face.getCentreY(), false));
-    g.fillRoundedRectangle (face.withHeight (face.getHeight() * 0.45f), 5.0f);
-
-    // Peak lamp.
-    const auto lamp = juce::Rectangle<float> (8.0f, 8.0f).withPosition (face.getRight() - 16.0f, face.getY() + 8.0f);
-    g.setColour (juce::Colour (0xff5a1a14).interpolatedWith (juce::Colour (0xffff4433), peakHold));
-    g.fillEllipse (lamp);
-    if (peakHold > 0.0f)
-    {
-        g.setColour (juce::Colour (0xffff4433).withAlpha (0.35f * peakHold));
-        g.fillEllipse (lamp.expanded (4.0f));
-    }
+    face::drawVu (g, getLocalBounds().toFloat(), vu, peakHold, label, style);
 }
 
 //==============================================================================
@@ -389,43 +309,37 @@ RackUnit::RackUnit()
     addAndMakeVisible (outMeter);
 }
 
+void RackUnit::setStyle (const face::Style& s)
+{
+    style = s;
+    for (auto* k : { inputLevel.get(), drive.get(), output.get() })
+    {
+        if (k == nullptr)
+            continue;
+        const auto type = k == drive.get() ? s.driveKnob : s.otherKnobs;
+        k->slider.getProperties().set ("knobStyle", (int) type + 1);
+        k->slider.getProperties().set ("tickColour", (juce::int64) s.text.getARGB());
+        k->slider.getProperties().set ("capColour", (juce::int64) s.cap.getARGB());
+        k->slider.setColour (juce::Slider::textBoxTextColourId, s.text);
+        k->title.setColour (juce::Label::textColourId, s.text.withAlpha (0.85f));
+        k->slider.repaint();
+    }
+    description.setColour (juce::Label::textColourId, s.text.withAlpha (0.75f));
+    for (auto* t : { &selfNoise, &autoGain })
+        t->setColour (juce::ToggleButton::textColourId, s.text);
+    inMeter.setStyle (s.vu);
+    outMeter.setStyle (s.vu);
+    repaint();
+}
+
 void RackUnit::paint (juce::Graphics& g)
 {
     const auto b = getLocalBounds().toFloat();
-    g.setColour (juce::Colours::black.withAlpha (0.5f));
-    g.fillRoundedRectangle (b.translated (0.0f, 4.0f), 6.0f);
-
-    // Brushed faceplate.
-    juce::ColourGradient plate (juce::Colour (0xff34363b), 0.0f, b.getY(), juce::Colour (0xff1c1d20), 0.0f, b.getBottom(), false);
-    plate.addColour (0.08, juce::Colour (0xff2c2e33));
-    g.setGradientFill (plate);
-    g.fillRoundedRectangle (b, 6.0f);
-    juce::Random rng (7);
-    for (float y = b.getY() + 2.0f; y < b.getBottom() - 2.0f; y += 2.0f)
-    {
-        g.setColour (juce::Colours::white.withAlpha (0.012f + 0.02f * rng.nextFloat()));
-        g.drawHorizontalLine ((int) y, b.getX() + 4.0f, b.getRight() - 4.0f);
-    }
-    g.setColour (juce::Colours::white.withAlpha (0.10f));
-    g.drawHorizontalLine ((int) b.getY() + 1, b.getX() + 6.0f, b.getRight() - 6.0f);
-
-    // Rack ears with slotted holes and screws.
-    for (float x : { b.getX() + 20.0f, b.getRight() - 20.0f })
-    {
-        for (float y : { b.getY() + 28.0f, b.getBottom() - 28.0f })
-        {
-            g.setColour (juce::Colour (0xff0c0d0f));
-            g.fillRoundedRectangle (juce::Rectangle<float> (22.0f, 12.0f).withCentre ({ x, y }), 6.0f);
-            drawScrew (g, { x, y }, 5.0f);
-        }
-    }
-    g.setColour (juce::Colours::black.withAlpha (0.4f));
-    g.drawVerticalLine ((int) b.getX() + 40, b.getY() + 4.0f, b.getBottom() - 4.0f);
-    g.drawVerticalLine ((int) b.getRight() - 41, b.getY() + 4.0f, b.getBottom() - 4.0f);
+    face::drawPlate (g, b, style);
 
     // Engraved labels and the power lamp.
     const auto left = menu.getBounds().toFloat();
-    g.setColour (juce::Colour (0xffcfc8b8));
+    g.setColour (style.text);
     g.setFont (juce::FontOptions (12.0f, juce::Font::bold));
     g.drawText ("MIC PREAMP", juce::Rectangle<float> (left.getX(), b.getY() + 16.0f, 200.0f, 16.0f), juce::Justification::centredLeft);
     const auto lamp = juce::Rectangle<float> (10.0f, 10.0f).withCentre ({ left.getRight() - 6.0f, b.getY() + 24.0f });
@@ -433,7 +347,7 @@ void RackUnit::paint (juce::Graphics& g)
     g.fillEllipse (lamp.expanded (5.0f));
     g.setColour (colours::accent.brighter (0.3f));
     g.fillEllipse (lamp);
-    g.setColour (juce::Colour (0xff8a8577));
+    g.setColour (style.text.withAlpha (0.7f));
     g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
     g.drawText ("POWER", juce::Rectangle<float> (left.getRight() - 80.0f, b.getY() + 16.0f, 62.0f, 16.0f), juce::Justification::centredRight);
 
@@ -450,7 +364,7 @@ void RackUnit::paint (juce::Graphics& g)
         }
         g.setColour (juce::Colour (0xff4a1a12).interpolatedWith (hot, driveGlow));
         g.fillEllipse (led);
-        g.setColour (juce::Colour (0xff8a8577));
+        g.setColour (style.text.withAlpha (0.7f));
         g.setFont (juce::FontOptions (9.0f, juce::Font::bold));
         g.drawText ("SAT", juce::Rectangle<float> (30.0f, 10.0f).withCentre ({ led.getCentreX(), led.getBottom() + 9.0f }), juce::Justification::centred);
     }
@@ -571,15 +485,18 @@ void Editor::updateSelection()
     if (auto* m = selected (mpe::sourceMics(), source.menu.getSelectedItemIndex()))
     {
         source.description.setText (utf8 (m->description), juce::dontSendNotification);
-        source.art.setKind (art::kindFor (utf8 (m->name)));
+        source.art.setModel (utf8 (m->name));
     }
     if (auto* m = selected (mpe::targetMics(), target.menu.getSelectedItemIndex()))
     {
         target.description.setText (utf8 (m->description), juce::dontSendNotification);
-        target.art.setKind (art::kindFor (utf8 (m->name)));
+        target.art.setModel (utf8 (m->name));
     }
     if (auto* pre = selected (mpe::preamps(), rack.menu.getSelectedItemIndex()))
+    {
         rack.description.setText (utf8 (pre->description), juce::dontSendNotification);
+        rack.setStyle (face::styleFor (utf8 (pre->name)));
+    }
     curveKey = 0;
     updateCurve();
 }

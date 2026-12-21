@@ -1,6 +1,7 @@
 #pragma once
 
-#include "Illustrations.h"
+#include "Faceplates.h"
+#include "MicModels.h"
 #include "Theme.h"
 
 #include <juce_audio_processors/juce_audio_processors.h>
@@ -31,11 +32,11 @@ class MicArt final : public juce::Component
 {
 public:
     explicit MicArt (bool litWhenShown) : lit (litWhenShown) { setInterceptsMouseClicks (false, false); }
-    void setKind (art::MicKind k) { if (k != kind) { kind = k; repaint(); } }
-    void paint (juce::Graphics& g) override { art::drawMic (g, getLocalBounds().toFloat(), kind, lit, colours::accent); }
+    void setModel (const juce::String& n) { if (n != name) { name = n; repaint(); } }
+    void paint (juce::Graphics& g) override { models::drawMicByName (g, getLocalBounds().toFloat(), name, lit, colours::accent); }
 
 private:
-    art::MicKind kind = art::MicKind::ModernCondenser;
+    juce::String name;
     bool lit;
 };
 
@@ -80,9 +81,11 @@ public:
     explicit VuMeter (juce::String name) : label (std::move (name)) {}
     void push (float rms, float peak);
     void paint (juce::Graphics&) override;
+    void setStyle (face::Vu s) { style = s; repaint(); }
 
 private:
     juce::String label;
+    face::Vu style = face::Vu::Cream;
     float vu = -40.0f;   // 0 VU = -18 dBFS RMS
     float peakHold = 0.0f;
     int peakFrames = 0;
@@ -102,6 +105,9 @@ public:
     std::unique_ptr<Knob> inputLevel, drive, output;
     VuMeter inMeter { "IN" }, outMeter { "OUT" };
     float driveGlow = 0.0f; // 0..1, how close the peaks are to the preamp's maximum output
+
+    void setStyle (const face::Style&);
+    face::Style style;
 };
 
 class Editor final : public juce::AudioProcessorEditor, private juce::Timer

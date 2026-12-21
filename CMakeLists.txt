@@ -97,4 +97,16 @@ if(MPE_BUILD_TESTS)
         PUBLIC
             juce::juce_recommended_config_flags
             juce::juce_recommended_warning_flags)
+
+    # Draws all mic and preamp artwork to PNG files for review.
+    juce_add_console_app(MpeGallery PRODUCT_NAME "MpeGallery")
+    target_sources(MpeGallery PRIVATE tools/gallery/Gallery.cpp)
+    target_compile_definitions(MpeGallery PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(MpeGallery
+        PRIVATE
+            mpe_dsp
+            juce::juce_gui_basics
+        PUBLIC
+            juce::juce_recommended_config_flags
+            juce::juce_recommended_warning_flags)
 endif()

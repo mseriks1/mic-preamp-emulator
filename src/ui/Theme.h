@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Faceplates.h"
+
 #include <juce_gui_basics/juce_gui_basics.h>
 
 namespace mpe::ui
@@ -69,6 +71,13 @@ public:
         const auto angle = startAngle + pos * (endAngle - startAngle);
         const bool enabled = slider.isEnabled();
 
+        if (const int style = slider.getProperties().getWithDefault ("knobStyle", 0); style > 0)
+        {
+            const auto tick = juce::Colour ((juce::uint32) (juce::int64) slider.getProperties().getWithDefault ("tickColour", (juce::int64) 0xffcfc8b8));
+            const auto cap = juce::Colour ((juce::uint32) (juce::int64) slider.getProperties().getWithDefault ("capColour", (juce::int64) 0xffd8d8d8));
+            face::drawKnob (g, centre, radius, angle, startAngle, endAngle, (face::Knob) (style - 1), tick, cap);
+            return;
+        }
         if (slider.getProperties().getWithDefault ("metal", false))
         {
             drawMetalKnob (g, centre, radius, pos, startAngle, endAngle, angle);
@@ -167,7 +176,7 @@ public:
         g.setColour (on ? colours::header : text);
         g.fillEllipse (dot);
 
-        g.setColour (text);
+        g.setColour (button.findColour (juce::ToggleButton::textColourId));
         g.setFont (juce::FontOptions (14.0f));
         g.drawText (button.getButtonText(), b.withLeft (sw.getRight() + 10.0f), juce::Justification::centredLeft);
     }
