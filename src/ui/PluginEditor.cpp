@@ -148,7 +148,7 @@ void MicPanel::resized()
 {
     auto b = getLocalBounds().reduced (18, 0);
     b.removeFromTop (58);
-    art.setBounds (b.removeFromTop (162));
+    art.setBounds (b.removeFromTop (222));
     b.removeFromTop (6);
     menu.setBounds (b.removeFromTop (36));
     b.removeFromTop (8);
@@ -319,7 +319,7 @@ void RackUnit::setStyle (const face::Style& s)
         const auto type = k == drive.get() ? s.driveKnob : s.otherKnobs;
         k->slider.getProperties().set ("knobStyle", (int) type + 1);
         k->slider.getProperties().set ("tickColour", (juce::int64) s.text.getARGB());
-        k->slider.getProperties().set ("capColour", (juce::int64) s.cap.getARGB());
+        k->slider.getProperties().set ("capColour", (juce::int64) (k == drive.get() ? s.cap : s.capOther).getARGB());
         k->slider.setColour (juce::Slider::textBoxTextColourId, s.text);
         k->title.setColour (juce::Label::textColourId, s.text.withAlpha (0.85f));
         k->slider.repaint();

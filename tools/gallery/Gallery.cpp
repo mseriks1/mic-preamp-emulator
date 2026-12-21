@@ -10,7 +10,7 @@ static juce::String utf8 (const std::string& s) { return juce::String::fromUTF8 
 
 static void sheet (const juce::File& file, const juce::StringArray& names, bool lit)
 {
-    const int cols = 7, cellW = 200, cellH = 260;
+    const int cols = 8, cellW = 200, cellH = 250;
     const int rows = (names.size() + cols - 1) / cols;
     juce::Image img (juce::Image::RGB, cols * cellW, rows * cellH, true);
     juce::Graphics g (img);

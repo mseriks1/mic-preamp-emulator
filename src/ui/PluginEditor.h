@@ -119,7 +119,7 @@ public:
     void paint (juce::Graphics&) override;
     void resized() override;
 
-    static constexpr int designWidth = 1120, designHeight = 730;
+    static constexpr int designWidth = 1120, designHeight = 790;
 
 private:
     void timerCallback() override;

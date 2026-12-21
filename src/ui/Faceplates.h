@@ -6,9 +6,9 @@
 // panel colour and finish, knob type and meter face. No logos or names, only the look.
 namespace mpe::ui::face
 {
-enum class Knob { Silver, Red, Grey, ChickenHead, Black, Ssl, Bakelite };
+enum class Knob { Silver, Red, Grey, ChickenHead, Black, Ssl, Bakelite, Cap, Aluminium };
 enum class Finish { Paint, Brushed, Hammertone };
-enum class Vu { Cream, Blue, Amber, Black };
+enum class Vu { Cream, Blue, Amber, Black, Ladder };
 
 struct Style
 {
@@ -16,7 +16,8 @@ struct Style
     Finish finish = Finish::Paint;
     juce::Colour text { 0xffcfc8b8 };      // engraved/printed labels
     Knob driveKnob = Knob::Silver, otherKnobs = Knob::Silver;
-    juce::Colour cap { 0xffd8d8d8 };       // SSL-style cap colour
+    juce::Colour cap { 0xffd8d8d8 };       // cap colour of the drive knob (SSL/API/ISA style)
+    juce::Colour capOther { 0xffd8d8d8 };  // cap colour of the other knobs
     Vu vu = Vu::Cream;
     bool vents = false;                    // ventilation slots (tube units)
     bool tall = false;                     // 2U-style chunky handles
@@ -24,50 +25,62 @@ struct Style
 
 inline Style styleFor (const juce::String& name)
 {
+    // Colours and parts from reference photos of each unit; meters follow what the unit has
+    // (or the sidecar it usually sits in): a VU where there is one, LEDs where there is none.
     Style s;
     if (name.startsWith ("PRE-737"))
     {
+        // Brushed silver 2U front, chrome skirted knobs, blue backlit VU, handles and vents.
         s.panel = juce::Colour (0xffd0d3d7); s.finish = Finish::Brushed; s.text = juce::Colour (0xff1f2a3a);
         s.driveKnob = s.otherKnobs = Knob::Silver; s.vu = Vu::Blue; s.tall = true; s.vents = true;
     }
     else if (name.startsWith ("PRE-73"))
     {
-        s.panel = juce::Colour (0xff5d7590); s.text = juce::Colour (0xfff1f3f5);
+        // Blue-grey module paint, big red gain knob over a grey skirt, grey knurled knobs.
+        s.panel = juce::Colour (0xff53667b); s.text = juce::Colour (0xfff1f3f5);
         s.driveKnob = Knob::Red; s.otherKnobs = Knob::Grey; s.vu = Vu::Cream;
     }
     else if (name.startsWith ("PRE-312"))
     {
-        s.panel = juce::Colour (0xff23272e); s.text = juce::Colour (0xffd9dde3);
-        s.driveKnob = s.otherKnobs = Knob::Black; s.cap = juce::Colour (0xff3f7fd0); s.vu = Vu::Cream;
+        // Black 500-series front, light-blue knob caps, LED meters.
+        s.panel = juce::Colour (0xff1d1f23); s.text = juce::Colour (0xffe9ecf0);
+        s.driveKnob = s.otherKnobs = Knob::Black; s.cap = s.capOther = juce::Colour (0xff6db8ec); s.vu = Vu::Ladder;
     }
     else if (name.startsWith ("PRE-TG"))
     {
-        s.panel = juce::Colour (0xff4b5247); s.text = juce::Colour (0xffe8e3d3); s.finish = Finish::Hammertone;
-        s.driveKnob = s.otherKnobs = Knob::ChickenHead; s.vu = Vu::Cream; s.vents = true;
+        // Light grey desk panels, black pointer knobs, cream VUs.
+        s.panel = juce::Colour (0xffa7aba6); s.text = juce::Colour (0xff1f211f);
+        s.driveKnob = s.otherKnobs = Knob::Bakelite; s.vu = Vu::Cream;
     }
     else if (name.startsWith ("PRE-ISA"))
     {
-        s.panel = juce::Colour (0xff4d73ad); s.text = juce::Colour (0xfff4f6fa);
-        s.driveKnob = s.otherKnobs = Knob::Silver; s.vu = Vu::Amber;
+        // Royal blue front, grey gain knob, yellow-capped knobs, amber backlit VU.
+        s.panel = juce::Colour (0xff2f4f9c); s.text = juce::Colour (0xfff4f6fa);
+        s.driveKnob = Knob::Cap; s.cap = juce::Colour (0xff9aa0a8); s.otherKnobs = Knob::Cap; s.capOther = juce::Colour (0xffe9c832);
+        s.vu = Vu::Amber;
     }
     else if (name.startsWith ("PRE-GR"))
     {
-        s.panel = juce::Colour (0xffc5c9ce); s.finish = Finish::Brushed; s.text = juce::Colour (0xff23262b);
-        s.driveKnob = s.otherKnobs = Knob::Black; s.cap = juce::Colour (0xff8e9299); s.vu = Vu::Black;
+        // Black anodised front, large plain aluminium knobs, LED metering.
+        s.panel = juce::Colour (0xff1c1d20); s.finish = Finish::Brushed; s.text = juce::Colour (0xffe6e8eb);
+        s.driveKnob = s.otherKnobs = Knob::Aluminium; s.vu = Vu::Ladder;
     }
     else if (name.startsWith ("PRE-4K"))
     {
-        s.panel = juce::Colour (0xff2d2f33); s.text = juce::Colour (0xffe6e6e6);
-        s.driveKnob = s.otherKnobs = Knob::Ssl; s.cap = juce::Colour (0xffd8363a); s.vu = Vu::Black;
+        // Dark grey console strip, grey knobs with coloured caps, LED meters.
+        s.panel = juce::Colour (0xff3a3d42); s.text = juce::Colour (0xffe6e6e6);
+        s.driveKnob = s.otherKnobs = Knob::Ssl; s.cap = juce::Colour (0xffd8363a); s.capOther = juce::Colour (0xff3f9a52); s.vu = Vu::Ladder;
     }
     else if (name.startsWith ("PRE-610"))
     {
-        s.panel = juce::Colour (0xffa9a69b); s.finish = Finish::Hammertone; s.text = juce::Colour (0xff24231f);
-        s.driveKnob = s.otherKnobs = Knob::ChickenHead; s.vu = Vu::Amber; s.vents = true;
+        // Dark front with big black knurled knobs.
+        s.panel = juce::Colour (0xff2a2e35); s.text = juce::Colour (0xffe3e1da);
+        s.driveKnob = s.otherKnobs = Knob::Bakelite; s.vu = Vu::Amber; s.vents = true;
     }
     else if (name.startsWith ("PRE-V76"))
     {
-        s.panel = juce::Colour (0xff42464b); s.finish = Finish::Hammertone; s.text = juce::Colour (0xffe9e4d6);
+        // Light grey hammertone cassette, black bakelite knobs.
+        s.panel = juce::Colour (0xff8f9396); s.finish = Finish::Hammertone; s.text = juce::Colour (0xff1c1d1f);
         s.driveKnob = s.otherKnobs = Knob::Bakelite; s.vu = Vu::Amber; s.vents = true; s.tall = true;
     }
     return s;
@@ -269,6 +282,38 @@ inline void drawKnob (juce::Graphics& g, juce::Point<float> c, float radius, flo
             g.drawLine ({ c.getPointOnCircumference (R * 0.15f, angle), c.getPointOnCircumference (R * 0.85f, angle) }, 2.6f);
             break;
         }
+        case Knob::Cap:
+        {
+            // Grey knurled body with a coloured cap.
+            shadow (g, disc (R));
+            g.setGradientFill (juce::ColourGradient (juce::Colour (0xff9a9fa6), c.x, c.y - R, juce::Colour (0xff474a50), c.x, c.y + R, false));
+            g.fillEllipse (disc (R));
+            g.setColour (juce::Colours::black.withAlpha (0.25f));
+            for (int i = 0; i < 30; ++i)
+            {
+                const auto a = (float) i / 30.0f * juce::MathConstants<float>::twoPi + angle;
+                g.drawLine ({ c.getPointOnCircumference (R * 0.8f, a), c.getPointOnCircumference (R * 0.99f, a) }, 1.0f);
+            }
+            glossy (g, disc (R * 0.68f), cap);
+            g.setColour (cap.getPerceivedBrightness() > 0.6f ? juce::Colour (0xff1a1b1e) : juce::Colours::white);
+            g.drawLine ({ c.getPointOnCircumference (R * 0.2f, angle), c.getPointOnCircumference (R * 0.97f, angle) }, 2.4f);
+            break;
+        }
+        case Knob::Aluminium:
+        {
+            // Plain turned aluminium: concentric brushed top, thin dark pointer.
+            shadow (g, disc (R));
+            g.setGradientFill (juce::ColourGradient (juce::Colour (0xffe2e5e8), c.x - R, c.y - R, juce::Colour (0xff8d9198), c.x + R, c.y + R, false));
+            g.fillEllipse (disc (R));
+            for (float r = R * 0.2f; r < R * 0.95f; r += 2.0f)
+            {
+                g.setColour (juce::Colours::white.withAlpha (0.08f));
+                g.drawEllipse (disc (r), 0.7f);
+            }
+            g.setColour (juce::Colour (0xff1a1b1e));
+            g.drawLine ({ c.getPointOnCircumference (R * 0.45f, angle), c.getPointOnCircumference (R * 0.93f, angle) }, 2.4f);
+            break;
+        }
         case Knob::Silver:
         default:
         {
@@ -295,8 +340,51 @@ inline void drawKnob (juce::Graphics& g, juce::Point<float> c, float radius, flo
 }
 
 //==============================================================================
+// LED bar meter, for units that have LEDs instead of a VU.
+inline void drawLadder (juce::Graphics& g, juce::Rectangle<float> b, float vu, float peakLamp, const juce::String& label)
+{
+    g.setColour (juce::Colour (0xff0b0c0e));
+    g.fillRoundedRectangle (b, 6.0f);
+    auto face = b.reduced (8.0f);
+    g.setColour (juce::Colour (0xff8d9198));
+    g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+    g.drawText (label, face.removeFromTop (14.0f), juce::Justification::centredLeft);
+    const auto scale = face.removeFromBottom (14.0f);
+
+    constexpr int n = 14;
+    constexpr float lo = -24.0f, hi = 6.0f;
+    const auto bars = face.reduced (0.0f, 6.0f);
+    const float w = bars.getWidth() / (float) n;
+    for (int i = 0; i < n; ++i)
+    {
+        const float db = lo + (hi - lo) * ((float) i + 0.5f) / (float) n;
+        const auto on = i == n - 1 ? juce::jmax (peakLamp, vu >= db ? 1.0f : 0.0f) : (vu >= db ? 1.0f : 0.0f);
+        const auto c = db > 0.0f ? juce::Colour (0xffff3b30) : db > -6.0f ? juce::Colour (0xffffc23a) : juce::Colour (0xff4cd964);
+        const auto r = juce::Rectangle<float> (bars.getX() + (float) i * w + 1.5f, bars.getY(), w - 3.0f, bars.getHeight());
+        g.setColour (c.withMultipliedBrightness (0.22f).interpolatedWith (c, on));
+        g.fillRoundedRectangle (r, 2.0f);
+        if (on > 0.5f)
+        {
+            g.setColour (c.withAlpha (0.25f));
+            g.fillRoundedRectangle (r.expanded (1.5f), 3.0f);
+        }
+    }
+    g.setColour (juce::Colour (0xff8d9198));
+    for (int v : { -24, -12, -6, 0, 6 })
+    {
+        const float x = bars.getX() + bars.getWidth() * ((float) v - lo) / (hi - lo);
+        g.drawText (v > 0 ? "+" + juce::String (v) : juce::String (v), juce::Rectangle<float> (26.0f, 14.0f).withCentre ({ x, scale.getCentreY() }),
+                    juce::Justification::centred);
+    }
+}
+
 inline void drawVu (juce::Graphics& g, juce::Rectangle<float> b, float vu, float peakLamp, const juce::String& label, Vu style)
 {
+    if (style == Vu::Ladder)
+    {
+        drawLadder (g, b, vu, peakLamp, label);
+        return;
+    }
     g.setColour (juce::Colour (0xff0b0c0e));
     g.fillRoundedRectangle (b, 8.0f);
     const auto face = b.reduced (5.0f);
@@ -307,6 +395,7 @@ inline void drawVu (juce::Graphics& g, juce::Rectangle<float> b, float vu, float
         case Vu::Blue:  top = juce::Colour (0xff5fb4ff); bottom = juce::Colour (0xff1d5fb8); ink = juce::Colour (0xfff4f8ff); red = juce::Colour (0xffff6a5a); break;
         case Vu::Amber: top = juce::Colour (0xfff7d58c); bottom = juce::Colour (0xffd99a3b); ink = juce::Colour (0xff2a1f10); break;
         case Vu::Black: top = juce::Colour (0xff26282c); bottom = juce::Colour (0xff111214); ink = juce::Colour (0xffe9e9e9); red = juce::Colour (0xffff5446); break;
+        case Vu::Ladder:
         case Vu::Cream:
         default:        top = juce::Colour (0xfff4e9c8); bottom = juce::Colour (0xffd9c79a); ink = juce::Colour (0xff2a2620); break;
     }
@@ -388,7 +477,7 @@ inline void drawPreview (juce::Graphics& g, juce::Rectangle<float> b, const juce
     float x = b.getX() + 430.0f;
     for (int i = 0; i < 3; ++i, x += 120.0f)
         drawKnob (g, { x, b.getCentreY() }, i == 1 ? 50.0f : 40.0f, start + 0.4f * (end - start), start, end,
-                  i == 1 ? s.driveKnob : s.otherKnobs, s.text, s.cap);
+                  i == 1 ? s.driveKnob : s.otherKnobs, s.text, i == 1 ? s.cap : s.capOther);
     drawVu (g, juce::Rectangle<float> (b.getRight() - 360.0f, b.getCentreY() - 58.0f, 150.0f, 116.0f), -6.0f, 0.0f, "IN", s.vu);
     drawVu (g, juce::Rectangle<float> (b.getRight() - 200.0f, b.getCentreY() - 58.0f, 150.0f, 116.0f), -3.0f, 0.0f, "OUT", s.vu);
 }
